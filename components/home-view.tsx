@@ -366,7 +366,7 @@ export function HomeView() {
               <tr>
                 <th className="px-4 py-3">선박 / 설비 풀</th>
                 <th className="px-4 py-3">설비 · 탄소 구조</th>
-                <th className="px-4 py-3">오라클 상태</th>
+                <th className="px-4 py-3">검증 상태</th>
                 <th className="px-4 py-3 text-right">연 리스료</th>
                 <th className="px-4 py-3 text-right">설비 모집액</th>
                 <th className="px-4 py-3 text-right">감축량</th>

@@ -308,7 +308,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
                 <li key={publisher} className="py-3.5 text-[14px]">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="font-medium">
-                      {prov?.methodTitle ?? report.publisherLabels?.[publisher as PublisherId] ?? PUBLISHER_LABEL[publisher as PublisherId]}
+                      {report.publisherLabels?.[publisher as PublisherId] ?? PUBLISHER_LABEL[publisher as PublisherId]}
                     </span>
                     <span className={outlier ? "font-medium text-hold tabular-nums" : "font-medium tabular-nums"}>
                       {row ? `${tonnes(row.value)} t` : "미제출"}
@@ -316,10 +316,17 @@ export function OracleDetail({ reportId }: { reportId: string }) {
                     </span>
                   </div>
                   {prov ? (
-                    <div className="mt-1 space-y-0.5 text-[12px] text-muted-foreground">
-                      <p>공개 출처: {prov.sourceLabel}</p>
-                      <p>입력 관측: {prov.inputsSummary}</p>
-                      <p className="font-mono text-[11px] text-foreground/75">{prov.formula}</p>
+                    <div className="mt-1 space-y-1 text-[12px] text-muted-foreground">
+                      <p>공식 출처: {prov.sourceLabel}</p>
+                      <details className="group">
+                        <summary className="cursor-pointer select-none text-[11.5px] text-muted-foreground/80 hover:text-foreground">
+                          세부 관측치 및 산출식 보기
+                        </summary>
+                        <div className="mt-1.5 space-y-0.5 rounded-md border border-border/70 bg-muted/30 px-2.5 py-2 text-[11.5px]">
+                          <p>관측 요약: {prov.inputsSummary}</p>
+                          <p className="font-mono text-[11px] text-foreground/75">{prov.formula}</p>
+                        </div>
+                      </details>
                     </div>
                   ) : null}
                 </li>
@@ -332,25 +339,25 @@ export function OracleDetail({ reportId }: { reportId: string }) {
           <p className="mt-3 text-muted-foreground">{report.note}</p>
         </TabsContent>
         <TabsContent value="rules" className="max-w-2xl space-y-3 pt-5 text-[14px] leading-7 text-muted-foreground">
-          <p>값이 세 곳보다 적으면 아직 모이는 중이고, 그 회차 돈은 나가지 않습니다.</p>
+          <p>제출된 독립 출처가 3곳 미만이면 검증 대기 상태로 분류되며, 해당 회차 배분은 보류됩니다.</p>
           <p>
-            네 값의 중간을 잡고, 거기서 한참 벗어난 값(3 × 1.4826 × MAD 초과)은 뺍니다. 중간값과 95% Student-t 신뢰구간은 남은 값으로 다시 계산합니다.
+            4개 출처의 중앙값을 기준으로 통계적 이상치(중앙값 대비 3 × 1.4826 × MAD 초과)를 자동 제외하고, 남은 유효 값으로 최종 중앙값과 95% 신뢰구간을 산출합니다.
           </p>
           <p>
-            뺀 값이 있거나, 남은 값이 세 곳보다 적거나, 감축이 0 이하이거나, 95% 신뢰구간 반폭이 중간값의 15%보다 넓으면 지급을 멈춥니다.
+            이상치가 감지되거나 유효 출처가 3곳 미만인 경우, 감축량이 0 이하이거나 95% 신뢰구간 오차 범위가 중앙값의 ±15%를 초과하면 배분이 자동으로 정지됩니다.
           </p>
         </TabsContent>
         <TabsContent value="cash" className="max-w-2xl pt-5 text-[14px] leading-7">
           {result.status === "hold" ? (
-            <p>검증 보류 시 해당 회차 리스료와 탄소 절감 배분이 함께 정지되며, 증서의 기본 권리는 그대로 유지됩니다.</p>
+            <p>검증이 보류되면 해당 회차 리스료와 탄소 절감 배분이 함께 정지됩니다. 보유 증서의 기본 권리는 그대로 유지됩니다.</p>
           ) : result.status === "pending" ? (
-            <p>출처가 모자라면 이 달 지급을 열지 않습니다.</p>
+            <p>유효 출처가 3곳 이상 확보되기 전까지 해당 회차 배분은 열리지 않습니다.</p>
           ) : (
-            <p>검증이 완료되면 보유 증서 비율에 따라 이번 회차 리스료와 탄소 절감 몫이 배분됩니다. (테스트 환경 시뮬레이션)</p>
+            <p>검증이 완료되면 보유 지분 비율에 따라 해당 회차 리스료와 탄소 절감 배분액이 정산됩니다. (Devnet 테스트 환경 기준)</p>
           )}
           {pool.allowanceSavingsT === 0 && pool.carbonMode === "allowance" ? (
             <p className="mt-3 text-muted-foreground">
-              이 풀의 배출권 절감은 항로 때문에 0입니다. 보류가 멈춰도 절감액이 생기지는 않습니다.
+              이 풀은 EU 배출권 적용 대상이 아닌 항로를 운항해 탄소 절감 배분액이 0입니다. 검증이 통과되더라도 리스료 배분만 적용됩니다.
             </p>
           ) : null}
         </TabsContent>

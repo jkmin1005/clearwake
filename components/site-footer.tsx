@@ -28,7 +28,7 @@ const columns = [
     title: "구조 안내",
     links: [
       { href: "/owners", label: "선사 안내" },
-      { href: "/investors", label: "투자자·보유물 라벨" },
+      { href: "/investors", label: "투자자·권리 공시" },
       { href: "/pools/scrubber", label: "스크러버 비교 풀" },
     ],
   },

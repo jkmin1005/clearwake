@@ -227,7 +227,7 @@ export function PortfolioView() {
                 <th className="py-2 font-medium">{demo.isRealWallet ? "내 보유 증서" : "풀 총 예치 (Devnet)"}</th>
                 <th className="py-2 font-medium">월 리스 기준</th>
                 <th className="py-2 font-medium">라벨</th>
-                <th className="py-2 font-medium">오라클 ({chains[0] ? "최근 회차" : ""})</th>
+                <th className="py-2 font-medium">감축 검증 ({chains[0] ? "최근 회차" : ""})</th>
                 <th className="py-2 font-medium">온체인</th>
               </tr>
             </thead>
