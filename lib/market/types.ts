@@ -4,9 +4,19 @@ export const PYTH_ACCOUNT = "Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX";
 export const PYTH_EXPLORER = `https://explorer.solana.com/address/${PYTH_ACCOUNT}?cluster=devnet`;
 export const GFW_SOURCE_LABEL = "Global Fishing Watch (CC BY-NC 4.0)";
 export const THETIS_SOURCE_LABEL = "EMSA THETIS-MRV";
+export const FX_SOURCE_LABEL = "Frankfurter (ECB 기준환율)";
 export const ZHOU_IMO = "9844112";
 
 export type LiveStatus = "live" | "sample" | "missing" | "error";
+
+export interface FxQuote {
+  status: "live" | "fallback";
+  sourceLabel: typeof FX_SOURCE_LABEL;
+  fetchedAt: string;
+  date: string;
+  eurUsd: number;
+  detail: string;
+}
 
 export interface EuEtsQuote {
   status: "live" | "error";
@@ -92,6 +102,7 @@ export interface AllowanceQuote {
 export interface MarketSnapshot {
   fetchedAt: string;
   eu: EuEtsQuote;
+  fx: FxQuote;
   pyth: PythQuote;
   gfw: GfwQuote;
   fleet: GfwQuote[];

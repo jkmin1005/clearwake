@@ -17,8 +17,8 @@ type Scope = "all" | "live" | "resolved";
 
 const scopes: { id: Scope; label: string }[] = [
   { id: "all", label: "전체" },
-  { id: "live", label: "진행" },
-  { id: "resolved", label: "확정" },
+  { id: "live", label: "진행 · 보류" },
+  { id: "resolved", label: "검증 완료" },
 ];
 
 function inScope(status: OracleStatus, scope: Scope) {
@@ -52,10 +52,13 @@ export function OracleBrowser() {
     <div className="shell pb-16 pt-8">
       <h1 className="text-[34px] font-medium tracking-tight">감축 확인</h1>
       <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
-        한 배의 감축을 네 가지 계산으로 모으고, 그 중간값으로 이번 회차를 닫습니다.
+        EMSA THETIS-MRV, Global Fishing Watch 실제 항차, Open-Meteo ERA5 해양 풍력, 동종 선대 원단위 4개 공개 데이터로 감축량을 독립 역산하고 MAD·95% 신뢰구간으로 회차를 닫습니다.
       </p>
       <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-        연간 추정입니다. 공개 비율의 폭이 넓으면 처음부터 보류일 수 있습니다.
+        <span>실제 풍속 저하나 항로·속력 변화로 출처 간 편차가 ±15%를 넘으면 자동으로 보류됩니다.</span>
+        <a href="/api/mrv" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
+          /api/mrv 원본 보기
+        </a>
       </p>
 
       <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -136,14 +139,16 @@ export function OracleBrowser() {
               <p className="mt-4 text-[18px] font-medium">
                 {result.status === "pending" ? "아직 모이는 중" : `${tonnes(result.median)} tCO2`}
               </p>
-              <p className="text-[12px] text-muted-foreground">값 {result.publisherCount}곳</p>
+              <p className="text-[12px] text-muted-foreground">
+                공개 데이터 역산 {result.publisherCount}곳
+              </p>
             </Link>
           ))}
         </div>
       ) : (
         <div className="mt-4 overflow-x-auto">
           <div className="min-w-[720px]">
-            <div className="grid grid-cols-[minmax(0,1.5fr)_0.7fr_1fr_0.45fr_0.7fr] gap-3 px-2 py-2 text-[12px] text-muted-foreground">
+            <div className="grid grid-cols-[minmax(0,1.5fr)_0.85fr_1fr_0.45fr_0.7fr] gap-3 px-2 py-2 text-[12px] text-muted-foreground">
               <span>선박/풀</span>
               <span>기간</span>
               <span>감축량 ± 신뢰구간</span>
@@ -157,7 +162,7 @@ export function OracleBrowser() {
                   <li key={report.id} className="border-t border-border">
                     <Link
                       href={`/oracle/${report.id}`}
-                      className="grid grid-cols-[minmax(0,1.5fr)_0.7fr_1fr_0.45fr_0.7fr] items-center gap-3 px-2 py-4 hover:bg-muted/50"
+                      className="grid grid-cols-[minmax(0,1.5fr)_0.85fr_1fr_0.45fr_0.7fr] items-center gap-3 px-2 py-4 hover:bg-muted/50"
                     >
                       <span className="flex items-center gap-2.5">
                         {pool ? <PoolMark equipment={pool.equipment} className="size-8" /> : null}
@@ -168,7 +173,7 @@ export function OracleBrowser() {
                           </span>
                         </span>
                       </span>
-                      <span className="text-[14px]">{report.periodLabel.replace("2026년 ", "")}</span>
+                      <span className="text-[14px]">{report.periodLabel}</span>
                       <span className="text-[14px] tabular-nums">
                         {result.status === "pending"
                           ? "—"

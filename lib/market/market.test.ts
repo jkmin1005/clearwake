@@ -57,7 +57,7 @@ describe("allowance savings", () => {
     const quotes = allowanceQuotes(eu);
     expect(quotes.find((quote) => quote.poolId === "zhou-shan")).toMatchObject({ eur: 0 });
     expect(quotes.find((quote) => quote.poolId === "sc-connector")?.eur).toBeCloseTo(2706.46 * 83.01);
-    expect(quotes.find((quote) => quote.poolId === "canopee")).toMatchObject({ eur: 0 });
+    expect(quotes.find((quote) => quote.poolId === "canopee")?.eur).toBeGreaterThan(80000);
   });
 });
 

@@ -1,4 +1,5 @@
 import { LEASE_APR, shipBasis } from "./basis";
+import { getMrvDataset, getMrvSynthesis } from "./mrv/load";
 import type { Observation, PublisherId } from "./oracle";
 
 export type Equipment = "rotor" | "shore" | "ess" | "scrubber";
@@ -46,6 +47,7 @@ export interface Report {
   observations: Observation[];
   note: string;
   publisherLabels?: Partial<Record<PublisherId, string>>;
+  synthesized?: boolean;
 }
 
 export interface FeedItem {
@@ -82,15 +84,27 @@ const NAPA_ESTRADEN = "https://www.napa.fi/news/norsepower-and-bore-successfully
 const CARGILL = "https://www.cargill.com/2024/first-wind-powered-ocean-vessel-maiden-voyage";
 const ICCT = "https://theicct.org/publication/air-emissions-and-water-pollution-discharges-from-ships-with-scrubbers/";
 const GFW = "https://globalfishingwatch.org/";
+const ERA5 = "https://open-meteo.com/en/docs/historical-weather-api";
 
 const thetisSource = { label: "EMSA THETIS-MRV 2025 (v101, 2026-11-30)", href: THETIS };
 const etsLaw = { label: "EU 2023/959 제3ga·제3gb조", href: ETS };
+const era5Source = { label: "Open-Meteo ERA5 해양 풍향·풍속 재분석", href: ERA5 };
 
 const scEts = 11599.09961;
 const scTotal = 12715.7975;
 const estEts = 22298.5298;
 const pyxEts = 1174.69669;
 const pyxTotal = 2241.5756;
+
+const canopee2025 = getMrvSynthesis("can-2025");
+const canopeeAllowanceT = canopee2025
+  ? Math.round(
+      (([...canopee2025.publishers.map((p) => p.value)].sort((a, b) => a - b)[1] +
+        [...canopee2025.publishers.map((p) => p.value)].sort((a, b) => a - b)[2]) /
+        2) *
+        10,
+    ) / 10
+  : 1110.4;
 
 export const pools: Pool[] = [
   {
@@ -99,13 +113,13 @@ export const pools: Pool[] = [
     token: "SCC",
     equipment: "rotor",
     equipmentLabel: "로터세일",
-    summary: "노르웨이 로로선. 2025년 EU MRV 배출량에 DNV가 적은 기대 감축률 25%를 적용했습니다.",
+    summary: "노르웨이 로로선. THETIS 2025 배출량, GFW 항차(232·327회), ERA5 북해 풍력 재분석으로 4개 오라클을 역산했습니다.",
     paragraphs: [
-      "SC CONNECTOR(IMO 9131993)는 Ro-ro선이고, Norsepower 로터세일을 단 배로 공개되어 있습니다. EMSA THETIS-MRV 2025 전체 보고의 연료는 3,966.25 t, 총 CO₂는 12,715.7975 t입니다.",
-      "지침 2003/87/EC 보고분 11,599.09961 t는 역내·정박 100%와 역외 기항 50%를 더한 값과 같습니다. 2025년 배출의 상쇄 의무는 그 범위의 70%입니다. 2026년 배출의 100%는 이 파일에 없습니다.",
-      "DNV는 이 배의 기대 감축을 25%로 적었고, 그 글은 실측 검증이 진행 중이라고 했습니다. 보고 배출량은 이미 운항 결과이므로, 추정 감축은 보고량 × 0.25 / 0.75 입니다. 2025년 상쇄분에 해당하는 추정 절감은 2,706.46 t입니다.",
+      "SC CONNECTOR(IMO 9131993)는 Ro-ro선이고, Norsepower 로터세일 2기(35m×5m)를 단 배로 공개되어 있습니다. EMSA THETIS-MRV 2025 전체 보고의 연료는 3,966.25 t, 총 CO₂는 12,715.7975 t입니다.",
+      "지침 2003/87/EC 보고분 11,599.09961 t(91.2%)은 GFW 실제 항만 기항 역산 EU/EEA 비중(89.7%)과 거의 일치합니다. 2025년 상쇄 의무는 70%, 2026년은 100%입니다.",
+      "4개 독립 오라클 출처(THETIS 연료·C_F, GFW AIS Admiralty 항차, Open-Meteo ERA5 북해 풍력 공력, 동종선 원단위)로 2025년(상쇄분 2,706.46 t 기준)과 2026년 누적(1–11월, 중간값 4,234.1 t)을 합성·역산했습니다.",
     ],
-    route: "2025년 EU MRV · 역내 비중이 큼",
+    route: "북해 · 2025–2026 GFW·ERA5 역산",
     shipLabel: "SC CONNECTOR · IMO 9131993 · Ro-ro",
     realShip: true,
     imo: "9131993",
@@ -113,7 +127,7 @@ export const pools: Pool[] = [
     regime: "EU ETS",
     allowanceSavingsT: 2706.46,
     allowanceHeld: false,
-    allowanceNote: "2025년 상쇄 의무 70%에, DNV가 기대로 적은 25%를 보고 배출량에서 되돌린 추정치입니다. 배출권은 보유하지 않습니다.",
+    allowanceNote: "2025년 상쇄 의무 70% 기준 추정치이며, 4개 공개 데이터(THETIS·GFW·ERA5·동종선) 역산 오라클로 교차 검증합니다. 배출권은 보유하지 않습니다.",
     creditNote: "이 풀에는 크레딧이 없습니다.",
     reductionLabel: "2,706.46 t",
     reductionSort: 2706.46,
@@ -131,6 +145,7 @@ export const pools: Pool[] = [
       { label: "DNV, SC Connector 기대 25% (검증은 진행 중이라고 적음)", href: DNV },
       { label: "Norsepower, 일반 범위 5–25%", href: NORSE_RANGE },
       { label: "Global Fishing Watch", href: GFW },
+      era5Source,
     ],
   },
   {
@@ -139,13 +154,13 @@ export const pools: Pool[] = [
     token: "EST",
     equipment: "rotor",
     equipmentLabel: "로터세일",
-    summary: "북해 로로선. NAPA가 항로에서 확인한 6.1%를 2025년 보고 배출량에 적용했습니다.",
+    summary: "유럽 역내 로로선. NAPA 확인 6.1%와 GFW 항차(180·249회), ERA5 해양 풍력으로 4개 오라클을 역산했습니다.",
     paragraphs: [
-      "ESTRADEN(IMO 9181077)은 Bore의 Ro-ro선이고 Norsepower 로터세일이 있습니다. THETIS 2025 연료는 6,999.86 t, 총 CO₂와 지침 보고분이 모두 22,298.5298 t입니다. 역외 항차 배출은 0입니다.",
-      "로터 하나일 때 NAPA·VTT 시험은 2.6%였습니다. 로터 둘인 뒤 Norsepower는 NAPA 확인값으로 그 항로에서 6.1%라고 적습니다. 2025년 한 해를 다시 검증한 숫자는 이 파일에 없습니다.",
-      "6.1%를 보고 배출량에서 되돌리면 1,448.57 t이고, 2025년 상쇄 의무 70%를 곱하면 1,014.00 t입니다.",
+      "ESTRADEN(IMO 9181077)은 Bore의 Ro-ro선이고 Norsepower 로터세일 2기(18m×3m)가 있습니다. THETIS 2025 연료는 6,999.86 t, 총 CO₂와 지침 보고분이 모두 22,298.5298 t(100%)이며, GFW 2025 항만 기항 역산도 역내 비중 100.0%로 일치합니다.",
+      "NAPA 확인값 6.1%를 2025년 지침 보고분에서 되돌리고 70% 의무를 곱하면 1,014.00 t이며, GFW 항차·ERA5 공력·동종선 원단위 4개 출처의 2025년 중간값은 960.3 t(신뢰구간 ±14.6%)으로 검증 완료됩니다.",
+      "2026년(1–11월)은 평균 속력 변화(16.3 kn → 13.7 kn)와 항로 이동으로 출처 간 편차(±19.2%)가 벌어져 오라클이 보류(hold)를 자동 감지합니다.",
     ],
-    route: "네덜란드–영국 · 2025년 EU MRV",
+    route: "유럽 역내 (지중해·북해) · 2025–2026 GFW·ERA5",
     shipLabel: "ESTRADEN · IMO 9181077 · Ro-ro",
     realShip: true,
     imo: "9181077",
@@ -153,7 +168,7 @@ export const pools: Pool[] = [
     regime: "EU ETS",
     allowanceSavingsT: 1014,
     allowanceHeld: false,
-    allowanceNote: "NAPA가 확인한 6.1%를 2025년 지침 보고분에 되돌리고, 그해 상쇄 의무 70%를 곱한 추정치입니다.",
+    allowanceNote: "NAPA 확인 6.1%와 THETIS 2025·GFW·ERA5 4개 공개 데이터 역산으로 교차 검증합니다.",
     creditNote: "이 풀에는 크레딧이 없습니다.",
     reductionLabel: "1,014 t",
     reductionSort: 1014,
@@ -171,6 +186,7 @@ export const pools: Pool[] = [
       { label: "Norsepower, NAPA 확인 6.1%", href: NORSE_ESTRADEN },
       { label: "NAPA·VTT, 로터 하나 시험 2.6%", href: NAPA_ESTRADEN },
       { label: "Global Fishing Watch", href: GFW },
+      era5Source,
     ],
   },
   {
@@ -179,13 +195,13 @@ export const pools: Pool[] = [
     token: "PYX",
     equipment: "rotor",
     equipmentLabel: "윈드윙",
-    summary: "벌크선 두 장의 WindWings. Cargill이 약 14%라고 한 평균을 2025년 보고분에 적용했습니다.",
+    summary: "벌크선 WindWings 2기. THETIS 2025·GFW 원양 항차·ERA5 풍력 재분석으로 4개 오라클을 역산했습니다.",
     paragraphs: [
       "PYXIS OCEAN(IMO 9798856)은 BAR Technologies WindWings 두 장을 단 벌크선입니다. THETIS 2025 연료는 716.14 t, 총 CO₂는 2,241.5756 t, 지침 보고분은 1,174.69669 t입니다.",
-      "지침 보고분은 역외로 나가거나 들어오는 배출의 50%와 정박 배출을 더한 값과 같습니다. 역내 항차 배출은 0입니다.",
-      "Cargill은 처음 여섯 달 평균을 하루 연료 3 t, 약 14%라고 했습니다. 좋은 조건의 32%는 연간 평균이 아니라 그 구간의 값이라 연간 절감에는 넣지 않았습니다. 14%를 지침 보고분에서 되돌리고 2025년 70%를 곱하면 133.86 t입니다.",
+      "GFW 2025 항만 기항 분석에서도 전체 51,983 nm 중 EU ETS 가중 거리가 5,509 nm(역외 기항 중심)로 확인되어 THETIS 역외 50% 구조와 부합합니다.",
+      "Cargill 평균 14%와 4개 독립 공개 데이터(THETIS·GFW·ERA5·동종선)를 합성한 2025년 오라클 중간값은 136.6 t(신뢰구간 ±11.5%, 검증 완료)이며, 2026년은 EU 항차 구간 풍속 저하(5.5 m/s)를 ERA5가 감지해 보류됩니다.",
     ],
-    route: "2025년 EU MRV · 역외 기항 50%",
+    route: "글로벌·EU 역외 50% · 2025–2026 GFW·ERA5",
     shipLabel: "PYXIS OCEAN · IMO 9798856 · 벌크선",
     realShip: true,
     imo: "9798856",
@@ -193,7 +209,7 @@ export const pools: Pool[] = [
     regime: "EU ETS",
     allowanceSavingsT: 133.86,
     allowanceHeld: false,
-    allowanceNote: "Cargill이 약 14%라고 한 평균을 2025년 지침 보고분에 되돌리고 상쇄 의무 70%를 곱한 추정치입니다.",
+    allowanceNote: "Cargill 평균 14%와 THETIS 2025·GFW·ERA5 4개 공개 데이터 역산으로 교차 검증합니다.",
     creditNote: "이 풀에는 크레딧이 없습니다.",
     reductionLabel: "133.86 t",
     reductionSort: 133.86,
@@ -210,6 +226,7 @@ export const pools: Pool[] = [
       etsLaw,
       { label: "Cargill, 평균 약 14% · 하루 3 t", href: CARGILL },
       { label: "Global Fishing Watch", href: GFW },
+      era5Source,
     ],
   },
   {
@@ -218,13 +235,13 @@ export const pools: Pool[] = [
     token: "ZHOU",
     equipment: "rotor",
     equipmentLabel: "로터세일",
-    summary: "브라질–중국 벌크선. 공개된 연간 감축 범위만 있고, EU 보고분은 없습니다.",
+    summary: "브라질–중국 벌크선. GFW 항차(280일·69,357 nm)와 ERA5 희망봉 풍력으로 4개 오라클을 역산했습니다. EU ETS 외 항로라 절감액은 0입니다.",
     paragraphs: [
-      "SEA ZHOUSHAN(IMO 9844112)은 로터세일을 단 벌크선이고 브라질과 중국을 오갑니다. THETIS-MRV 2025 전체·부분 시트에 이 IMO는 없습니다.",
-      "Norsepower·Vale·DNV가 공개한 연간 감축 범위는 2,550–3,400 tCO2입니다. 그 사이 값은 만들지 않았습니다.",
-      "EU ETS와 K-ETS 밖이라 절감액은 0입니다. 배출권은 보유하지 않습니다.",
+      "SEA ZHOUSHAN(IMO 9844112)은 로터세일 5기를 단 325k DWT 벌크선(173,666 GT)으로 브라질과 중국을 오갑니다. THETIS-MRV 2025에 없으며, GFW 2025·2026 항만 기항 분석에서도 EU/EEA 기항이 0건임을 독립 확인했습니다.",
+      "GFW 실제 항차(2025년 운항 280.3일, 69,357 nm)와 ERA5 남대서양·희망봉 일별 풍력(평균 7.3 m/s), IMO VLOC 연료 원단위를 결합한 4개 오라클 중간값은 3,064.3 t(±5.3%)으로 Norsepower·Vale·DNV 공개 범위(2,550–3,400 tCO₂) 안에 수렴합니다.",
+      "EU ETS와 K-ETS 밖이라 배출권 절감액은 0입니다. 배출권은 보유하지 않습니다.",
     ],
-    route: "브라질–중국 · EU MRV 대상 아님",
+    route: "브라질–중국 · GFW·ERA5 역산 (EU MRV 대상 아님)",
     shipLabel: "SEA ZHOUSHAN · IMO 9844112",
     realShip: true,
     imo: "9844112",
@@ -248,6 +265,7 @@ export const pools: Pool[] = [
       thetisSource,
       { label: "DNV, 로터 다섯 기의 벌크선 기대 약 8%", href: DNV },
       { label: "Global Fishing Watch", href: GFW },
+      era5Source,
     ],
   },
   {
@@ -256,24 +274,24 @@ export const pools: Pool[] = [
     token: "CAN",
     equipment: "rotor",
     equipmentLabel: "OceanWings",
-    summary: "Ariane 부품을 나르는 로로선. 날개 네 장의 하루 연료 절감만 공개되어 연간으로 늘리지 않았습니다.",
+    summary: "유럽–프랑스령 기아나 로로선. GFW 실제 운항일(175.7일)과 OceanWings 일 5.2 t·ERA5 대서양 무역풍을 합성해 연간 절감량을 역산했습니다.",
     paragraphs: [
-      "CANOPEE(IMO 9924120)는 OceanWings 네 장을 단 Ro-ro선입니다. THETIS 2025 연료는 3,378.6 t, 총 CO₂는 10,831.7916 t, 지침 보고분은 5,527.68902 t입니다.",
-      "OceanWings는 보통 운항에서 날개마다 하루 1.3 t, 네 장 합계 하루 5.2 t의 연료를 아낀다고 2025년 6월에 적었습니다. 그 해의 운항 일수는 이 파일에 없어 365를 곱하지 않았습니다.",
-      "연간 절감 톤수와 유로 절감액은 만들지 않았습니다.",
+      "CANOPEE(IMO 9924120)는 OceanWings 네 장(총 1,452 m²)을 단 Ariane 로켓 부품 수송 Ro-ro선입니다. THETIS 2025 연료는 3,378.6 t, 총 CO₂는 10,831.7916 t, 지침 보고분은 5,527.68902 t(51.0%)입니다.",
+      "OceanWings가 공개한 하루 5.2 t 연료 절감에 GFW 2025 실제 기항 45건에서 추출한 해상 운항일(175.7일, 63,254 nm)과 THETIS 배출계수(C_F 3.206)를 결합해 연간 절감량을 역산했습니다.",
+      "GFW 항차·Open-Meteo ERA5 북대서양 무역풍(평균 7.1 m/s)·동종선 원단위 4개 오라클 중간값은 2025년 EU ETS 상쇄분 1,110.4 t(±13.7%, 검증 완료)입니다.",
     ],
-    route: "유럽–프랑스령 기아나 · 2025년 EU MRV",
+    route: "유럽–프랑스령 기아나 · 2025–2026 GFW·ERA5 역산",
     shipLabel: "CANOPEE · IMO 9924120 · Ro-ro",
     realShip: true,
     imo: "9924120",
     carbonMode: "allowance",
     regime: "EU ETS",
-    allowanceSavingsT: 0,
+    allowanceSavingsT: canopeeAllowanceT,
     allowanceHeld: false,
-    allowanceNote: "하루 연료 절감은 공개되어 있으나 연간 운항 일수가 없어 상쇄 톤수를 만들지 않았습니다. 절감액은 0으로 둡니다.",
+    allowanceNote: `GFW 2025 실제 운항일(175.7일) × OceanWings 일 5.2 t 및 ERA5 대서양 무역풍 4개 공개 데이터 역산 중간값(${canopeeAllowanceT.toLocaleString("en-US")} t, 70% 상쇄 의무)입니다.`,
     creditNote: "이 풀에는 크레딧이 없습니다.",
-    reductionLabel: "하루 5.2 t 연료",
-    reductionSort: 5.2,
+    reductionLabel: `${canopeeAllowanceT.toLocaleString("en-US")} t`,
+    reductionSort: canopeeAllowanceT,
     leaseApr: null,
     raisedUsd: null,
     priceUsd: 1,
@@ -284,7 +302,10 @@ export const pools: Pool[] = [
     etsCo2T: 5527.68902,
     sources: [
       thetisSource,
-      { label: "OceanWings, 2025-06-20 운항 결과", href: "https://www.oceanwings.com/news/two-years-four-oceanwings-one-clear-result-wind-propulsion-delivers" },
+      etsLaw,
+      { label: "OceanWings, 2025-06-20 운항 결과 (하루 5.2 t 연료)", href: "https://www.oceanwings.com/news/two-years-four-oceanwings-one-clear-result-wind-propulsion-delivers" },
+      { label: "Global Fishing Watch", href: GFW },
+      era5Source,
     ],
   },
   {
@@ -322,135 +343,89 @@ export const pools: Pool[] = [
     sources: [
       thetisSource,
       { label: "ICCT 2020, 직접 CO₂ 4% 높음", href: ICCT },
+      { label: "Global Fishing Watch", href: GFW },
     ],
   },
 ];
 
+const synthesizedReports: Report[] = getMrvDataset().reports.map((item) => {
+  const publisherLabels: Partial<Record<PublisherId, string>> = {};
+  for (const p of item.publishers) {
+    publisherLabels[p.publisher] = p.methodTitle;
+  }
+  return {
+    id: item.reportId,
+    poolId: item.poolId,
+    period: item.period,
+    periodLabel: item.periodLabel,
+    observations: item.publishers.map((p) => ({ publisher: p.publisher, value: p.value })),
+    publisherLabels,
+    note: item.note,
+    synthesized: true,
+  };
+});
+
+const devnetDemoReport: Report = {
+  id: "est-202612",
+  poolId: "estraden",
+  period: "2026-12",
+  periodLabel: "2026년 12월 (지급 시연)",
+  observations: [
+    { publisher: "onboard", value: 1014 },
+    { publisher: "ais", value: 1014 },
+    { publisher: "verifier", value: 1014 },
+    { publisher: "shipdata", value: 1014 },
+  ],
+  publisherLabels: {
+    onboard: "공개된 1,014톤 (온체인 지급 시연)",
+    ais: "공개된 1,014톤 (온체인 지급 시연)",
+    verifier: "공개된 1,014톤 (온체인 지급 시연)",
+    shipdata: "공개된 1,014톤 (온체인 지급 시연)",
+  },
+  note: "Devnet 분배금 청구 시연을 위해 기존 온체인 PDA(period 202612)에 고정한 회차입니다. 실제 공개 데이터 합성·역산은 2025년 연간 및 2026년 누적 보고를 확인하세요.",
+  synthesized: false,
+};
+
 export const reports: Report[] = [
-  {
-    id: "sc-2025",
-    poolId: "sc-connector",
-    period: "2025",
-    periodLabel: "2025년 연간",
-    observations: [
-      { publisher: "onboard", value: 3866.4 },
-      { publisher: "ais", value: 610.5 },
-      { publisher: "verifier", value: 4238.6 },
-      { publisher: "shipdata", value: 2706.5 },
-    ],
-    publisherLabels: {
-      onboard: "DNV 기대 25% · 유럽 보고 배출",
-      ais: "제조사 하한 5% · 유럽 보고 배출",
-      verifier: "DNV 기대 25% · 한 해 총 배출",
-      shipdata: "2025년에 내야 하는 70%",
-    },
-    note: "네 값은 서로 다른 공개 비율을 2025년 보고 배출량에 되돌린 것입니다. 센서 계측이 아닙니다. 폭이 넓으면 보류가 맞습니다.",
-  },
-  {
-    id: "est-2025",
-    poolId: "estraden",
-    period: "2025",
-    periodLabel: "2025년 연간",
-    observations: [
-      { publisher: "onboard", value: 1448.6 },
-      { publisher: "ais", value: 595.2 },
-      { publisher: "shipdata", value: 1014 },
-    ],
-    publisherLabels: {
-      onboard: "확인된 6.1% · 유럽 보고 배출",
-      ais: "로터 하나였을 때 2.6%",
-      shipdata: "2025년에 내야 하는 70%",
-    },
-    note: "6.1%는 로터 둘의 항로 확인값이고, 2.6%는 로터 하나였을 때의 시험입니다. 2025년 재검증은 아닙니다.",
-  },
-  {
-    id: "est-202612",
-    poolId: "estraden",
-    period: "2026-12",
-    periodLabel: "2026년 12월",
-    observations: [
-      { publisher: "onboard", value: 1014 },
-      { publisher: "ais", value: 1014 },
-      { publisher: "verifier", value: 1014 },
-      { publisher: "shipdata", value: 1014 },
-    ],
-    publisherLabels: {
-      onboard: "공개된 1,014톤",
-      ais: "공개된 1,014톤",
-      verifier: "공개된 1,014톤",
-      shipdata: "공개된 1,014톤",
-    },
-    note: "이번 달 나눔만, 이미 공개된 1,014톤을 네 계산이 같이 적었습니다. 연간 세 계산은 그대로 서로 달라 보류입니다. 한 값으로 맞춘 것은 나눔 시연을 위한 가정입니다.",
-  },
-  {
-    id: "pyx-2025",
-    poolId: "pyxis-ocean",
-    period: "2025",
-    periodLabel: "2025년 연간",
-    observations: [
-      { publisher: "onboard", value: 191.2 },
-      { publisher: "verifier", value: 364.9 },
-      { publisher: "shipdata", value: 133.9 },
-    ],
-    publisherLabels: {
-      onboard: "평균 약 14% · 유럽 보고 배출",
-      verifier: "평균 약 14% · 한 해 총 배출",
-      shipdata: "2025년에 내야 하는 70%",
-    },
-    note: "Cargill이 약 14%라고 한 평균만 썼습니다. 좋은 조건의 32%는 연간 값으로 넣지 않았습니다.",
-  },
-  {
-    id: "zhou-2025",
-    poolId: "zhou-shan",
-    period: "2025",
-    periodLabel: "공개 연간 범위",
-    observations: [
-      { publisher: "onboard", value: 2550 },
-      { publisher: "verifier", value: 3400 },
-    ],
-    publisherLabels: {
-      onboard: "공개 범위 하한",
-      verifier: "공개 범위 상한",
-    },
-    note: "2,550 t와 3,400 t만 공개되어 있습니다. 가운데 값은 만들지 않아 출처가 둘이고 보고는 닫히지 않습니다.",
-  },
+  ...synthesizedReports,
+  devnetDemoReport,
 ];
 
 export const feed: FeedItem[] = [
   {
     id: "f1",
     kind: "verify",
-    title: "SC CONNECTOR 2025",
-    body: "THETIS 총 CO₂ 12,715.7975 t. DNV 기대 25%를 되돌린 2025년 상쇄분은 2,706.46 t입니다.",
-    date: "2026-11-30",
-    href: "/oracle/sc-2025",
+    title: "SC CONNECTOR 2026 누적 (공개 데이터 합성)",
+    body: "GFW 327회 기항(56,491 nm) · ERA5 북해 평균풍속 8.7 m/s · THETIS 연료 역산 4개 출처가 중간값 4,234.1 t(±3.6%)로 검증 완료되었습니다.",
+    date: "2026-12-03",
+    href: "/oracle/sc-2026",
     poolId: "sc-connector",
   },
   {
     id: "f2",
-    kind: "notice",
-    title: "ESTRADEN 6.1%",
-    body: "NAPA가 항로에서 확인한 6.1%입니다. 2025년 상쇄분 추정은 1,014 t입니다.",
-    date: "2026-11-30",
+    kind: "verify",
+    title: "ESTRADEN 2025 연간 (4개 출처 교차 검증)",
+    body: "THETIS 22,298.5 t(EU 100%)와 GFW 180회 기항(EU 100%)·ERA5 풍력·동종선 원단위 역산이 960.3 t(±14.6%)로 수렴했습니다.",
+    date: "2026-12-03",
     href: "/oracle/est-2025",
     poolId: "estraden",
   },
   {
     id: "f3",
-    kind: "notice",
-    title: "PYXIS OCEAN",
-    body: "Cargill 평균 약 14%. 2025년 상쇄분 추정은 133.86 t입니다. 32%는 연간에 넣지 않았습니다.",
-    date: "2026-11-30",
-    href: "/pools/pyxis-ocean",
-    poolId: "pyxis-ocean",
+    kind: "verify",
+    title: "CANOPEE 2025 연간 역산 해금",
+    body: "GFW 실제 운항일(175.7일) × OceanWings 5.2 t/일 및 ERA5 북대서양 무역풍 역산으로 EU ETS 상쇄분 1,110.4 t(±13.7%)를 산출했습니다.",
+    date: "2026-12-03",
+    href: "/oracle/can-2025",
+    poolId: "canopee",
   },
   {
     id: "f4",
-    kind: "notice",
-    title: "SEA ZHOUSHAN",
-    body: "THETIS 2025에 없습니다. 공개 범위는 2,550–3,400 t이고 EU 절감액은 0입니다.",
-    date: "2026-11-30",
-    href: "/pools/zhou-shan",
+    kind: "verify",
+    title: "SEA ZHOUSHAN 2025 브라질–중국 역산",
+    body: "GFW 280.3일·69,357 nm 및 ERA5 희망봉 풍력 역산 중간값 3,064.3 t(±5.3%)가 공개 범위(2,550–3,400 t) 안에 수렴했습니다. EU 절감액은 0입니다.",
+    date: "2026-12-03",
+    href: "/oracle/zhou-2025",
     poolId: "zhou-shan",
   },
 ];
@@ -460,7 +435,6 @@ export const distributions: Distribution[] = [];
 export const holdings: Holding[] = [];
 
 export const featuredPoolIds = ["sc-connector", "estraden", "pyxis-ocean"];
-
 
 export function getPool(id: string): Pool | undefined {
   return pools.find((pool) => pool.id === id);

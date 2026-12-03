@@ -43,7 +43,7 @@ export function MarketBoard({ poolId }: { poolId?: string }) {
       {error ? <p className="mt-2 text-[13px] text-hold">{error}</p> : null}
       {!market && !error ? <p className="mt-2 text-[13px] text-muted-foreground">시세를 받는 중</p> : null}
       {market ? (
-        <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <div className="mt-3 grid gap-3 lg:grid-cols-3">
           <article className="rounded-lg bg-muted/50 px-3 py-3">
             <p className="text-[12px] text-muted-foreground">{market.eu.sourceLabel}</p>
             <p className="mt-1 text-[20px] font-medium tabular-nums">
@@ -56,6 +56,16 @@ export function MarketBoard({ poolId }: { poolId?: string }) {
             </p>
           </article>
           <article className="rounded-lg bg-muted/50 px-3 py-3">
+            <p className="text-[12px] text-muted-foreground">{market.fx.sourceLabel}</p>
+            <p className="mt-1 text-[20px] font-medium tabular-nums">
+              {market.fx.eurUsd.toFixed(4)}
+              <span className="ml-2 text-[12px] font-normal text-muted-foreground">USD / EUR</span>
+            </p>
+            <p className="text-[12px] text-muted-foreground">
+              {market.fx.detail} · {market.fx.status === "live" ? "실시간 고시" : "기준값 폴백"}
+            </p>
+          </article>
+          <article className="rounded-lg bg-muted/50 px-3 py-3">
             <p className="text-[12px] text-muted-foreground">달러 코인 1개가 지금 몇 달러인지</p>
             <p className="mt-1 text-[20px] font-medium tabular-nums">
               {market.pyth.usdPerUsdc === null ? "—" : market.pyth.usdPerUsdc.toFixed(5)}
@@ -64,12 +74,12 @@ export function MarketBoard({ poolId }: { poolId?: string }) {
             <p className="text-[12px] text-muted-foreground">
               오차 {market.pyth.confUsd === null ? "—" : market.pyth.confUsd.toFixed(5)} · 올린 시각 {market.pyth.publishTime ?? "—"}
             </p>
-            <a className="text-[12px] underline underline-offset-2" href={market.pyth.explorerUrl}>
+            <a className="text-[12px] underline underline-offset-2" href={market.pyth.explorerUrl} target="_blank" rel="noreferrer">
               자세히 보기
             </a>
           </article>
           {(poolId ? market.fleet.filter((ship) => ship.imo === poolIdImo(poolId)) : market.fleet).map((ship) => (
-          <article key={ship.imo} className="rounded-lg border border-border px-3 py-3 lg:col-span-2">
+          <article key={ship.imo} className="rounded-lg border border-border px-3 py-3 lg:col-span-3">
             <div className="flex items-center gap-2">
               <p className="text-[12px] text-muted-foreground">{ship.sourceLabel} · IMO {ship.imo}</p>
               {ship.status !== "live" ? <span className="text-[11px] text-muted-foreground">조회 없음</span> : null}

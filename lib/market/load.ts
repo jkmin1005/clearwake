@@ -1,12 +1,15 @@
+import { EUR_USD, EUR_USD_AS_OF } from "../basis";
 import { pools } from "../data";
 import { parseEuLatest, parseEuMonthlyCsv, parseGfwSearch, parseGfwVisits, parsePythAccount, emptyGfw } from "./parse";
 import { loadDerivedThetis, loadThetisQuote } from "./thetis";
 import {
   EU_SOURCE_LABEL,
+  FX_SOURCE_LABEL,
   GFW_SOURCE_LABEL,
   PYTH_ACCOUNT,
   type AllowanceQuote,
   type EuEtsQuote,
+  type FxQuote,
   type MarketSnapshot,
   type GfwQuote,
   type PythQuote,
@@ -14,6 +17,7 @@ import {
 
 const EU_LATEST = "https://carbonprice.co.uk/api/v1/latest";
 const EU_MONTHLY = "https://carbonprice.co.uk/data/eu-carbon-price-monthly.csv";
+const FX_LATEST = "https://api.frankfurter.dev/v1/latest?from=EUR&to=USD";
 const PYTH_RPC = process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com";
 
 const memory = new Map<string, { at: number; value: unknown }>();
@@ -28,8 +32,9 @@ async function remember<T>(key: string, ttlMs: number, load: () => Promise<T>): 
 
 export async function loadMarket(): Promise<MarketSnapshot> {
   const fetchedAt = new Date().toISOString();
-  const [eu, pyth, fleet] = await Promise.all([
+  const [eu, fx, pyth, fleet] = await Promise.all([
     remember("eu", 60 * 60 * 1000, () => loadEu(fetchedAt)),
+    remember("fx", 6 * 60 * 60 * 1000, () => loadFx(fetchedAt)),
     remember("pyth", 60 * 1000, () => loadPyth(fetchedAt)),
     remember("gfw-fleet", 30 * 60 * 1000, () => loadFleet(fetchedAt)),
   ]);
@@ -38,6 +43,7 @@ export async function loadMarket(): Promise<MarketSnapshot> {
   return {
     fetchedAt,
     eu,
+    fx,
     pyth,
     gfw: fleet[0],
     fleet,
@@ -63,7 +69,7 @@ export function allowanceQuotes(eu: EuEtsQuote): AllowanceQuote[] {
       return {
         poolId: pool.id,
         eur,
-        detail: `2025년 상쇄분 추정 ${pool.allowanceSavingsT.toLocaleString("en-US")} t × €${eu.eurPerTonne} = €${eur.toLocaleString("en-US")}. 톤수는 THETIS 2025와 공개 감축률, 단가는 경매가입니다.`,
+        detail: `2025년 상쇄분 추정 ${pool.allowanceSavingsT.toLocaleString("en-US")} t × €${eu.eurPerTonne} = €${eur.toLocaleString("en-US")}. 톤수는 공개 데이터 역산(THETIS·GFW·ERA5), 단가는 경매가입니다.`,
       };
     }
     return {
@@ -72,6 +78,39 @@ export function allowanceQuotes(eu: EuEtsQuote): AllowanceQuote[] {
       detail: "EU 경매가를 가져오지 못했습니다. 절감액을 계산하지 않습니다.",
     };
   });
+}
+
+async function loadFx(fetchedAt: string): Promise<FxQuote> {
+  try {
+    const res = await fetch(FX_LATEST, { next: { revalidate: 21600 } });
+    if (!res.ok) return fallbackFx(fetchedAt, `ECB 환율 응답 ${res.status}, 기준값 사용`);
+    const body = (await res.json()) as { date?: string; rates?: { USD?: number } };
+    const rate = body.rates?.USD;
+    if (typeof rate !== "number" || !Number.isFinite(rate) || rate <= 0) {
+      return fallbackFx(fetchedAt, "응답에 USD 환율이 없어 기준값 사용");
+    }
+    return {
+      status: "live",
+      sourceLabel: FX_SOURCE_LABEL,
+      fetchedAt,
+      date: body.date ?? EUR_USD_AS_OF,
+      eurUsd: rate,
+      detail: `${body.date ?? EUR_USD_AS_OF} ECB 고시 EUR/USD`,
+    };
+  } catch {
+    return fallbackFx(fetchedAt, `${EUR_USD_AS_OF} ECB 기준환율 폴백`);
+  }
+}
+
+function fallbackFx(fetchedAt: string, detail: string): FxQuote {
+  return {
+    status: "fallback",
+    sourceLabel: FX_SOURCE_LABEL,
+    fetchedAt,
+    date: EUR_USD_AS_OF,
+    eurUsd: EUR_USD,
+    detail,
+  };
 }
 
 async function loadEu(fetchedAt: string): Promise<EuEtsQuote> {
@@ -142,7 +181,7 @@ function failedPyth(fetchedAt: string, detail: string): PythQuote {
   };
 }
 
-const FLEET_IMOS = ["9131993", "9181077", "9798856", "9844112"];
+const FLEET_IMOS = ["9131993", "9181077", "9798856", "9844112", "9924120", "9316115"];
 
 async function loadFleet(fetchedAt: string): Promise<GfwQuote[]> {
   return Promise.all(FLEET_IMOS.map((imo) => loadGfw(fetchedAt, imo)));

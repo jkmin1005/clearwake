@@ -15,20 +15,22 @@ import { getPool, getReport } from "@/lib/data";
 import { useDemo } from "@/lib/demo-state";
 import { tonnes } from "@/lib/format";
 import { PUBLISHER_LABEL, reportCaption } from "@/lib/labels";
+import { getMrvSynthesis } from "@/lib/mrv/load";
 import { PUBLISHERS, type OracleStatus, type PublisherId } from "@/lib/oracle";
 import { resolveReport } from "@/lib/resolve";
 import { cn } from "cn";
 
 const LIVE_PERIOD: Record<string, number> = {
-  "sc-2025": 2025,
-  "est-2025": 2025,
-  "pyx-2025": 2025,
+  "sc-2026": 2026,
+  "est-2026": 2026,
+  "pyx-2026": 2026,
   "est-202612": 202612,
 };
 
 export function OracleDetail({ reportId }: { reportId: string }) {
   const report = getReport(reportId);
   const pool = report ? getPool(report.poolId) : undefined;
+  const synthesis = getMrvSynthesis(reportId);
   const chain = useChain(pool?.id ?? "sc-connector", LIVE_PERIOD[reportId]);
   const demo = useDemo();
   const live = LIVE_PERIOD[reportId] && chain.data?.report.period === LIVE_PERIOD[reportId] ? chain.data : null;
@@ -102,6 +104,11 @@ export function OracleDetail({ reportId }: { reportId: string }) {
             <span className="rounded-md bg-muted px-1.5 py-0.5 text-[12px] text-muted-foreground">
               {pool.equipmentLabel}
             </span>
+            {synthesis ? (
+              <span className="rounded-md bg-wake/15 px-1.5 py-0.5 text-[12px] text-foreground">
+                공개 데이터 합성·역산
+              </span>
+            ) : null}
           </div>
           <h1 className="mt-3 text-[28px] font-medium tracking-tight sm:text-[32px]">
             {report.periodLabel} 감축 보고
@@ -111,7 +118,9 @@ export function OracleDetail({ reportId }: { reportId: string }) {
         <aside className="rounded-xl border border-border p-4">
           <p className="text-[13px] font-medium">이 보고는 읽기만 됩니다.</p>
           <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-            이 칸의 지갑은 가정 주소입니다. 돈을 보내지 않습니다.
+            {synthesis
+              ? "THETIS·GFW·ERA5 공개 데이터를 역산해 4개 출처로 집계했습니다."
+              : "이 칸의 지갑은 가정 주소입니다. 돈을 보내지 않습니다."}
           </p>
           <Button
             className="mt-3 h-10 w-full rounded-md"
@@ -127,6 +136,16 @@ export function OracleDetail({ reportId }: { reportId: string }) {
           >
             보유물 라벨
           </Button>
+          {synthesis ? (
+            <a
+              href={`/api/mrv?report=${report.id}`}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 block text-center text-[12px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+            >
+              합성·역산 원본 JSON 보기
+            </a>
+          ) : null}
         </aside>
       </div>
 
@@ -134,7 +153,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
-              중간값과 예상 범위
+              중간값과 예상 범위 {synthesis ? `· ${synthesis.targetUnitLabel}` : ""}
               <Info className="size-3.5" aria-hidden />
             </p>
             <p className="mt-1 text-[28px] font-medium tracking-tight tabular-nums">
@@ -166,19 +185,60 @@ export function OracleDetail({ reportId }: { reportId: string }) {
             result={result}
             seed={report.id}
             labels={report.publisherLabels}
+            monthlySeries={synthesis?.monthlySeries}
           />
         </div>
         <p key={caption} className="animate-rise-in mt-3 text-[14px] leading-relaxed motion-reduce:animate-none">{caption}</p>
 
+        {synthesis ? (
+          <div className="mt-4 grid gap-2 rounded-lg bg-muted/40 p-3 text-[12px] sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <p className="text-muted-foreground">GFW 실제 항차</p>
+              <p className="mt-0.5 font-medium tabular-nums">
+                기항 {synthesis.telemetry.visitCount}회 · {synthesis.telemetry.totalNmObserved.toLocaleString("en-US")} nm
+              </p>
+              <p className="text-muted-foreground">
+                운항 {synthesis.telemetry.seaDaysObserved}일 · 평균 {synthesis.telemetry.avgSpeedKn} kn
+              </p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">ERA5 해양 풍속</p>
+              <p className="mt-0.5 font-medium tabular-nums">평균 {synthesis.telemetry.meanWindMs} m/s (10m)</p>
+              <p className="text-muted-foreground">{synthesis.telemetry.primaryBasins.join(" · ")}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">EU/EEA 항로 비중</p>
+              <p className="mt-0.5 font-medium tabular-nums">
+                AIS {(synthesis.telemetry.aisEtsShare * 100).toFixed(1)}%
+                {synthesis.telemetry.thetisEtsShare !== null
+                  ? ` / THETIS ${(synthesis.telemetry.thetisEtsShare * 100).toFixed(1)}%`
+                  : ""}
+              </p>
+              <p className="text-muted-foreground">
+                역내 {synthesis.telemetry.intraEeaLegs} · 역외 {synthesis.telemetry.extraEeaLegs} · 비중립 {synthesis.telemetry.nonEeaLegs}항차
+              </p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">연료 배출계수 · 의무율</p>
+              <p className="mt-0.5 font-medium tabular-nums">
+                C_F {synthesis.telemetry.observedCf} · 의무 {Math.round(synthesis.phaseIn * 100)}%
+              </p>
+              <p className="text-muted-foreground">
+                관측 월 {synthesis.telemetry.aisCoverageMonths}/{synthesis.monthlySeries.length}개월
+              </p>
+            </div>
+          </div>
+        ) : null}
+
         {live ? (
           <p className="mt-3 text-[13px] leading-6 text-muted-foreground">
-            톤수는 2025년 보고와 공개 감축률로 계산했습니다. 중간값은 테스트용 네트워크에 올라 있습니다.
+            공개 데이터 합성·역산 4개 값이 Solana devnet 온체인 오라클 계좌에 올라 있습니다.
             {" "}
-            <a className="underline underline-offset-2" href={live.explorer.report}>자세히 보기</a>
+            <a className="underline underline-offset-2" href={live.explorer.report} target="_blank" rel="noreferrer">온체인 보고 보기</a>
             {live.signatures[0] ? (
               <>
                 {" · "}
-                <a className="underline underline-offset-2" href={live.signatures[0].explorer}>거래 기록 보기</a>
+                <a className="underline underline-offset-2" href={live.signatures[0].explorer} target="_blank" rel="noreferrer">거래 기록 보기</a>
               </>
             ) : null}
           </p>
@@ -209,13 +269,13 @@ export function OracleDetail({ reportId }: { reportId: string }) {
             {live
               ? "한 곳의 값만 크게 밀어 테스트용 네트워크에 올립니다. 반영되면 지급이 멈춥니다."
               : canInject
-                ? "이 보고는 이 화면에서만 계산합니다."
+                ? "이 보고는 이 화면에서 MAD 이상값 감지를 즉시 시뮬레이션합니다."
                 : "값이 아직 넷이 아니면 틀린 값을 넣지 않습니다."}
           </p>
         </div>
         {actionLink ? (
           <p className="mt-2 text-[13px]">
-            <a className="underline underline-offset-2" href={actionLink}>거래 기록 보기</a>
+            <a className="underline underline-offset-2" href={actionLink} target="_blank" rel="noreferrer">거래 기록 보기</a>
           </p>
         ) : null}
         {actionError ? <p className="mt-2 text-[13px] text-hold">{actionError}</p> : null}
@@ -229,41 +289,53 @@ export function OracleDetail({ reportId }: { reportId: string }) {
         <HoldingsTable pool={pool} paused={displayStatus === "hold"} />
       </section>
 
-      <Tabs defaultValue="summary" className="mt-10">
+      <Tabs defaultValue="sources" className="mt-10">
         <TabsList variant="line" className="h-auto justify-start gap-6 rounded-none border-b bg-transparent p-0">
+          <TabsTrigger value="sources" className="flex-none px-0 pb-3 after:bg-wake!">출처 · 역산 근거</TabsTrigger>
           <TabsTrigger value="summary" className="flex-none px-0 pb-3 after:bg-wake!">요약</TabsTrigger>
-          <TabsTrigger value="sources" className="flex-none px-0 pb-3 after:bg-wake!">출처</TabsTrigger>
           <TabsTrigger value="rules" className="flex-none px-0 pb-3 after:bg-wake!">규칙</TabsTrigger>
           <TabsTrigger value="cash" className="flex-none px-0 pb-3 after:bg-wake!">지급</TabsTrigger>
         </TabsList>
-        <TabsContent value="summary" className="max-w-2xl pt-5 text-[14px] leading-7">
-          <p>{caption}</p>
-          <p className="mt-3 text-muted-foreground">{report.note}</p>
-        </TabsContent>
         <TabsContent value="sources" className="pt-5">
           <ul className="divide-y divide-border border-y border-border">
             {PUBLISHERS.map((publisher) => {
               const row = observations.find((item) => item.publisher === publisher);
               const outlier = result.outliers.includes(publisher);
+              const prov = synthesis?.publishers.find((item) => item.publisher === publisher);
               return (
-                <li key={publisher} className="flex items-center justify-between gap-3 py-3 text-[14px]">
-                  <span>{report.publisherLabels?.[publisher as PublisherId] ?? PUBLISHER_LABEL[publisher as PublisherId]}</span>
-                  <span className={outlier ? "font-medium text-hold" : "tabular-nums"}>
-                    {row ? `${tonnes(row.value)} t` : "미제출"}
-                    {outlier ? " · 이상값" : ""}
-                  </span>
+                <li key={publisher} className="py-3.5 text-[14px]">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-medium">
+                      {prov?.methodTitle ?? report.publisherLabels?.[publisher as PublisherId] ?? PUBLISHER_LABEL[publisher as PublisherId]}
+                    </span>
+                    <span className={outlier ? "font-medium text-hold tabular-nums" : "font-medium tabular-nums"}>
+                      {row ? `${tonnes(row.value)} t` : "미제출"}
+                      {outlier ? " · 이상값" : ""}
+                    </span>
+                  </div>
+                  {prov ? (
+                    <div className="mt-1 space-y-0.5 text-[12px] text-muted-foreground">
+                      <p>공개 출처: {prov.sourceLabel}</p>
+                      <p>입력 관측: {prov.inputsSummary}</p>
+                      <p className="font-mono text-[11px] text-foreground/75">{prov.formula}</p>
+                    </div>
+                  ) : null}
                 </li>
               );
             })}
           </ul>
         </TabsContent>
+        <TabsContent value="summary" className="max-w-2xl pt-5 text-[14px] leading-7">
+          <p>{caption}</p>
+          <p className="mt-3 text-muted-foreground">{report.note}</p>
+        </TabsContent>
         <TabsContent value="rules" className="max-w-2xl space-y-3 pt-5 text-[14px] leading-7 text-muted-foreground">
           <p>값이 세 곳보다 적으면 아직 모이는 중이고, 그 회차 돈은 나가지 않습니다.</p>
           <p>
-            네 값의 중간을 잡고, 거기서 한참 벗어난 값은 뺍니다. 중간값과 예상 범위는 남은 값으로 다시 계산합니다.
+            네 값의 중간을 잡고, 거기서 한참 벗어난 값(3 × 1.4826 × MAD 초과)은 뺍니다. 중간값과 95% Student-t 신뢰구간은 남은 값으로 다시 계산합니다.
           </p>
           <p>
-            뺀 값이 있거나, 남은 값이 세 곳보다 적거나, 감축이 0 이하이거나, 예상 범위가 중간값의 15%보다 넓으면 지급을 멈춥니다.
+            뺀 값이 있거나, 남은 값이 세 곳보다 적거나, 감축이 0 이하이거나, 95% 신뢰구간 반폭이 중간값의 15%보다 넓으면 지급을 멈춥니다.
           </p>
         </TabsContent>
         <TabsContent value="cash" className="max-w-2xl pt-5 text-[14px] leading-7">

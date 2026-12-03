@@ -1,0 +1,2846 @@
+{
+  "version": "mrv-synth-v1",
+  "generatedAt": "2026-12-03T09:24:27.901Z",
+  "sources": {
+    "thetis": "EMSA THETIS-MRV 2025 공개 보고서 (v101, 2026-11-30)",
+    "gfw": "Global Fishing Watch v3 Port Visits Events (CC BY-NC 4.0)",
+    "era5": "Open-Meteo ERA5 Reanalysis Archive (ECMWF 10m Marine Wind)",
+    "imo": "IMO MEPC.364(79) Fuel Emission Factors & MEPC.1/Circ.896 Wind-Assist Polar"
+  },
+  "reports": [
+    {
+      "reportId": "sc-2025",
+      "poolId": "sc-connector",
+      "period": "2025",
+      "periodLabel": "2025년 연간",
+      "phaseIn": 0.7,
+      "targetUnitLabel": "EU ETS 상쇄분 감축 (70% 의무)",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(232회, 44,364 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 7.5 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 70% 상쇄분)로 독립 역산했습니다.",
+      "telemetry": {
+        "visitCount": 232,
+        "seaDaysObserved": 144.5,
+        "seaDaysNormalized": 144.5,
+        "aisCoverageMonths": 10,
+        "totalNmObserved": 44364,
+        "etsWeightedNmObserved": 39803,
+        "aisEtsShare": 0.897,
+        "thetisEtsShare": 0.912,
+        "avgSpeedKn": 12.8,
+        "meanWindMs": 7.5,
+        "observedCf": 3.206,
+        "intraEeaLegs": 202,
+        "extraEeaLegs": 29,
+        "nonEeaLegs": 0,
+        "primaryBasins": [
+          "북해 (56.5°N, 4.0°E)",
+          "남부 북해 (51.4°N, 2.2°E)"
+        ]
+      },
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "THETIS 연료·배출계수 역산",
+          "sourceLabel": "EMSA THETIS-MRV 2025 + IMO MEPC.364",
+          "formula": "THETIS 연료(3,966.25 t) × 0.25/(1-0.25) × C_F(3.206) × EU비중(91.2%) × 70%",
+          "inputsSummary": "THETIS 2025 연료 3,966.25 t · C_F=3.206 · DNV 기대 25%",
+          "value": 2706.5
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW AIS 항차·Admiralty 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits",
+          "formula": "Σ[MCR(11,520kW)·0.85·(v/15.5)^2.75·SFOC] × 0.25/(1-0.25) × AIS EU비중(89.7%) × 70%",
+          "inputsSummary": "GFW 기항 232회 · 항차 231건 · 44,364 nm · 144.5d",
+          "value": 2708
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 해양 풍력 공력 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
+          "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(1320kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.206) × 70%",
+          "inputsSummary": "Norsepower 35m×5m 로터세일 2기 · ERA5 항로 평균풍속 7.47 m/s · 3,469h 일별 적분",
+          "value": 2315.1
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "동종 선대 벤치마크·CII 잔차",
+          "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
+          "formula": "GFW 적용거리(39,803 nm) × 동종선 원단위(0.378 t/nm) × 0.25 × 70%",
+          "inputsSummary": "THETIS Ro-ro 12k GT 동종선 0.378 t/nm · EU/EEA 비중 89.7%",
+          "value": 2633
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2025-01",
+          "label": "25.01",
+          "seaDays": 18.8,
+          "distanceNm": 5710,
+          "meanWindMs": 9.1,
+          "monthly": {
+            "onboard": 348.3,
+            "ais": 313.4,
+            "verifier": 327.4,
+            "shipdata": 338.9
+          },
+          "cumulative": {
+            "onboard": 348.3,
+            "ais": 313.4,
+            "verifier": 327.4,
+            "shipdata": 338.9
+          }
+        },
+        {
+          "month": "2025-02",
+          "label": "25.02",
+          "seaDays": 18,
+          "distanceNm": 5383,
+          "meanWindMs": 8.4,
+          "monthly": {
+            "onboard": 328.4,
+            "ais": 275.1,
+            "verifier": 256.1,
+            "shipdata": 319.5
+          },
+          "cumulative": {
+            "onboard": 676.7,
+            "ais": 588.5,
+            "verifier": 583.4,
+            "shipdata": 658.3
+          }
+        },
+        {
+          "month": "2025-03",
+          "label": "25.03",
+          "seaDays": 20,
+          "distanceNm": 6122,
+          "meanWindMs": 7.2,
+          "monthly": {
+            "onboard": 373.4,
+            "ais": 349.5,
+            "verifier": 287.1,
+            "shipdata": 363.3
+          },
+          "cumulative": {
+            "onboard": 1050.2,
+            "ais": 937.9,
+            "verifier": 870.6,
+            "shipdata": 1021.6
+          }
+        },
+        {
+          "month": "2025-04",
+          "label": "25.04",
+          "seaDays": 20.2,
+          "distanceNm": 6016,
+          "meanWindMs": 5.2,
+          "monthly": {
+            "onboard": 367,
+            "ais": 403.3,
+            "verifier": 220.9,
+            "shipdata": 357
+          },
+          "cumulative": {
+            "onboard": 1417.2,
+            "ais": 1341.2,
+            "verifier": 1091.4,
+            "shipdata": 1378.7
+          }
+        },
+        {
+          "month": "2025-05",
+          "label": "25.05",
+          "seaDays": 19.4,
+          "distanceNm": 5945,
+          "meanWindMs": 7.3,
+          "monthly": {
+            "onboard": 362.7,
+            "ais": 401.7,
+            "verifier": 290.7,
+            "shipdata": 352.8
+          },
+          "cumulative": {
+            "onboard": 1779.9,
+            "ais": 1742.9,
+            "verifier": 1382.1,
+            "shipdata": 1731.5
+          }
+        },
+        {
+          "month": "2025-06",
+          "label": "25.06",
+          "seaDays": 19,
+          "distanceNm": 5863,
+          "meanWindMs": 7,
+          "monthly": {
+            "onboard": 357.7,
+            "ais": 407.6,
+            "verifier": 403.5,
+            "shipdata": 348
+          },
+          "cumulative": {
+            "onboard": 2137.5,
+            "ais": 2150.5,
+            "verifier": 1785.6,
+            "shipdata": 2079.5
+          }
+        },
+        {
+          "month": "2025-07",
+          "label": "25.07",
+          "seaDays": 7.5,
+          "distanceNm": 2714,
+          "meanWindMs": 6.8,
+          "monthly": {
+            "onboard": 165.6,
+            "ais": 158,
+            "verifier": 129.1,
+            "shipdata": 161.1
+          },
+          "cumulative": {
+            "onboard": 2303.1,
+            "ais": 2308.6,
+            "verifier": 1914.7,
+            "shipdata": 2240.6
+          }
+        },
+        {
+          "month": "2025-08",
+          "label": "25.08",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 7.5,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 2303.1,
+            "ais": 2308.6,
+            "verifier": 1914.7,
+            "shipdata": 2240.6
+          }
+        },
+        {
+          "month": "2025-09",
+          "label": "25.09",
+          "seaDays": 1.2,
+          "distanceNm": 370,
+          "meanWindMs": 3.8,
+          "monthly": {
+            "onboard": 22.6,
+            "ais": 26.2,
+            "verifier": 9.9,
+            "shipdata": 22
+          },
+          "cumulative": {
+            "onboard": 2325.7,
+            "ais": 2334.8,
+            "verifier": 1924.6,
+            "shipdata": 2262.5
+          }
+        },
+        {
+          "month": "2025-10",
+          "label": "25.10",
+          "seaDays": 9.8,
+          "distanceNm": 2958,
+          "meanWindMs": 8.7,
+          "monthly": {
+            "onboard": 180.4,
+            "ais": 207.2,
+            "verifier": 258.5,
+            "shipdata": 175.5
+          },
+          "cumulative": {
+            "onboard": 2506.1,
+            "ais": 2542,
+            "verifier": 2183.2,
+            "shipdata": 2438.1
+          }
+        },
+        {
+          "month": "2025-11",
+          "label": "25.11",
+          "seaDays": 10.6,
+          "distanceNm": 3284,
+          "meanWindMs": 8.4,
+          "monthly": {
+            "onboard": 200.3,
+            "ais": 166.1,
+            "verifier": 132,
+            "shipdata": 194.9
+          },
+          "cumulative": {
+            "onboard": 2706.5,
+            "ais": 2708,
+            "verifier": 2315.1,
+            "shipdata": 2633
+          }
+        },
+        {
+          "month": "2025-12",
+          "label": "25.12",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 7.5,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 2706.5,
+            "ais": 2708,
+            "verifier": 2315.1,
+            "shipdata": 2633
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "sc-2026",
+      "poolId": "sc-connector",
+      "period": "2026",
+      "periodLabel": "2026년 누적 (1–11월)",
+      "phaseIn": 1,
+      "targetUnitLabel": "EU ETS 상쇄분 감축 (100% 의무)",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(327회, 56,491 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 8.3 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
+      "telemetry": {
+        "visitCount": 327,
+        "seaDaysObserved": 191.3,
+        "seaDaysNormalized": 191.3,
+        "aisCoverageMonths": 11,
+        "totalNmObserved": 56491,
+        "etsWeightedNmObserved": 44189,
+        "aisEtsShare": 0.782,
+        "thetisEtsShare": 0.912,
+        "avgSpeedKn": 12.3,
+        "meanWindMs": 8.3,
+        "observedCf": 3.206,
+        "intraEeaLegs": 244,
+        "extraEeaLegs": 80,
+        "nonEeaLegs": 0,
+        "primaryBasins": [
+          "북해 (56.5°N, 4.0°E)",
+          "남부 북해 (51.4°N, 2.2°E)"
+        ]
+      },
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "THETIS 연료·배출계수 역산",
+          "sourceLabel": "EMSA THETIS-MRV 2025 + IMO MEPC.364",
+          "formula": "THETIS 2025 연료 × 2026 GFW 항차배율(1.11×) × 0.25/(1-0.25) × C_F(3.206) × EU비중(91.2%) × 100%",
+          "inputsSummary": "THETIS 2025 연료 3,966.25 t · C_F=3.206 · DNV 기대 25%",
+          "value": 4292.4
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW AIS 항차·Admiralty 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits",
+          "formula": "Σ[MCR(11,520kW)·0.85·(v/15.5)^2.75·SFOC] × 0.25/(1-0.25) × AIS EU비중(78.2%) × 100%",
+          "inputsSummary": "GFW 기항 327회 · 항차 324건 · 56,491 nm · 191.3d",
+          "value": 4147.9
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 해양 풍력 공력 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
+          "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(1320kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.206) × 100%",
+          "inputsSummary": "Norsepower 35m×5m 로터세일 2기 · ERA5 항로 평균풍속 8.30 m/s · 4,591h 일별 적분",
+          "value": 4305
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "동종 선대 벤치마크·CII 잔차",
+          "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
+          "formula": "GFW 적용거리(44,189 nm) × 동종선 원단위(0.378 t/nm) × 0.25 × 100%",
+          "inputsSummary": "THETIS Ro-ro 12k GT 동종선 0.378 t/nm · EU/EEA 비중 78.2%",
+          "value": 4175.8
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2026-01",
+          "label": "26.01",
+          "seaDays": 18.8,
+          "distanceNm": 5698,
+          "meanWindMs": 11,
+          "monthly": {
+            "onboard": 433,
+            "ais": 445.1,
+            "verifier": 574,
+            "shipdata": 421.2
+          },
+          "cumulative": {
+            "onboard": 433,
+            "ais": 445.1,
+            "verifier": 574,
+            "shipdata": 421.2
+          }
+        },
+        {
+          "month": "2026-02",
+          "label": "26.02",
+          "seaDays": 17.8,
+          "distanceNm": 5590,
+          "meanWindMs": 10.8,
+          "monthly": {
+            "onboard": 424.7,
+            "ais": 439.8,
+            "verifier": 494.4,
+            "shipdata": 413.2
+          },
+          "cumulative": {
+            "onboard": 857.7,
+            "ais": 884.9,
+            "verifier": 1068.4,
+            "shipdata": 834.4
+          }
+        },
+        {
+          "month": "2026-03",
+          "label": "26.03",
+          "seaDays": 20.2,
+          "distanceNm": 5942,
+          "meanWindMs": 8.3,
+          "monthly": {
+            "onboard": 451.5,
+            "ais": 414.9,
+            "verifier": 311.9,
+            "shipdata": 439.2
+          },
+          "cumulative": {
+            "onboard": 1309.2,
+            "ais": 1299.8,
+            "verifier": 1380.3,
+            "shipdata": 1273.6
+          }
+        },
+        {
+          "month": "2026-04",
+          "label": "26.04",
+          "seaDays": 15,
+          "distanceNm": 4479,
+          "meanWindMs": 7.9,
+          "monthly": {
+            "onboard": 340.3,
+            "ais": 399.5,
+            "verifier": 383.4,
+            "shipdata": 331.1
+          },
+          "cumulative": {
+            "onboard": 1649.5,
+            "ais": 1699.2,
+            "verifier": 1763.7,
+            "shipdata": 1604.7
+          }
+        },
+        {
+          "month": "2026-05",
+          "label": "26.05",
+          "seaDays": 19.8,
+          "distanceNm": 5789,
+          "meanWindMs": 5.8,
+          "monthly": {
+            "onboard": 439.9,
+            "ais": 400.1,
+            "verifier": 272.1,
+            "shipdata": 427.9
+          },
+          "cumulative": {
+            "onboard": 2089.4,
+            "ais": 2099.3,
+            "verifier": 2035.8,
+            "shipdata": 2032.6
+          }
+        },
+        {
+          "month": "2026-06",
+          "label": "26.06",
+          "seaDays": 10.5,
+          "distanceNm": 3253,
+          "meanWindMs": 7.2,
+          "monthly": {
+            "onboard": 247.1,
+            "ais": 245.1,
+            "verifier": 237,
+            "shipdata": 240.4
+          },
+          "cumulative": {
+            "onboard": 2336.5,
+            "ais": 2344.5,
+            "verifier": 2272.8,
+            "shipdata": 2273.1
+          }
+        },
+        {
+          "month": "2026-07",
+          "label": "26.07",
+          "seaDays": 10.9,
+          "distanceNm": 3237,
+          "meanWindMs": 7.7,
+          "monthly": {
+            "onboard": 246,
+            "ais": 237.1,
+            "verifier": 238.8,
+            "shipdata": 239.3
+          },
+          "cumulative": {
+            "onboard": 2582.5,
+            "ais": 2581.6,
+            "verifier": 2511.7,
+            "shipdata": 2512.3
+          }
+        },
+        {
+          "month": "2026-08",
+          "label": "26.08",
+          "seaDays": 21.5,
+          "distanceNm": 5870,
+          "meanWindMs": 6.8,
+          "monthly": {
+            "onboard": 446.1,
+            "ais": 372.5,
+            "verifier": 445.8,
+            "shipdata": 433.9
+          },
+          "cumulative": {
+            "onboard": 3028.5,
+            "ais": 2954.1,
+            "verifier": 2957.5,
+            "shipdata": 2946.3
+          }
+        },
+        {
+          "month": "2026-09",
+          "label": "26.09",
+          "seaDays": 18.8,
+          "distanceNm": 5559,
+          "meanWindMs": 8.4,
+          "monthly": {
+            "onboard": 422.4,
+            "ais": 408.1,
+            "verifier": 518.6,
+            "shipdata": 410.9
+          },
+          "cumulative": {
+            "onboard": 3450.9,
+            "ais": 3362.2,
+            "verifier": 3476.1,
+            "shipdata": 3357.2
+          }
+        },
+        {
+          "month": "2026-10",
+          "label": "26.10",
+          "seaDays": 20.2,
+          "distanceNm": 5852,
+          "meanWindMs": 8.8,
+          "monthly": {
+            "onboard": 444.7,
+            "ais": 414.3,
+            "verifier": 444.3,
+            "shipdata": 432.6
+          },
+          "cumulative": {
+            "onboard": 3895.6,
+            "ais": 3776.5,
+            "verifier": 3920.4,
+            "shipdata": 3789.8
+          }
+        },
+        {
+          "month": "2026-11",
+          "label": "26.11",
+          "seaDays": 17.7,
+          "distanceNm": 5222,
+          "meanWindMs": 8.2,
+          "monthly": {
+            "onboard": 396.8,
+            "ais": 371.4,
+            "verifier": 384.5,
+            "shipdata": 386
+          },
+          "cumulative": {
+            "onboard": 4292.4,
+            "ais": 4147.9,
+            "verifier": 4305,
+            "shipdata": 4175.8
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "est-2025",
+      "poolId": "estraden",
+      "period": "2025",
+      "periodLabel": "2025년 연간",
+      "phaseIn": 0.7,
+      "targetUnitLabel": "EU ETS 상쇄분 감축 (70% 의무)",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(180회, 42,876 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 6.0 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 70% 상쇄분)로 독립 역산했습니다.",
+      "telemetry": {
+        "visitCount": 180,
+        "seaDaysObserved": 109.4,
+        "seaDaysNormalized": 145.8,
+        "aisCoverageMonths": 9,
+        "totalNmObserved": 42876,
+        "etsWeightedNmObserved": 42876,
+        "aisEtsShare": 1,
+        "thetisEtsShare": 1,
+        "avgSpeedKn": 16.3,
+        "meanWindMs": 6,
+        "observedCf": 3.186,
+        "intraEeaLegs": 179,
+        "extraEeaLegs": 0,
+        "nonEeaLegs": 0,
+        "primaryBasins": [
+          "티레니아해 (41.2°N, 10.6°E)"
+        ]
+      },
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "THETIS 연료·배출계수 역산",
+          "sourceLabel": "EMSA THETIS-MRV 2025 + IMO MEPC.364",
+          "formula": "THETIS 연료(6,999.86 t) × 0.061/(1-0.061) × C_F(3.186) × EU비중(100.0%) × 70%",
+          "inputsSummary": "THETIS 2025 연료 6,999.86 t · C_F=3.186 · NAPA 항로 확인 6.1%",
+          "value": 1014
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW AIS 항차·Admiralty 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits",
+          "formula": "Σ[MCR(11,880kW)·0.85·(v/16.8)^2.75·SFOC] × 0.061/(1-0.061) × AIS EU비중(100.0%) × 70%",
+          "inputsSummary": "GFW 기항 180회 · 항차 179건 · 42,876 nm · 109.4d (결측월 보정 ×1.33)",
+          "value": 906.6
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 해양 풍력 공력 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
+          "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(560kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.186) × 70%",
+          "inputsSummary": "Norsepower 18m×3m 로터세일 2기 · ERA5 항로 평균풍속 6.02 m/s · 2,625h 일별 적분",
+          "value": 879.7
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "동종 선대 벤치마크·CII 잔차",
+          "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
+          "formula": "GFW 적용거리(57,168 nm) × 동종선 원단위(0.42 t/nm) × 0.061 × 70%",
+          "inputsSummary": "THETIS Ro-ro 18k GT 동종선 0.420 t/nm · EU/EEA 비중 100.0%",
+          "value": 1025.2
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2025-01",
+          "label": "25.01",
+          "seaDays": 13,
+          "distanceNm": 4427,
+          "meanWindMs": 8.4,
+          "monthly": {
+            "onboard": 101.9,
+            "ais": 78.5,
+            "verifier": 128.7,
+            "shipdata": 103
+          },
+          "cumulative": {
+            "onboard": 101.9,
+            "ais": 78.5,
+            "verifier": 128.7,
+            "shipdata": 103
+          }
+        },
+        {
+          "month": "2025-02",
+          "label": "25.02",
+          "seaDays": 16.8,
+          "distanceNm": 6430,
+          "meanWindMs": 6.1,
+          "monthly": {
+            "onboard": 148,
+            "ais": 132.1,
+            "verifier": 121.8,
+            "shipdata": 149.6
+          },
+          "cumulative": {
+            "onboard": 249.8,
+            "ais": 210.6,
+            "verifier": 250.5,
+            "shipdata": 252.6
+          }
+        },
+        {
+          "month": "2025-03",
+          "label": "25.03",
+          "seaDays": 3.9,
+          "distanceNm": 1575,
+          "meanWindMs": 5.2,
+          "monthly": {
+            "onboard": 36.2,
+            "ais": 34.1,
+            "verifier": 39.2,
+            "shipdata": 36.7
+          },
+          "cumulative": {
+            "onboard": 286.1,
+            "ais": 244.8,
+            "verifier": 289.7,
+            "shipdata": 289.2
+          }
+        },
+        {
+          "month": "2025-04",
+          "label": "25.04",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 6,
+          "monthly": {
+            "onboard": 9.1,
+            "ais": 8,
+            "verifier": 6.6,
+            "shipdata": 9.2
+          },
+          "cumulative": {
+            "onboard": 295.2,
+            "ais": 252.7,
+            "verifier": 296.3,
+            "shipdata": 298.5
+          }
+        },
+        {
+          "month": "2025-05",
+          "label": "25.05",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 6,
+          "monthly": {
+            "onboard": 9.1,
+            "ais": 8,
+            "verifier": 6.6,
+            "shipdata": 9.2
+          },
+          "cumulative": {
+            "onboard": 304.3,
+            "ais": 260.7,
+            "verifier": 302.9,
+            "shipdata": 307.7
+          }
+        },
+        {
+          "month": "2025-06",
+          "label": "25.06",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 6,
+          "monthly": {
+            "onboard": 9.1,
+            "ais": 8,
+            "verifier": 6.6,
+            "shipdata": 9.2
+          },
+          "cumulative": {
+            "onboard": 313.5,
+            "ais": 268.6,
+            "verifier": 309.5,
+            "shipdata": 316.9
+          }
+        },
+        {
+          "month": "2025-07",
+          "label": "25.07",
+          "seaDays": 7.8,
+          "distanceNm": 3460,
+          "meanWindMs": 5.8,
+          "monthly": {
+            "onboard": 79.6,
+            "ais": 74.3,
+            "verifier": 65.9,
+            "shipdata": 80.5
+          },
+          "cumulative": {
+            "onboard": 393.1,
+            "ais": 342.9,
+            "verifier": 375.4,
+            "shipdata": 397.4
+          }
+        },
+        {
+          "month": "2025-08",
+          "label": "25.08",
+          "seaDays": 13.2,
+          "distanceNm": 5123,
+          "meanWindMs": 6.1,
+          "monthly": {
+            "onboard": 117.9,
+            "ais": 103.8,
+            "verifier": 129.4,
+            "shipdata": 119.2
+          },
+          "cumulative": {
+            "onboard": 510.9,
+            "ais": 446.6,
+            "verifier": 504.8,
+            "shipdata": 516.6
+          }
+        },
+        {
+          "month": "2025-09",
+          "label": "25.09",
+          "seaDays": 10.7,
+          "distanceNm": 4659,
+          "meanWindMs": 5.3,
+          "monthly": {
+            "onboard": 107.2,
+            "ais": 103.2,
+            "verifier": 90.5,
+            "shipdata": 108.4
+          },
+          "cumulative": {
+            "onboard": 618.2,
+            "ais": 549.8,
+            "verifier": 595.3,
+            "shipdata": 625
+          }
+        },
+        {
+          "month": "2025-10",
+          "label": "25.10",
+          "seaDays": 12.4,
+          "distanceNm": 5322,
+          "meanWindMs": 6.2,
+          "monthly": {
+            "onboard": 122.5,
+            "ais": 117.4,
+            "verifier": 84.6,
+            "shipdata": 123.8
+          },
+          "cumulative": {
+            "onboard": 740.6,
+            "ais": 667.2,
+            "verifier": 679.8,
+            "shipdata": 748.8
+          }
+        },
+        {
+          "month": "2025-11",
+          "label": "25.11",
+          "seaDays": 15.6,
+          "distanceNm": 6027,
+          "meanWindMs": 6,
+          "monthly": {
+            "onboard": 138.7,
+            "ais": 123.1,
+            "verifier": 107.1,
+            "shipdata": 140.2
+          },
+          "cumulative": {
+            "onboard": 879.3,
+            "ais": 790.3,
+            "verifier": 787,
+            "shipdata": 889
+          }
+        },
+        {
+          "month": "2025-12",
+          "label": "25.12",
+          "seaDays": 16,
+          "distanceNm": 5855,
+          "meanWindMs": 4.6,
+          "monthly": {
+            "onboard": 134.7,
+            "ais": 116.3,
+            "verifier": 92.7,
+            "shipdata": 136.2
+          },
+          "cumulative": {
+            "onboard": 1014,
+            "ais": 906.6,
+            "verifier": 879.7,
+            "shipdata": 1025.2
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "est-2026",
+      "poolId": "estraden",
+      "period": "2026",
+      "periodLabel": "2026년 누적 (1–11월)",
+      "phaseIn": 1,
+      "targetUnitLabel": "EU ETS 상쇄분 감축 (100% 의무)",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(249회, 64,018 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 5.7 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
+      "telemetry": {
+        "visitCount": 249,
+        "seaDaysObserved": 178.1,
+        "seaDaysNormalized": 178.1,
+        "aisCoverageMonths": 11,
+        "totalNmObserved": 64018,
+        "etsWeightedNmObserved": 63396,
+        "aisEtsShare": 0.99,
+        "thetisEtsShare": 1,
+        "avgSpeedKn": 15,
+        "meanWindMs": 5.7,
+        "observedCf": 3.186,
+        "intraEeaLegs": 237,
+        "extraEeaLegs": 10,
+        "nonEeaLegs": 0,
+        "primaryBasins": [
+          "티레니아해 (41.2°N, 10.6°E)",
+          "남부 북해 (51.4°N, 2.2°E)"
+        ]
+      },
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "THETIS 연료·배출계수 역산",
+          "sourceLabel": "EMSA THETIS-MRV 2025 + IMO MEPC.364",
+          "formula": "THETIS 2025 연료 × 2026 GFW 항차배율(1.11×) × 0.061/(1-0.061) × C_F(3.186) × EU비중(100.0%) × 100%",
+          "inputsSummary": "THETIS 2025 연료 6,999.86 t · C_F=3.186 · NAPA 항로 확인 6.1%",
+          "value": 1607.1
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW AIS 항차·Admiralty 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits",
+          "formula": "Σ[MCR(11,880kW)·0.85·(v/16.8)^2.75·SFOC] × 0.061/(1-0.061) × AIS EU비중(99.0%) × 100%",
+          "inputsSummary": "GFW 기항 249회 · 항차 247건 · 64,018 nm · 178.1d",
+          "value": 1341.1
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 해양 풍력 공력 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
+          "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(560kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.186) × 100%",
+          "inputsSummary": "Norsepower 18m×3m 로터세일 2기 · ERA5 항로 평균풍속 5.69 m/s · 4,274h 일별 적분",
+          "value": 1381.3
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "동종 선대 벤치마크·CII 잔차",
+          "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
+          "formula": "GFW 적용거리(63,396 nm) × 동종선 원단위(0.42 t/nm) × 0.061 × 100%",
+          "inputsSummary": "THETIS Ro-ro 18k GT 동종선 0.420 t/nm · EU/EEA 비중 99.0%",
+          "value": 1624.2
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2026-01",
+          "label": "26.01",
+          "seaDays": 15.8,
+          "distanceNm": 5571,
+          "meanWindMs": 7.7,
+          "monthly": {
+            "onboard": 139.8,
+            "ais": 116.8,
+            "verifier": 178.8,
+            "shipdata": 141.3
+          },
+          "cumulative": {
+            "onboard": 139.8,
+            "ais": 116.8,
+            "verifier": 178.8,
+            "shipdata": 141.3
+          }
+        },
+        {
+          "month": "2026-02",
+          "label": "26.02",
+          "seaDays": 9.2,
+          "distanceNm": 3411,
+          "meanWindMs": 7.2,
+          "monthly": {
+            "onboard": 85.6,
+            "ais": 60.7,
+            "verifier": 99.5,
+            "shipdata": 86.5
+          },
+          "cumulative": {
+            "onboard": 225.5,
+            "ais": 177.5,
+            "verifier": 278.3,
+            "shipdata": 227.9
+          }
+        },
+        {
+          "month": "2026-03",
+          "label": "26.03",
+          "seaDays": 19.6,
+          "distanceNm": 7453,
+          "meanWindMs": 6.8,
+          "monthly": {
+            "onboard": 187.1,
+            "ais": 170.3,
+            "verifier": 132.8,
+            "shipdata": 189.1
+          },
+          "cumulative": {
+            "onboard": 412.6,
+            "ais": 347.9,
+            "verifier": 411.2,
+            "shipdata": 417
+          }
+        },
+        {
+          "month": "2026-04",
+          "label": "26.04",
+          "seaDays": 16.9,
+          "distanceNm": 5516,
+          "meanWindMs": 5,
+          "monthly": {
+            "onboard": 138.5,
+            "ais": 108,
+            "verifier": 106.1,
+            "shipdata": 139.9
+          },
+          "cumulative": {
+            "onboard": 551,
+            "ais": 455.8,
+            "verifier": 517.3,
+            "shipdata": 556.9
+          }
+        },
+        {
+          "month": "2026-05",
+          "label": "26.05",
+          "seaDays": 18.2,
+          "distanceNm": 6988,
+          "meanWindMs": 6,
+          "monthly": {
+            "onboard": 175.4,
+            "ais": 162.4,
+            "verifier": 172.6,
+            "shipdata": 177.3
+          },
+          "cumulative": {
+            "onboard": 726.5,
+            "ais": 618.2,
+            "verifier": 689.9,
+            "shipdata": 734.2
+          }
+        },
+        {
+          "month": "2026-06",
+          "label": "26.06",
+          "seaDays": 18.6,
+          "distanceNm": 7632,
+          "meanWindMs": 3.6,
+          "monthly": {
+            "onboard": 191.6,
+            "ais": 172.8,
+            "verifier": 100.8,
+            "shipdata": 193.6
+          },
+          "cumulative": {
+            "onboard": 918.1,
+            "ais": 791,
+            "verifier": 790.7,
+            "shipdata": 927.8
+          }
+        },
+        {
+          "month": "2026-07",
+          "label": "26.07",
+          "seaDays": 18.4,
+          "distanceNm": 7289,
+          "meanWindMs": 4.7,
+          "monthly": {
+            "onboard": 183,
+            "ais": 170.8,
+            "verifier": 114.5,
+            "shipdata": 184.9
+          },
+          "cumulative": {
+            "onboard": 1101,
+            "ais": 961.8,
+            "verifier": 905.3,
+            "shipdata": 1112.7
+          }
+        },
+        {
+          "month": "2026-08",
+          "label": "26.08",
+          "seaDays": 17.2,
+          "distanceNm": 5922,
+          "meanWindMs": 4.6,
+          "monthly": {
+            "onboard": 148.7,
+            "ais": 121.4,
+            "verifier": 139.6,
+            "shipdata": 150.3
+          },
+          "cumulative": {
+            "onboard": 1249.7,
+            "ais": 1083.2,
+            "verifier": 1044.8,
+            "shipdata": 1263
+          }
+        },
+        {
+          "month": "2026-09",
+          "label": "26.09",
+          "seaDays": 17.4,
+          "distanceNm": 5858,
+          "meanWindMs": 4.6,
+          "monthly": {
+            "onboard": 147.1,
+            "ais": 114.1,
+            "verifier": 106.8,
+            "shipdata": 148.6
+          },
+          "cumulative": {
+            "onboard": 1396.8,
+            "ais": 1197.3,
+            "verifier": 1151.7,
+            "shipdata": 1411.6
+          }
+        },
+        {
+          "month": "2026-10",
+          "label": "26.10",
+          "seaDays": 18.4,
+          "distanceNm": 6219,
+          "meanWindMs": 6,
+          "monthly": {
+            "onboard": 156.1,
+            "ais": 119.8,
+            "verifier": 154.6,
+            "shipdata": 157.8
+          },
+          "cumulative": {
+            "onboard": 1552.9,
+            "ais": 1317.1,
+            "verifier": 1306.2,
+            "shipdata": 1569.4
+          }
+        },
+        {
+          "month": "2026-11",
+          "label": "26.11",
+          "seaDays": 8.3,
+          "distanceNm": 2160,
+          "meanWindMs": 9.2,
+          "monthly": {
+            "onboard": 54.2,
+            "ais": 24,
+            "verifier": 75.1,
+            "shipdata": 54.8
+          },
+          "cumulative": {
+            "onboard": 1607.1,
+            "ais": 1341.1,
+            "verifier": 1381.3,
+            "shipdata": 1624.2
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "pyx-2025",
+      "poolId": "pyxis-ocean",
+      "period": "2025",
+      "periodLabel": "2025년 연간",
+      "phaseIn": 0.7,
+      "targetUnitLabel": "EU ETS 상쇄분 감축 (70% 의무)",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(24회, 51,983 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 4.6 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 70% 상쇄분)로 독립 역산했습니다.",
+      "telemetry": {
+        "visitCount": 24,
+        "seaDaysObserved": 191.2,
+        "seaDaysNormalized": 191.2,
+        "aisCoverageMonths": 12,
+        "totalNmObserved": 51983,
+        "etsWeightedNmObserved": 5509,
+        "aisEtsShare": 0.106,
+        "thetisEtsShare": 0.524,
+        "avgSpeedKn": 11.3,
+        "meanWindMs": 4.6,
+        "observedCf": 3.13,
+        "intraEeaLegs": 1,
+        "extraEeaLegs": 2,
+        "nonEeaLegs": 14,
+        "primaryBasins": [
+          "남중국해 (12.0°N, 112.0°E)",
+          "남대서양 (25.0°S, 20.0°W)"
+        ]
+      },
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "THETIS 연료·배출계수 역산",
+          "sourceLabel": "EMSA THETIS-MRV 2025 + IMO MEPC.364",
+          "formula": "THETIS 연료(716.14 t) × 0.14/(1-0.14) × C_F(3.130) × EU비중(52.4%) × 70%",
+          "inputsSummary": "THETIS 2025 연료 716.14 t · C_F=3.130 · Cargill 6개월 평균 14%",
+          "value": 133.9
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW AIS 항차·Admiralty 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits",
+          "formula": "Σ[MCR(9,660kW)·0.65·(v/13.5)^2.75·SFOC] × 0.14/(1-0.14) × AIS EU비중(10.6%) × 70%",
+          "inputsSummary": "GFW 기항 24회 · 항차 17건 · 51,983 nm · 191.2d",
+          "value": 147.2
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 해양 풍력 공력 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
+          "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(680kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.130) × 70%",
+          "inputsSummary": "BAR WindWings 37.5m×20m 2기 · ERA5 항로 평균풍속 4.65 m/s · 4,588h 일별 적분",
+          "value": 125.1
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "동종 선대 벤치마크·CII 잔차",
+          "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
+          "formula": "GFW 적용거리(5,509 nm) × 동종선 원단위(0.258 t/nm) × 0.14 × 70%",
+          "inputsSummary": "THETIS Kamsarmax 벌크 동종선 0.258 t/nm · EU/EEA 비중 10.6%",
+          "value": 139.3
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2025-01",
+          "label": "25.01",
+          "seaDays": 5.9,
+          "distanceNm": 1594,
+          "meanWindMs": 11.4,
+          "monthly": {
+            "onboard": 4.1,
+            "ais": 2.6,
+            "verifier": 2,
+            "shipdata": 4.3
+          },
+          "cumulative": {
+            "onboard": 4.1,
+            "ais": 2.6,
+            "verifier": 2,
+            "shipdata": 4.3
+          }
+        },
+        {
+          "month": "2025-02",
+          "label": "25.02",
+          "seaDays": 13.9,
+          "distanceNm": 3171,
+          "meanWindMs": 3.3,
+          "monthly": {
+            "onboard": 8.2,
+            "ais": 5.3,
+            "verifier": 4.1,
+            "shipdata": 8.5
+          },
+          "cumulative": {
+            "onboard": 12.3,
+            "ais": 7.9,
+            "verifier": 6.1,
+            "shipdata": 12.8
+          }
+        },
+        {
+          "month": "2025-03",
+          "label": "25.03",
+          "seaDays": 31,
+          "distanceNm": 7066,
+          "meanWindMs": 2.6,
+          "monthly": {
+            "onboard": 18.2,
+            "ais": 11.7,
+            "verifier": 9,
+            "shipdata": 18.9
+          },
+          "cumulative": {
+            "onboard": 30.5,
+            "ais": 19.6,
+            "verifier": 15.1,
+            "shipdata": 31.7
+          }
+        },
+        {
+          "month": "2025-04",
+          "label": "25.04",
+          "seaDays": 2.2,
+          "distanceNm": 511,
+          "meanWindMs": 3,
+          "monthly": {
+            "onboard": 1.3,
+            "ais": 0.8,
+            "verifier": 0.7,
+            "shipdata": 1.4
+          },
+          "cumulative": {
+            "onboard": 31.8,
+            "ais": 20.5,
+            "verifier": 15.8,
+            "shipdata": 33.1
+          }
+        },
+        {
+          "month": "2025-05",
+          "label": "25.05",
+          "seaDays": 13.6,
+          "distanceNm": 3928,
+          "meanWindMs": 4,
+          "monthly": {
+            "onboard": 10.1,
+            "ais": 6.5,
+            "verifier": 5,
+            "shipdata": 10.5
+          },
+          "cumulative": {
+            "onboard": 41.9,
+            "ais": 27,
+            "verifier": 20.8,
+            "shipdata": 43.6
+          }
+        },
+        {
+          "month": "2025-06",
+          "label": "25.06",
+          "seaDays": 27.1,
+          "distanceNm": 7989,
+          "meanWindMs": 4.6,
+          "monthly": {
+            "onboard": 20.6,
+            "ais": 13.3,
+            "verifier": 10.2,
+            "shipdata": 21.4
+          },
+          "cumulative": {
+            "onboard": 62.5,
+            "ais": 40.3,
+            "verifier": 31,
+            "shipdata": 65
+          }
+        },
+        {
+          "month": "2025-07",
+          "label": "25.07",
+          "seaDays": 8,
+          "distanceNm": 2191,
+          "meanWindMs": 10.6,
+          "monthly": {
+            "onboard": 5.6,
+            "ais": 3.6,
+            "verifier": 2.8,
+            "shipdata": 5.9
+          },
+          "cumulative": {
+            "onboard": 68.1,
+            "ais": 43.9,
+            "verifier": 33.8,
+            "shipdata": 70.9
+          }
+        },
+        {
+          "month": "2025-08",
+          "label": "25.08",
+          "seaDays": 27.5,
+          "distanceNm": 9182,
+          "meanWindMs": 3,
+          "monthly": {
+            "onboard": 23.6,
+            "ais": 15.2,
+            "verifier": 11.7,
+            "shipdata": 24.6
+          },
+          "cumulative": {
+            "onboard": 91.8,
+            "ais": 59.1,
+            "verifier": 45.5,
+            "shipdata": 95.5
+          }
+        },
+        {
+          "month": "2025-09",
+          "label": "25.09",
+          "seaDays": 17.7,
+          "distanceNm": 5301,
+          "meanWindMs": 4.6,
+          "monthly": {
+            "onboard": 13.6,
+            "ais": 34.4,
+            "verifier": 18,
+            "shipdata": 14.2
+          },
+          "cumulative": {
+            "onboard": 105.4,
+            "ais": 93.5,
+            "verifier": 63.5,
+            "shipdata": 109.7
+          }
+        },
+        {
+          "month": "2025-10",
+          "label": "25.10",
+          "seaDays": 19.3,
+          "distanceNm": 5418,
+          "meanWindMs": 5.8,
+          "monthly": {
+            "onboard": 14,
+            "ais": 45.6,
+            "verifier": 53.1,
+            "shipdata": 14.5
+          },
+          "cumulative": {
+            "onboard": 119.4,
+            "ais": 139.2,
+            "verifier": 116.7,
+            "shipdata": 124.2
+          }
+        },
+        {
+          "month": "2025-11",
+          "label": "25.11",
+          "seaDays": 20.7,
+          "distanceNm": 4528,
+          "meanWindMs": 6.4,
+          "monthly": {
+            "onboard": 11.7,
+            "ais": 6.2,
+            "verifier": 7,
+            "shipdata": 12.1
+          },
+          "cumulative": {
+            "onboard": 131,
+            "ais": 145.4,
+            "verifier": 123.7,
+            "shipdata": 136.3
+          }
+        },
+        {
+          "month": "2025-12",
+          "label": "25.12",
+          "seaDays": 4.2,
+          "distanceNm": 1104,
+          "meanWindMs": 3.4,
+          "monthly": {
+            "onboard": 2.8,
+            "ais": 1.8,
+            "verifier": 1.4,
+            "shipdata": 3
+          },
+          "cumulative": {
+            "onboard": 133.9,
+            "ais": 147.2,
+            "verifier": 125.1,
+            "shipdata": 139.3
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "pyx-2026",
+      "poolId": "pyxis-ocean",
+      "period": "2026",
+      "periodLabel": "2026년 누적 (1–11월)",
+      "phaseIn": 1,
+      "targetUnitLabel": "EU ETS 상쇄분 감축 (100% 의무)",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(26회, 54,001 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 4.8 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
+      "telemetry": {
+        "visitCount": 26,
+        "seaDaysObserved": 211.2,
+        "seaDaysNormalized": 211.2,
+        "aisCoverageMonths": 11,
+        "totalNmObserved": 54001,
+        "etsWeightedNmObserved": 5047,
+        "aisEtsShare": 0.093,
+        "thetisEtsShare": 0.524,
+        "avgSpeedKn": 10.7,
+        "meanWindMs": 4.8,
+        "observedCf": 3.13,
+        "intraEeaLegs": 0,
+        "extraEeaLegs": 2,
+        "nonEeaLegs": 20,
+        "primaryBasins": [
+          "남대서양 (25.0°S, 20.0°W)",
+          "남중국해 (12.0°N, 112.0°E)"
+        ]
+      },
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "THETIS 연료·배출계수 역산",
+          "sourceLabel": "EMSA THETIS-MRV 2025 + IMO MEPC.364",
+          "formula": "THETIS 2025 연료 × 2026 GFW 항차배율(0.92×) × 0.14/(1-0.14) × C_F(3.130) × EU비중(52.4%) × 100%",
+          "inputsSummary": "THETIS 2025 연료 716.14 t · C_F=3.130 · Cargill 6개월 평균 14%",
+          "value": 175.2
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW AIS 항차·Admiralty 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits",
+          "formula": "Σ[MCR(9,660kW)·0.65·(v/13.5)^2.75·SFOC] × 0.14/(1-0.14) × AIS EU비중(9.3%) × 100%",
+          "inputsSummary": "GFW 기항 26회 · 항차 22건 · 54,001 nm · 211.2d",
+          "value": 179.4
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 해양 풍력 공력 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
+          "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(680kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.130) × 100%",
+          "inputsSummary": "BAR WindWings 37.5m×20m 2기 · ERA5 항로 평균풍속 4.85 m/s · 5,069h 일별 적분",
+          "value": 100
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "동종 선대 벤치마크·CII 잔차",
+          "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
+          "formula": "GFW 적용거리(5,047 nm) × 동종선 원단위(0.258 t/nm) × 0.14 × 100%",
+          "inputsSummary": "THETIS Kamsarmax 벌크 동종선 0.258 t/nm · EU/EEA 비중 9.3%",
+          "value": 182.3
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2026-01",
+          "label": "26.01",
+          "seaDays": 18.9,
+          "distanceNm": 5537,
+          "meanWindMs": 3.6,
+          "monthly": {
+            "onboard": 18,
+            "ais": 10.5,
+            "verifier": 5.3,
+            "shipdata": 18.7
+          },
+          "cumulative": {
+            "onboard": 18,
+            "ais": 10.5,
+            "verifier": 5.3,
+            "shipdata": 18.7
+          }
+        },
+        {
+          "month": "2026-02",
+          "label": "26.02",
+          "seaDays": 22.5,
+          "distanceNm": 6533,
+          "meanWindMs": 3.9,
+          "monthly": {
+            "onboard": 21.2,
+            "ais": 12.4,
+            "verifier": 6.3,
+            "shipdata": 22.1
+          },
+          "cumulative": {
+            "onboard": 39.2,
+            "ais": 22.9,
+            "verifier": 11.6,
+            "shipdata": 40.7
+          }
+        },
+        {
+          "month": "2026-03",
+          "label": "26.03",
+          "seaDays": 16,
+          "distanceNm": 3434,
+          "meanWindMs": 6.3,
+          "monthly": {
+            "onboard": 11.1,
+            "ais": 6.5,
+            "verifier": 3.3,
+            "shipdata": 11.6
+          },
+          "cumulative": {
+            "onboard": 50.3,
+            "ais": 29.4,
+            "verifier": 14.9,
+            "shipdata": 52.3
+          }
+        },
+        {
+          "month": "2026-04",
+          "label": "26.04",
+          "seaDays": 29.2,
+          "distanceNm": 7036,
+          "meanWindMs": 3.7,
+          "monthly": {
+            "onboard": 22.8,
+            "ais": 13.4,
+            "verifier": 6.8,
+            "shipdata": 23.8
+          },
+          "cumulative": {
+            "onboard": 73.1,
+            "ais": 42.8,
+            "verifier": 21.7,
+            "shipdata": 76.1
+          }
+        },
+        {
+          "month": "2026-05",
+          "label": "26.05",
+          "seaDays": 20.2,
+          "distanceNm": 4549,
+          "meanWindMs": 5.5,
+          "monthly": {
+            "onboard": 14.8,
+            "ais": 8.6,
+            "verifier": 4.4,
+            "shipdata": 15.4
+          },
+          "cumulative": {
+            "onboard": 87.9,
+            "ais": 51.4,
+            "verifier": 26,
+            "shipdata": 91.4
+          }
+        },
+        {
+          "month": "2026-06",
+          "label": "26.06",
+          "seaDays": 6.4,
+          "distanceNm": 1846,
+          "meanWindMs": 6.2,
+          "monthly": {
+            "onboard": 6,
+            "ais": 19.9,
+            "verifier": 14.3,
+            "shipdata": 6.2
+          },
+          "cumulative": {
+            "onboard": 93.9,
+            "ais": 71.3,
+            "verifier": 40.3,
+            "shipdata": 97.7
+          }
+        },
+        {
+          "month": "2026-07",
+          "label": "26.07",
+          "seaDays": 22.5,
+          "distanceNm": 6230,
+          "meanWindMs": 6,
+          "monthly": {
+            "onboard": 20.2,
+            "ais": 63.4,
+            "verifier": 36.7,
+            "shipdata": 21
+          },
+          "cumulative": {
+            "onboard": 114.1,
+            "ais": 134.7,
+            "verifier": 77,
+            "shipdata": 118.7
+          }
+        },
+        {
+          "month": "2026-08",
+          "label": "26.08",
+          "seaDays": 27,
+          "distanceNm": 5395,
+          "meanWindMs": 6.5,
+          "monthly": {
+            "onboard": 17.5,
+            "ais": 19.2,
+            "verifier": 10,
+            "shipdata": 18.2
+          },
+          "cumulative": {
+            "onboard": 131.6,
+            "ais": 153.9,
+            "verifier": 87.1,
+            "shipdata": 136.9
+          }
+        },
+        {
+          "month": "2026-09",
+          "label": "26.09",
+          "seaDays": 10.2,
+          "distanceNm": 2699,
+          "meanWindMs": 6.9,
+          "monthly": {
+            "onboard": 8.8,
+            "ais": 5.1,
+            "verifier": 2.6,
+            "shipdata": 9.1
+          },
+          "cumulative": {
+            "onboard": 140.3,
+            "ais": 159.1,
+            "verifier": 89.7,
+            "shipdata": 146
+          }
+        },
+        {
+          "month": "2026-10",
+          "label": "26.10",
+          "seaDays": 17,
+          "distanceNm": 4615,
+          "meanWindMs": 3.4,
+          "monthly": {
+            "onboard": 15,
+            "ais": 8.8,
+            "verifier": 4.4,
+            "shipdata": 15.6
+          },
+          "cumulative": {
+            "onboard": 155.3,
+            "ais": 167.8,
+            "verifier": 94.1,
+            "shipdata": 161.6
+          }
+        },
+        {
+          "month": "2026-11",
+          "label": "26.11",
+          "seaDays": 21.2,
+          "distanceNm": 6126,
+          "meanWindMs": 3.3,
+          "monthly": {
+            "onboard": 19.9,
+            "ais": 11.6,
+            "verifier": 5.9,
+            "shipdata": 20.7
+          },
+          "cumulative": {
+            "onboard": 175.2,
+            "ais": 179.4,
+            "verifier": 100,
+            "shipdata": 182.3
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "can-2025",
+      "poolId": "canopee",
+      "period": "2025",
+      "periodLabel": "2025년 연간",
+      "phaseIn": 0.7,
+      "targetUnitLabel": "EU ETS 상쇄분 감축 (70% 의무)",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(45회, 63,254 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 6.8 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 70% 상쇄분)로 독립 역산했습니다.",
+      "telemetry": {
+        "visitCount": 45,
+        "seaDaysObserved": 175.7,
+        "seaDaysNormalized": 175.7,
+        "aisCoverageMonths": 12,
+        "totalNmObserved": 63254,
+        "etsWeightedNmObserved": 37195,
+        "aisEtsShare": 0.588,
+        "thetisEtsShare": 0.51,
+        "avgSpeedKn": 15,
+        "meanWindMs": 6.8,
+        "observedCf": 3.206,
+        "intraEeaLegs": 29,
+        "extraEeaLegs": 12,
+        "nonEeaLegs": 0,
+        "primaryBasins": [
+          "남부 북해 (51.4°N, 2.2°E)",
+          "북대서양 무역풍대 (27.0°N, 28.0°W)"
+        ]
+      },
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "THETIS 연료·배출계수 역산",
+          "sourceLabel": "EMSA THETIS-MRV 2025 + IMO MEPC.364",
+          "formula": "GFW 운항일(175.7d) × 5.2 t/d × C_F(3.206) × EU비중(51.0%) × 의무(70%)",
+          "inputsSummary": "THETIS 연료 3,378.6 t · OceanWings 5.2 t/d · GFW 175.7d",
+          "value": 1046.6
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW AIS 항차·Admiralty 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits",
+          "formula": "Σ[MCR(7,680kW)·0.62·(v/15.8)^2.75·SFOC] × 0.22/(1-0.22) × AIS EU비중(58.8%) × 70%",
+          "inputsSummary": "GFW 기항 45회 · 항차 41건 · 63,254 nm · 175.7d",
+          "value": 1296.8
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 해양 풍력 공력 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
+          "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(1120kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.206) × 70%",
+          "inputsSummary": "OceanWings 363m² 4기 · ERA5 항로 평균풍속 6.79 m/s · 4,218h 일별 적분",
+          "value": 1044.9
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "동종 선대 벤치마크·CII 잔차",
+          "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
+          "formula": "GFW 적용거리(37,195 nm) × 동종선 원단위(0.205 t/nm) × 0.22 × 70%",
+          "inputsSummary": "THETIS 외항 Ro-ro 12k GT 동종선 0.205 t/nm · EU/EEA 비중 58.8%",
+          "value": 1174.2
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2025-01",
+          "label": "25.01",
+          "seaDays": 4.6,
+          "distanceNm": 1190,
+          "meanWindMs": 4.5,
+          "monthly": {
+            "onboard": 19.7,
+            "ais": 28.9,
+            "verifier": 33.9,
+            "shipdata": 22.1
+          },
+          "cumulative": {
+            "onboard": 19.7,
+            "ais": 28.9,
+            "verifier": 33.9,
+            "shipdata": 22.1
+          }
+        },
+        {
+          "month": "2025-02",
+          "label": "25.02",
+          "seaDays": 13.3,
+          "distanceNm": 4928,
+          "meanWindMs": 5.5,
+          "monthly": {
+            "onboard": 81.5,
+            "ais": 90.8,
+            "verifier": 56.4,
+            "shipdata": 91.5
+          },
+          "cumulative": {
+            "onboard": 101.2,
+            "ais": 119.7,
+            "verifier": 90.3,
+            "shipdata": 113.6
+          }
+        },
+        {
+          "month": "2025-03",
+          "label": "25.03",
+          "seaDays": 11.7,
+          "distanceNm": 4267,
+          "meanWindMs": 7.8,
+          "monthly": {
+            "onboard": 70.6,
+            "ais": 80,
+            "verifier": 71.5,
+            "shipdata": 79.2
+          },
+          "cumulative": {
+            "onboard": 171.8,
+            "ais": 199.7,
+            "verifier": 161.8,
+            "shipdata": 192.8
+          }
+        },
+        {
+          "month": "2025-04",
+          "label": "25.04",
+          "seaDays": 8,
+          "distanceNm": 1893,
+          "meanWindMs": 6.9,
+          "monthly": {
+            "onboard": 31.3,
+            "ais": 35.2,
+            "verifier": 102.9,
+            "shipdata": 35.1
+          },
+          "cumulative": {
+            "onboard": 203.1,
+            "ais": 234.8,
+            "verifier": 264.7,
+            "shipdata": 227.9
+          }
+        },
+        {
+          "month": "2025-05",
+          "label": "25.05",
+          "seaDays": 23.4,
+          "distanceNm": 9696,
+          "meanWindMs": 6.5,
+          "monthly": {
+            "onboard": 160.4,
+            "ais": 224.9,
+            "verifier": 135.7,
+            "shipdata": 180
+          },
+          "cumulative": {
+            "onboard": 363.6,
+            "ais": 459.7,
+            "verifier": 400.4,
+            "shipdata": 407.9
+          }
+        },
+        {
+          "month": "2025-06",
+          "label": "25.06",
+          "seaDays": 20.8,
+          "distanceNm": 8631,
+          "meanWindMs": 6.3,
+          "monthly": {
+            "onboard": 142.8,
+            "ais": 188.8,
+            "verifier": 51.5,
+            "shipdata": 160.2
+          },
+          "cumulative": {
+            "onboard": 506.4,
+            "ais": 648.5,
+            "verifier": 451.9,
+            "shipdata": 568.2
+          }
+        },
+        {
+          "month": "2025-07",
+          "label": "25.07",
+          "seaDays": 4.7,
+          "distanceNm": 1097,
+          "meanWindMs": 5.6,
+          "monthly": {
+            "onboard": 18.2,
+            "ais": 17.2,
+            "verifier": 37.4,
+            "shipdata": 20.4
+          },
+          "cumulative": {
+            "onboard": 524.5,
+            "ais": 665.8,
+            "verifier": 489.3,
+            "shipdata": 588.5
+          }
+        },
+        {
+          "month": "2025-08",
+          "label": "25.08",
+          "seaDays": 19.9,
+          "distanceNm": 6915,
+          "meanWindMs": 7,
+          "monthly": {
+            "onboard": 114.4,
+            "ais": 138,
+            "verifier": 107.1,
+            "shipdata": 128.4
+          },
+          "cumulative": {
+            "onboard": 638.9,
+            "ais": 803.8,
+            "verifier": 596.4,
+            "shipdata": 716.9
+          }
+        },
+        {
+          "month": "2025-09",
+          "label": "25.09",
+          "seaDays": 20.9,
+          "distanceNm": 7077,
+          "meanWindMs": 7.6,
+          "monthly": {
+            "onboard": 117.1,
+            "ais": 128,
+            "verifier": 120,
+            "shipdata": 131.4
+          },
+          "cumulative": {
+            "onboard": 756,
+            "ais": 931.8,
+            "verifier": 716.5,
+            "shipdata": 848.3
+          }
+        },
+        {
+          "month": "2025-10",
+          "label": "25.10",
+          "seaDays": 19.2,
+          "distanceNm": 6655,
+          "meanWindMs": 7.1,
+          "monthly": {
+            "onboard": 110.1,
+            "ais": 128.3,
+            "verifier": 134.4,
+            "shipdata": 123.5
+          },
+          "cumulative": {
+            "onboard": 866.2,
+            "ais": 1060.1,
+            "verifier": 850.8,
+            "shipdata": 971.8
+          }
+        },
+        {
+          "month": "2025-11",
+          "label": "25.11",
+          "seaDays": 21.5,
+          "distanceNm": 8510,
+          "meanWindMs": 6.5,
+          "monthly": {
+            "onboard": 140.8,
+            "ais": 182.2,
+            "verifier": 108.3,
+            "shipdata": 158
+          },
+          "cumulative": {
+            "onboard": 1007,
+            "ais": 1242.3,
+            "verifier": 959.1,
+            "shipdata": 1129.8
+          }
+        },
+        {
+          "month": "2025-12",
+          "label": "25.12",
+          "seaDays": 7.8,
+          "distanceNm": 2394,
+          "meanWindMs": 8.9,
+          "monthly": {
+            "onboard": 39.6,
+            "ais": 54.5,
+            "verifier": 85.8,
+            "shipdata": 44.4
+          },
+          "cumulative": {
+            "onboard": 1046.6,
+            "ais": 1296.8,
+            "verifier": 1044.9,
+            "shipdata": 1174.2
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "can-2026",
+      "poolId": "canopee",
+      "period": "2026",
+      "periodLabel": "2026년 누적 (1–11월)",
+      "phaseIn": 1,
+      "targetUnitLabel": "EU ETS 상쇄분 감축 (100% 의무)",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(40회, 54,579 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 6.7 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
+      "telemetry": {
+        "visitCount": 40,
+        "seaDaysObserved": 149.5,
+        "seaDaysNormalized": 149.5,
+        "aisCoverageMonths": 11,
+        "totalNmObserved": 54579,
+        "etsWeightedNmObserved": 31383,
+        "aisEtsShare": 0.575,
+        "thetisEtsShare": 0.51,
+        "avgSpeedKn": 15.2,
+        "meanWindMs": 6.7,
+        "observedCf": 3.206,
+        "intraEeaLegs": 24,
+        "extraEeaLegs": 13,
+        "nonEeaLegs": 0,
+        "primaryBasins": [
+          "남부 북해 (51.4°N, 2.2°E)",
+          "북대서양 무역풍대 (27.0°N, 28.0°W)"
+        ]
+      },
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "THETIS 연료·배출계수 역산",
+          "sourceLabel": "EMSA THETIS-MRV 2025 + IMO MEPC.364",
+          "formula": "GFW 운항일(149.5d) × 5.2 t/d × C_F(3.206) × EU비중(51.0%) × 의무(100%)",
+          "inputsSummary": "THETIS 연료 3,378.6 t · OceanWings 5.2 t/d · GFW 149.5d",
+          "value": 1272.3
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW AIS 항차·Admiralty 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits",
+          "formula": "Σ[MCR(7,680kW)·0.62·(v/15.8)^2.75·SFOC] × 0.22/(1-0.22) × AIS EU비중(57.5%) × 100%",
+          "inputsSummary": "GFW 기항 40회 · 항차 37건 · 54,579 nm · 149.5d",
+          "value": 1576.3
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 해양 풍력 공력 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
+          "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(1120kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.206) × 100%",
+          "inputsSummary": "OceanWings 363m² 4기 · ERA5 항로 평균풍속 6.73 m/s · 3,589h 일별 적분",
+          "value": 1174.4
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "동종 선대 벤치마크·CII 잔차",
+          "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
+          "formula": "GFW 적용거리(31,383 nm) × 동종선 원단위(0.205 t/nm) × 0.22 × 100%",
+          "inputsSummary": "THETIS 외항 Ro-ro 12k GT 동종선 0.205 t/nm · EU/EEA 비중 57.5%",
+          "value": 1415.4
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2026-01",
+          "label": "26.01",
+          "seaDays": 13,
+          "distanceNm": 4389,
+          "meanWindMs": 8,
+          "monthly": {
+            "onboard": 102.3,
+            "ais": 98.3,
+            "verifier": 110.3,
+            "shipdata": 113.8
+          },
+          "cumulative": {
+            "onboard": 102.3,
+            "ais": 98.3,
+            "verifier": 110.3,
+            "shipdata": 113.8
+          }
+        },
+        {
+          "month": "2026-02",
+          "label": "26.02",
+          "seaDays": 23.1,
+          "distanceNm": 8482,
+          "meanWindMs": 5.8,
+          "monthly": {
+            "onboard": 197.7,
+            "ais": 215.1,
+            "verifier": 179.1,
+            "shipdata": 220
+          },
+          "cumulative": {
+            "onboard": 300,
+            "ais": 313.4,
+            "verifier": 289.4,
+            "shipdata": 333.8
+          }
+        },
+        {
+          "month": "2026-03",
+          "label": "26.03",
+          "seaDays": 19.3,
+          "distanceNm": 6679,
+          "meanWindMs": 8.2,
+          "monthly": {
+            "onboard": 155.7,
+            "ais": 197.2,
+            "verifier": 233.1,
+            "shipdata": 173.2
+          },
+          "cumulative": {
+            "onboard": 455.7,
+            "ais": 510.6,
+            "verifier": 522.5,
+            "shipdata": 507
+          }
+        },
+        {
+          "month": "2026-04",
+          "label": "26.04",
+          "seaDays": 7.9,
+          "distanceNm": 3527,
+          "meanWindMs": 8.3,
+          "monthly": {
+            "onboard": 82.2,
+            "ais": 119.7,
+            "verifier": 22.5,
+            "shipdata": 91.5
+          },
+          "cumulative": {
+            "onboard": 538,
+            "ais": 630.3,
+            "verifier": 544.9,
+            "shipdata": 598.5
+          }
+        },
+        {
+          "month": "2026-05",
+          "label": "26.05",
+          "seaDays": 1.3,
+          "distanceNm": 537,
+          "meanWindMs": 8.7,
+          "monthly": {
+            "onboard": 12.5,
+            "ais": 16.9,
+            "verifier": 4.4,
+            "shipdata": 13.9
+          },
+          "cumulative": {
+            "onboard": 550.5,
+            "ais": 647.3,
+            "verifier": 549.3,
+            "shipdata": 612.4
+          }
+        },
+        {
+          "month": "2026-06",
+          "label": "26.06",
+          "seaDays": 21.3,
+          "distanceNm": 8964,
+          "meanWindMs": 6.4,
+          "monthly": {
+            "onboard": 209,
+            "ais": 309.5,
+            "verifier": 74.1,
+            "shipdata": 232.5
+          },
+          "cumulative": {
+            "onboard": 759.4,
+            "ais": 956.8,
+            "verifier": 623.4,
+            "shipdata": 844.8
+          }
+        },
+        {
+          "month": "2026-07",
+          "label": "26.07",
+          "seaDays": 4.3,
+          "distanceNm": 1251,
+          "meanWindMs": 6.8,
+          "monthly": {
+            "onboard": 29.2,
+            "ais": 39.7,
+            "verifier": 71.3,
+            "shipdata": 32.4
+          },
+          "cumulative": {
+            "onboard": 788.6,
+            "ais": 996.5,
+            "verifier": 694.7,
+            "shipdata": 877.3
+          }
+        },
+        {
+          "month": "2026-08",
+          "label": "26.08",
+          "seaDays": 15.5,
+          "distanceNm": 5367,
+          "meanWindMs": 5.6,
+          "monthly": {
+            "onboard": 125.1,
+            "ais": 148.4,
+            "verifier": 74,
+            "shipdata": 139.2
+          },
+          "cumulative": {
+            "onboard": 913.7,
+            "ais": 1144.9,
+            "verifier": 768.7,
+            "shipdata": 1016.5
+          }
+        },
+        {
+          "month": "2026-09",
+          "label": "26.09",
+          "seaDays": 12.2,
+          "distanceNm": 4983,
+          "meanWindMs": 7.3,
+          "monthly": {
+            "onboard": 116.2,
+            "ais": 156.8,
+            "verifier": 164.9,
+            "shipdata": 129.2
+          },
+          "cumulative": {
+            "onboard": 1029.9,
+            "ais": 1301.6,
+            "verifier": 933.6,
+            "shipdata": 1145.7
+          }
+        },
+        {
+          "month": "2026-10",
+          "label": "26.10",
+          "seaDays": 21.9,
+          "distanceNm": 7809,
+          "meanWindMs": 6.1,
+          "monthly": {
+            "onboard": 182,
+            "ais": 211.8,
+            "verifier": 116.4,
+            "shipdata": 202.5
+          },
+          "cumulative": {
+            "onboard": 1211.9,
+            "ais": 1513.5,
+            "verifier": 1049.9,
+            "shipdata": 1348.2
+          }
+        },
+        {
+          "month": "2026-11",
+          "label": "26.11",
+          "seaDays": 9.7,
+          "distanceNm": 2591,
+          "meanWindMs": 6,
+          "monthly": {
+            "onboard": 60.4,
+            "ais": 62.8,
+            "verifier": 124.5,
+            "shipdata": 67.2
+          },
+          "cumulative": {
+            "onboard": 1272.3,
+            "ais": 1576.3,
+            "verifier": 1174.4,
+            "shipdata": 1415.4
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "zhou-2025",
+      "poolId": "zhou-shan",
+      "period": "2025",
+      "periodLabel": "2025년 연간",
+      "phaseIn": 1,
+      "targetUnitLabel": "연간 총 CO₂ 감축 (EU ETS 외 항로)",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(12회, 69,357 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 4.4 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(총 CO₂ 감축)로 독립 역산했습니다.",
+      "telemetry": {
+        "visitCount": 12,
+        "seaDaysObserved": 280.3,
+        "seaDaysNormalized": 280.3,
+        "aisCoverageMonths": 11,
+        "totalNmObserved": 69357,
+        "etsWeightedNmObserved": 0,
+        "aisEtsShare": 0,
+        "thetisEtsShare": null,
+        "avgSpeedKn": 10.3,
+        "meanWindMs": 4.4,
+        "observedCf": 3.151,
+        "intraEeaLegs": 0,
+        "extraEeaLegs": 0,
+        "nonEeaLegs": 11,
+        "primaryBasins": [
+          "희망봉·남서인도양 (32.0°S, 28.0°E)",
+          "남중국해 (12.0°N, 112.0°E)"
+        ]
+      },
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "THETIS 연료·배출계수 역산",
+          "sourceLabel": "IMO 4th GHG Study VLOC + GFW 운항일",
+          "formula": "VLOC 추정연료(11,526 t) × 0.08/0.92 × C_F(3.151)",
+          "inputsSummary": "GT 173,666 · MCR 24,500 kW · GFW 280.3d · 평균 10.3 kn",
+          "value": 3158.3
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW AIS 항차·Admiralty 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits",
+          "formula": "Σ[MCR(24,500kW)·0.72·(v/13.8)^2.75·SFOC] × 0.08/(1-0.08) × AIS EU비중(0.0%) × 100%",
+          "inputsSummary": "GFW 기항 12회 · 항차 11건 · 69,357 nm · 280.3d",
+          "value": 3021.4
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 해양 풍력 공력 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
+          "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(1120kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.151) × 100%",
+          "inputsSummary": "Norsepower 24m×4m 로터세일 5기 · ERA5 항로 평균풍속 4.37 m/s · 6,728h 일별 적분",
+          "value": 2891.2
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "동종 선대 벤치마크·CII 잔차",
+          "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
+          "formula": "GFW 적용거리(69,357 nm) × 동종선 원단위(0.56 t/nm) × 0.08 × 100%",
+          "inputsSummary": "IMO 4th GHG VLOC 동종선 0.560 t/nm · EU/EEA 비중 0.0%",
+          "value": 3107.2
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2025-01",
+          "label": "25.01",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 4.4,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          }
+        },
+        {
+          "month": "2025-02",
+          "label": "25.02",
+          "seaDays": 13.7,
+          "distanceNm": 2782,
+          "meanWindMs": 6,
+          "monthly": {
+            "onboard": 126.7,
+            "ais": 87.2,
+            "verifier": 258.2,
+            "shipdata": 124.6
+          },
+          "cumulative": {
+            "onboard": 126.7,
+            "ais": 87.2,
+            "verifier": 258.2,
+            "shipdata": 124.6
+          }
+        },
+        {
+          "month": "2025-03",
+          "label": "25.03",
+          "seaDays": 31,
+          "distanceNm": 6304,
+          "meanWindMs": 6.4,
+          "monthly": {
+            "onboard": 287.1,
+            "ais": 196.9,
+            "verifier": 594.6,
+            "shipdata": 282.4
+          },
+          "cumulative": {
+            "onboard": 413.7,
+            "ais": 284.1,
+            "verifier": 852.8,
+            "shipdata": 407.1
+          }
+        },
+        {
+          "month": "2025-04",
+          "label": "25.04",
+          "seaDays": 26,
+          "distanceNm": 7374,
+          "meanWindMs": 3.7,
+          "monthly": {
+            "onboard": 335.8,
+            "ais": 399.6,
+            "verifier": 134.4,
+            "shipdata": 330.3
+          },
+          "cumulative": {
+            "onboard": 749.5,
+            "ais": 683.8,
+            "verifier": 987.2,
+            "shipdata": 737.4
+          }
+        },
+        {
+          "month": "2025-05",
+          "label": "25.05",
+          "seaDays": 23.9,
+          "distanceNm": 7135,
+          "meanWindMs": 3.5,
+          "monthly": {
+            "onboard": 324.9,
+            "ais": 413.5,
+            "verifier": 229.8,
+            "shipdata": 319.6
+          },
+          "cumulative": {
+            "onboard": 1074.4,
+            "ais": 1097.3,
+            "verifier": 1217,
+            "shipdata": 1057
+          }
+        },
+        {
+          "month": "2025-06",
+          "label": "25.06",
+          "seaDays": 30,
+          "distanceNm": 7039,
+          "meanWindMs": 4.2,
+          "monthly": {
+            "onboard": 320.5,
+            "ais": 271.7,
+            "verifier": 395.9,
+            "shipdata": 315.4
+          },
+          "cumulative": {
+            "onboard": 1394.9,
+            "ais": 1369,
+            "verifier": 1612.9,
+            "shipdata": 1372.4
+          }
+        },
+        {
+          "month": "2025-07",
+          "label": "25.07",
+          "seaDays": 26.7,
+          "distanceNm": 6620,
+          "meanWindMs": 7.2,
+          "monthly": {
+            "onboard": 301.5,
+            "ais": 280.2,
+            "verifier": 399.3,
+            "shipdata": 296.6
+          },
+          "cumulative": {
+            "onboard": 1696.4,
+            "ais": 1649.2,
+            "verifier": 2012.3,
+            "shipdata": 1669
+          }
+        },
+        {
+          "month": "2025-08",
+          "label": "25.08",
+          "seaDays": 31,
+          "distanceNm": 8476,
+          "meanWindMs": 3,
+          "monthly": {
+            "onboard": 386,
+            "ais": 415.6,
+            "verifier": 177.3,
+            "shipdata": 379.7
+          },
+          "cumulative": {
+            "onboard": 2082.4,
+            "ais": 2064.7,
+            "verifier": 2189.6,
+            "shipdata": 2048.7
+          }
+        },
+        {
+          "month": "2025-09",
+          "label": "25.09",
+          "seaDays": 19.7,
+          "distanceNm": 4653,
+          "meanWindMs": 3.5,
+          "monthly": {
+            "onboard": 211.9,
+            "ais": 181.9,
+            "verifier": 157.5,
+            "shipdata": 208.5
+          },
+          "cumulative": {
+            "onboard": 2294.3,
+            "ais": 2246.7,
+            "verifier": 2347.1,
+            "shipdata": 2257.2
+          }
+        },
+        {
+          "month": "2025-10",
+          "label": "25.10",
+          "seaDays": 28.2,
+          "distanceNm": 6639,
+          "meanWindMs": 3.5,
+          "monthly": {
+            "onboard": 302.3,
+            "ais": 257.8,
+            "verifier": 194.6,
+            "shipdata": 297.4
+          },
+          "cumulative": {
+            "onboard": 2596.5,
+            "ais": 2504.4,
+            "verifier": 2541.6,
+            "shipdata": 2554.6
+          }
+        },
+        {
+          "month": "2025-11",
+          "label": "25.11",
+          "seaDays": 28.4,
+          "distanceNm": 7154,
+          "meanWindMs": 4,
+          "monthly": {
+            "onboard": 325.8,
+            "ais": 312.3,
+            "verifier": 186.5,
+            "shipdata": 320.5
+          },
+          "cumulative": {
+            "onboard": 2922.3,
+            "ais": 2816.7,
+            "verifier": 2728.1,
+            "shipdata": 2875.1
+          }
+        },
+        {
+          "month": "2025-12",
+          "label": "25.12",
+          "seaDays": 21.7,
+          "distanceNm": 5181,
+          "meanWindMs": 3.3,
+          "monthly": {
+            "onboard": 235.9,
+            "ais": 204.7,
+            "verifier": 163.1,
+            "shipdata": 232.1
+          },
+          "cumulative": {
+            "onboard": 3158.3,
+            "ais": 3021.4,
+            "verifier": 2891.2,
+            "shipdata": 3107.2
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "zhou-2026",
+      "poolId": "zhou-shan",
+      "period": "2026",
+      "periodLabel": "2026년 누적 (1–11월)",
+      "phaseIn": 1,
+      "targetUnitLabel": "연간 총 CO₂ 감축 (EU ETS 외 항로)",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(12회, 48,421 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 4.5 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(총 CO₂ 감축)로 독립 역산했습니다.",
+      "telemetry": {
+        "visitCount": 12,
+        "seaDaysObserved": 198.9,
+        "seaDaysNormalized": 198.9,
+        "aisCoverageMonths": 9,
+        "totalNmObserved": 48421,
+        "etsWeightedNmObserved": 0,
+        "aisEtsShare": 0,
+        "thetisEtsShare": null,
+        "avgSpeedKn": 10.1,
+        "meanWindMs": 4.5,
+        "observedCf": 3.151,
+        "intraEeaLegs": 0,
+        "extraEeaLegs": 0,
+        "nonEeaLegs": 11,
+        "primaryBasins": [
+          "남중국해 (12.0°N, 112.0°E)",
+          "희망봉·남서인도양 (32.0°S, 28.0°E)"
+        ]
+      },
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "THETIS 연료·배출계수 역산",
+          "sourceLabel": "IMO 4th GHG Study VLOC + GFW 운항일",
+          "formula": "VLOC 추정연료(7,876 t) × 0.08/0.92 × C_F(3.151)",
+          "inputsSummary": "GT 173,666 · MCR 24,500 kW · GFW 198.9d · 평균 10.1 kn",
+          "value": 2158
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW AIS 항차·Admiralty 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits",
+          "formula": "Σ[MCR(24,500kW)·0.72·(v/13.8)^2.75·SFOC] × 0.08/(1-0.08) × AIS EU비중(0.0%) × 100%",
+          "inputsSummary": "GFW 기항 12회 · 항차 11건 · 48,421 nm · 198.9d",
+          "value": 2388.6
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 해양 풍력 공력 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
+          "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(1120kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.151) × 100%",
+          "inputsSummary": "Norsepower 24m×4m 로터세일 5기 · ERA5 항로 평균풍속 4.55 m/s · 4,773h 일별 적분",
+          "value": 2337.4
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "동종 선대 벤치마크·CII 잔차",
+          "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
+          "formula": "GFW 적용거리(48,421 nm) × 동종선 원단위(0.56 t/nm) × 0.08 × 100%",
+          "inputsSummary": "IMO 4th GHG VLOC 동종선 0.560 t/nm · EU/EEA 비중 0.0%",
+          "value": 2169.2
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2026-01",
+          "label": "26.01",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 4.5,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          }
+        },
+        {
+          "month": "2026-02",
+          "label": "26.02",
+          "seaDays": 0.1,
+          "distanceNm": 14,
+          "meanWindMs": 5,
+          "monthly": {
+            "onboard": 0.6,
+            "ais": 0.3,
+            "verifier": 0.4,
+            "shipdata": 0.6
+          },
+          "cumulative": {
+            "onboard": 0.6,
+            "ais": 0.3,
+            "verifier": 0.4,
+            "shipdata": 0.6
+          }
+        },
+        {
+          "month": "2026-03",
+          "label": "26.03",
+          "seaDays": 10,
+          "distanceNm": 2962,
+          "meanWindMs": 5.3,
+          "monthly": {
+            "onboard": 132,
+            "ais": 173.4,
+            "verifier": 163.4,
+            "shipdata": 132.7
+          },
+          "cumulative": {
+            "onboard": 132.6,
+            "ais": 173.7,
+            "verifier": 163.8,
+            "shipdata": 133.3
+          }
+        },
+        {
+          "month": "2026-04",
+          "label": "26.04",
+          "seaDays": 28.9,
+          "distanceNm": 9340,
+          "meanWindMs": 3.5,
+          "monthly": {
+            "onboard": 416.3,
+            "ais": 601.2,
+            "verifier": 170.2,
+            "shipdata": 418.4
+          },
+          "cumulative": {
+            "onboard": 548.9,
+            "ais": 774.9,
+            "verifier": 334,
+            "shipdata": 551.7
+          }
+        },
+        {
+          "month": "2026-05",
+          "label": "26.05",
+          "seaDays": 20.3,
+          "distanceNm": 3930,
+          "meanWindMs": 5.1,
+          "monthly": {
+            "onboard": 175.1,
+            "ais": 156,
+            "verifier": 349,
+            "shipdata": 176.1
+          },
+          "cumulative": {
+            "onboard": 724,
+            "ais": 930.9,
+            "verifier": 683,
+            "shipdata": 727.8
+          }
+        },
+        {
+          "month": "2026-06",
+          "label": "26.06",
+          "seaDays": 30,
+          "distanceNm": 5159,
+          "meanWindMs": 3.8,
+          "monthly": {
+            "onboard": 229.9,
+            "ais": 165.9,
+            "verifier": 329.7,
+            "shipdata": 231.1
+          },
+          "cumulative": {
+            "onboard": 953.9,
+            "ais": 1096.8,
+            "verifier": 1012.7,
+            "shipdata": 958.9
+          }
+        },
+        {
+          "month": "2026-07",
+          "label": "26.07",
+          "seaDays": 25,
+          "distanceNm": 6193,
+          "meanWindMs": 5.6,
+          "monthly": {
+            "onboard": 276,
+            "ais": 305.3,
+            "verifier": 301.3,
+            "shipdata": 277.5
+          },
+          "cumulative": {
+            "onboard": 1230,
+            "ais": 1402.2,
+            "verifier": 1314,
+            "shipdata": 1236.4
+          }
+        },
+        {
+          "month": "2026-08",
+          "label": "26.08",
+          "seaDays": 25.6,
+          "distanceNm": 8371,
+          "meanWindMs": 3,
+          "monthly": {
+            "onboard": 373.1,
+            "ais": 550,
+            "verifier": 120,
+            "shipdata": 375
+          },
+          "cumulative": {
+            "onboard": 1603,
+            "ais": 1952.2,
+            "verifier": 1433.9,
+            "shipdata": 1611.4
+          }
+        },
+        {
+          "month": "2026-09",
+          "label": "26.09",
+          "seaDays": 27.6,
+          "distanceNm": 5402,
+          "meanWindMs": 4.3,
+          "monthly": {
+            "onboard": 240.8,
+            "ais": 159.7,
+            "verifier": 301.9,
+            "shipdata": 242
+          },
+          "cumulative": {
+            "onboard": 1843.8,
+            "ais": 2111.9,
+            "verifier": 1735.8,
+            "shipdata": 1853.4
+          }
+        },
+        {
+          "month": "2026-10",
+          "label": "26.10",
+          "seaDays": 22.6,
+          "distanceNm": 4487,
+          "meanWindMs": 6.1,
+          "monthly": {
+            "onboard": 200,
+            "ais": 137.2,
+            "verifier": 418.7,
+            "shipdata": 201
+          },
+          "cumulative": {
+            "onboard": 2043.8,
+            "ais": 2249.1,
+            "verifier": 2154.5,
+            "shipdata": 2054.5
+          }
+        },
+        {
+          "month": "2026-11",
+          "label": "26.11",
+          "seaDays": 8.8,
+          "distanceNm": 2562,
+          "meanWindMs": 6.9,
+          "monthly": {
+            "onboard": 114.2,
+            "ais": 139.5,
+            "verifier": 182.9,
+            "shipdata": 114.8
+          },
+          "cumulative": {
+            "onboard": 2158,
+            "ais": 2388.6,
+            "verifier": 2337.4,
+            "shipdata": 2169.2
+          }
+        }
+      ]
+    }
+  ]
+}

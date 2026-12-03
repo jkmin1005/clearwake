@@ -16,7 +16,7 @@
       "vault": "Bo1wd6fWFcCQUzYdt6HuympMWrfZS5Gq978hEq6VqBqZ",
       "distVault": "C6De8vkXCDwNqWwETTemBnXeGYrEgrCkmBk1purWhi9e",
       "extraMetas": "5GhnNdYqX9zuRyYBVwnkNcfPY2WEXwfY2GLD5qjbnMxF",
-      "payoutPeriod": 2025,
+      "payoutPeriod": 2026,
       "reports": {
         "2025": {
           "address": "DeNUL7uN8rSjM1scGWhBAKWXcn75JF5KUdVZpxCxs4CL",
@@ -25,6 +25,15 @@
             610.5,
             4238.6,
             2706.5
+          ]
+        },
+        "2026": {
+          "address": "H61iJUyHNEYZAYy3QzJ5mxWTu9VWx42tAaMoskF9Axo4",
+          "baseline": [
+            4292.4,
+            4147.9,
+            4305,
+            4175.8
           ]
         }
       }
@@ -47,6 +56,15 @@
             1014
           ]
         },
+        "2026": {
+          "address": "39urcWs9m3JyQczeH1oJ1b7d5hyEXDKeTiTiZEAcZNba",
+          "baseline": [
+            1607.1,
+            1341.1,
+            1381.3,
+            1624.2
+          ]
+        },
         "202612": {
           "address": "8YPWRnbxWg1A4wSCaiZW1cEmXCgFbSs6d258oBVPkQLV",
           "baseline": [
@@ -65,7 +83,7 @@
       "vault": "2tdzytpyrefioKkJVsshAhq5Y1uwAB6CMkYFcesgx2rT",
       "distVault": "DGAtZJv2oaysnXjqqeovSXVVThDNcrEKQURwEg7CdjdM",
       "extraMetas": "6yBN2WNy6jQNYmt9iHn3pne791ph7HmX8MW8JiVwgXk",
-      "payoutPeriod": 2025,
+      "payoutPeriod": 2026,
       "reports": {
         "2025": {
           "address": "AAdVnXDmjT5YKa21bSkcVFEQ7rXWT98gEvYoP41yfNzd",
@@ -74,6 +92,15 @@
             0,
             364.9,
             133.9
+          ]
+        },
+        "2026": {
+          "address": "31HPLtm8jfUPvuXJr7yZiDLpUVesksPp39QaZaHvi8p5",
+          "baseline": [
+            175.2,
+            179.4,
+            100,
+            182.3
           ]
         }
       }

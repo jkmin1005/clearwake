@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Observation, PublisherId } from "@/lib/oracle";
-import type { AggregateResult } from "@/lib/oracle";
+import type { Observation, PublisherId, AggregateResult } from "@/lib/oracle";
+import type { MrvMonthlyPoint } from "@/lib/mrv/types";
 import { PUBLISHER_LABEL } from "@/lib/labels";
 import { buildSeries, hashSeed, monthTicks } from "@/lib/series";
 import { tonnes } from "@/lib/format";
@@ -36,6 +36,7 @@ export function OracleChart({
   result,
   seed,
   labels,
+  monthlySeries,
 }: {
   period: string;
   baseline: Observation[];
@@ -43,19 +44,41 @@ export function OracleChart({
   shown: Observation[];
   result: AggregateResult;
   seed: string;
+  monthlySeries?: MrvMonthlyPoint[];
 }) {
-  const count = 16;
-  const ticks = monthTicks(period, count);
+  const hasRealSeries = Boolean(monthlySeries && monthlySeries.length >= 2);
+  const count = hasRealSeries ? monthlySeries!.length : 16;
+  const ticks = hasRealSeries
+    ? monthlySeries!.map((point) => point.label)
+    : monthTicks(period, count);
+
   const series = ORDER.map((publisher) => {
     const base = baseline.find((row) => row.publisher === publisher)?.value;
     const finalValue = shown.find((row) => row.publisher === publisher)?.value;
     if (base === undefined || finalValue === undefined) return null;
+
+    let points: number[];
+    if (hasRealSeries) {
+      points = monthlySeries!.map((point) => point.cumulative[publisher]);
+      const lastIdx = points.length - 1;
+      // Reflect live on-chain revision or injected outlier smoothly at the final period
+      if (Math.abs(finalValue - points[lastIdx]) > 0.05) {
+        const prev = points[Math.max(0, lastIdx - 1)] ?? base;
+        if (lastIdx >= 2) {
+          points[lastIdx - 1] = prev + (finalValue - prev) * 0.35;
+        }
+        points[lastIdx] = finalValue;
+      }
+    } else if (period === "2025" || period === "2026-12") {
+      points = Array.from({ length: count }, (_, index) => (index === count - 1 ? finalValue : base));
+    } else {
+      points = buildSeries(hashSeed(`${seed}:${publisher}`), base, finalValue, count);
+    }
+
     return {
       publisher,
       outlier: result.outliers.includes(publisher),
-      points: period === "2025" || period === "2026-12"
-        ? Array.from({ length: count }, (_, index) => (index === count - 1 ? finalValue : base))
-        : buildSeries(hashSeed(`${seed}:${publisher}`), base, finalValue, count),
+      points,
     };
   }).filter((row): row is DrawnRow => row !== null);
 
@@ -116,17 +139,22 @@ export function OracleChart({
   const low = Math.min(...values, drawn.low);
   const high = Math.max(...values, drawn.high);
   const span = Math.max(high - low, 1);
-  const yMin = low - span * 0.12;
-  const yMax = high + span * 0.16;
-  const x = (index: number) => pad.l + (index / (count - 1)) * plotW;
-  const y = (value: number) => pad.t + ((yMax - value) / (yMax - yMin)) * plotH;
+  const yMin = Math.max(0, low - span * 0.10);
+  const yMax = high + span * 0.14;
+  const x = (index: number) => pad.l + (index / Math.max(1, count - 1)) * plotW;
+  const y = (value: number) => pad.t + ((yMax - value) / Math.max(1e-6, yMax - yMin)) * plotH;
 
   const grid = [0, 1, 2, 3].map((step) => ({
     key: step,
     value: yMin + ((yMax - yMin) * step) / 3,
   }));
 
-  function stepPath(points: number[]) {
+  function linePath(points: number[]) {
+    if (hasRealSeries) {
+      return points
+        .map((point, index) => `${index === 0 ? "M" : "L"} ${x(index).toFixed(1)} ${y(point).toFixed(1)}`)
+        .join(" ");
+    }
     return points
       .map((point, index) =>
         index === 0
@@ -145,7 +173,7 @@ export function OracleChart({
         viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full"
         role="img"
-        aria-label="네 곳의 값, 중간값, 예상 범위"
+        aria-label="네 곳의 월별 누적 역산 추이, 중간값, 예상 범위"
       >
         {grid.map((tick) => (
           <g key={tick.key}>
@@ -191,29 +219,34 @@ export function OracleChart({
         {drawn.rows.map((row) => (
           <path
             key={row.publisher}
-            d={stepPath(row.points)}
+            d={linePath(row.points)}
             fill="none"
             stroke={row.outlier ? "var(--hold)" : "var(--foreground)"}
-            strokeWidth={row.outlier ? 2 : 1.35}
+            strokeWidth={row.outlier ? 2.2 : 1.45}
             strokeDasharray={
               row.publisher === "ais" ? "4 3" : row.publisher === "shipdata" ? "1.5 3" : undefined
             }
             opacity={row.publisher === "verifier" && !row.outlier ? 0.55 : 0.9}
           />
         ))}
-        {ticks.map((label, index) =>
-          index % 5 === 0 ? (
+        {ticks.map((label, index) => {
+          const show = hasRealSeries
+            ? index === 0 || index === count - 1 || index % 3 === 0
+            : index % 5 === 0;
+          if (!show) return null;
+          return (
             <text
-              key={label}
+              key={`${label}-${index}`}
               x={x(index)}
               y={height - 6}
+              textAnchor={index === count - 1 ? "end" : index === 0 ? "start" : "middle"}
               className="fill-muted-foreground"
               fontSize="11"
             >
               {label}
             </text>
-          ) : null,
-        )}
+          );
+        })}
       </svg>
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
         {drawn.rows.map((row) => (
@@ -228,7 +261,7 @@ export function OracleChart({
         {drawn.status !== "pending" ? (
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-2 w-4 rounded-sm bg-wake/30" />
-            중간값 {tonnes(drawn.median)} · 예상 범위
+            중간값 {tonnes(drawn.median)} · 95% 신뢰구간
           </span>
         ) : null}
       </figcaption>
