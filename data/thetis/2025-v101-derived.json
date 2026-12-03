@@ -1,0 +1,128 @@
+{
+  "sourceLabel": "EMSA THETIS-MRV 2025 공개 보고서 (v101, 2026-11-30)",
+  "version": "v101",
+  "generatedOn": "2026-11-30",
+  "reportingPeriod": 2025,
+  "zhouImo": "9844112",
+  "zhouPresent": false,
+  "zhouLabel": "EU MRV 대상 아님 (EU 기항 없음)",
+  "windAssistLabeled": false,
+  "windAssistDetail": "전체 시트 문자열에서 rotor, Flettner, Norsepower, WindWings를 찾지 못했습니다. 로터세일 선박으로 고르지 않았습니다.",
+  "sizeDetail": "파일에 DWT가 없습니다. 아래 배는 선종 총 CO₂의 중앙값에 가까운 배이며, SEA ZHOUSHAN과 같은 크기라는 뜻이 아닙니다.",
+  "sheets": [
+    {
+      "name": "2025 Full ERs",
+      "dataRows": 17508,
+      "zhouPresent": false
+    },
+    {
+      "name": "2025 Partial ERs",
+      "dataRows": 1535,
+      "zhouPresent": false
+    }
+  ],
+  "summary": [
+    {
+      "shipType": "Bulk carrier",
+      "count": 3747,
+      "medianTotalCo2": 3229.29965,
+      "medianEtsCo2": 1653.8917
+    },
+    {
+      "shipType": "Oil tanker",
+      "count": 1716,
+      "medianTotalCo2": 7884.408325,
+      "medianEtsCo2": 4527.578405
+    }
+  ],
+  "comparables": [
+    {
+      "imo": "9838462",
+      "name": "FEDERAL ST LAURENT",
+      "shipType": "Bulk carrier",
+      "reportingPeriod": 2025,
+      "technicalEfficiency": "EEDI (5.21 gCO₂/t·nm)",
+      "totalCo2": 3229.29965,
+      "etsCo2": 1636.23699,
+      "unit": "m tonnes",
+      "why": "Bulk carrier 총 CO₂ 중앙값 3229.29965에 가까운 2025년 전체 보고"
+    },
+    {
+      "imo": "9977373",
+      "name": "CL YANGJIANG",
+      "shipType": "Bulk carrier",
+      "reportingPeriod": 2025,
+      "technicalEfficiency": "EEXI (3.28 gCO₂/t·nm)",
+      "totalCo2": 3229.35506,
+      "etsCo2": 1664.0339,
+      "unit": "m tonnes",
+      "why": "Bulk carrier 총 CO₂ 중앙값 3229.29965에 가까운 2025년 전체 보고"
+    },
+    {
+      "imo": "1014280",
+      "name": "TSUNOMINE BULKER",
+      "shipType": "Bulk carrier",
+      "reportingPeriod": 2025,
+      "technicalEfficiency": "EEDI (3.91 gCO₂/t·nm)",
+      "totalCo2": 3229.15122,
+      "etsCo2": 1813.10877,
+      "unit": "m tonnes",
+      "why": "Bulk carrier 총 CO₂ 중앙값 3229.29965에 가까운 2025년 전체 보고"
+    },
+    {
+      "imo": "9699842",
+      "name": "DESERT CHALLENGER",
+      "shipType": "Bulk carrier",
+      "reportingPeriod": 2025,
+      "technicalEfficiency": "EEDI (4.25 gCO₂/t·nm)",
+      "totalCo2": 3228.66366,
+      "etsCo2": 1833.65048,
+      "unit": "m tonnes",
+      "why": "Bulk carrier 총 CO₂ 중앙값 3229.29965에 가까운 2025년 전체 보고"
+    },
+    {
+      "imo": "9877183",
+      "name": "CAPTAIN LYRISTIS",
+      "shipType": "Oil tanker",
+      "reportingPeriod": 2025,
+      "technicalEfficiency": "EEXI (2.78 gCO₂/t·nm)",
+      "totalCo2": 7885.21732,
+      "etsCo2": 4106.1655,
+      "unit": "m tonnes",
+      "why": "Oil tanker 총 CO₂ 중앙값 7884.408325에 가까운 2025년 전체 보고"
+    },
+    {
+      "imo": "9432062",
+      "name": "ELENI",
+      "shipType": "Oil tanker",
+      "reportingPeriod": 2025,
+      "technicalEfficiency": "EEXI (2.9 gCO₂/t·nm)",
+      "totalCo2": 7883.59933,
+      "etsCo2": 4220.56137,
+      "unit": "m tonnes",
+      "why": "Oil tanker 총 CO₂ 중앙값 7884.408325에 가까운 2025년 전체 보고"
+    },
+    {
+      "imo": "9996410",
+      "name": "IPANEMA",
+      "shipType": "Oil tanker",
+      "reportingPeriod": 2025,
+      "technicalEfficiency": "EEDI (2.21 gCO₂/t·nm)",
+      "totalCo2": 7879.93776,
+      "etsCo2": 4262.54284,
+      "unit": "m tonnes",
+      "why": "Oil tanker 총 CO₂ 중앙값 7884.408325에 가까운 2025년 전체 보고"
+    },
+    {
+      "imo": "9468671",
+      "name": "DELTA POSEIDON",
+      "shipType": "Oil tanker",
+      "reportingPeriod": 2025,
+      "technicalEfficiency": "EIV (3.69 gCO₂/t·nm)",
+      "totalCo2": 7889.79154,
+      "etsCo2": 4170.27755,
+      "unit": "m tonnes",
+      "why": "Oil tanker 총 CO₂ 중앙값 7884.408325에 가까운 2025년 전체 보고"
+    }
+  ]
+}

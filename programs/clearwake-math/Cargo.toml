@@ -1,0 +1,8 @@
+[package]
+name = "clearwake-math"
+version = "0.1.0"
+edition = "2021"
+description = "MRV median, MAD outlier, confidence interval, and hold rule. Same constants as lib/oracle.ts."
+license = "MIT"
+
+[dependencies]

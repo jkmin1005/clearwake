@@ -1,0 +1,10 @@
+#!/bin/sh
+# Keep the work tree group-writable. Skip deps, build output, and secret names.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+find . \
+  \( -path './.git' -o -path './node_modules' -o -path './.next' -o -path './secrets' \) -prune -o \
+  -type d -exec chmod 2775 {} + -o \
+  -type f ! -name '.env' ! -name '.env.local' ! -name 'gfw_token.txt' \
+  ! -name 'clearwake-deployer.json' ! -name 'publisher-*.json' \
+  -exec chmod g+w {} +
+exit 0

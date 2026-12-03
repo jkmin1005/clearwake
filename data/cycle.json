@@ -1,0 +1,32 @@
+{
+  "wallets": {
+    "a": "2Ae3dfjRPU88ZqjztkvMyC2JMghs6ALAUmmW9dSKUbhw",
+    "b": "77ygd8i3vyejFngMQbLQoDrCBV13bo8Z9hkafBjnBgx"
+  },
+  "monthlyLease": "5498491375",
+  "carbon": "7650546092",
+  "eua": 83.01,
+  "balances": {
+    "sc-connector-a": "88.7",
+    "sc-connector-b": "50.88",
+    "estraden-a": "88.7",
+    "estraden-b": "50.88",
+    "pyxis-ocean-a": "88.7",
+    "pyxis-ocean-b": "50.88"
+  },
+  "remainingSol": 3.07051275,
+  "log": {
+    "fundWallets": "Qo2WsDGfJpu676JGP7kmUNDouBuiZnNM1adr7vmTSgwpQhQScTnKPinpewnER4arJh5WJ5RocEaGH5fQwkXRrfD",
+    "mintUsdc": "4fRTuCQ38S9DgbGBmz5crk9Ys3bjhQ4xDjkbnwQcaAXMvGshKuDUFi3n4abdRVaxLapbuwMRbq2Tk9ody66NU8co",
+    "transfer-sc-connector": "3gReSVMfQqNNeh3yUCwJgMDg2kWgKjXtniQ3FhhmLVM6omoJVF86JGXVZkasQojCYPiSAY2pJ614upxMpY84PJwn",
+    "transfer-estraden": "3nmYjw3wJsE5PMSEzSqt2owvXr8vdn4Q9fkuiuL5TESP4im5bshCSiuj2E9F8ZcFiQBE419hasPgjfYXc9CkpNtW",
+    "transfer-pyxis-ocean": "WtfRxPidVfLvUGnjJj4vLscdJYt28KPQ482i9aLKfZLz8TyFScX4sJD7BRa4C4KVCh8RfrVnrU9cpjJmMVx9Gjv",
+    "blockedTransfer": "받는 쪽이 데모 본인 확인을 하지 않아 막혔습니다.",
+    "fund": "4LbTmPREfwzFMfoNMB3h1GpNJ1NVLwEiU8i5Y5QTawSdorde62iVKSMkoWFCrBwKC1LDJc4yAd6eMMoujUvxsu3b",
+    "claim-a": "39hBgASicYzdw3mNFNoiQAbfu6HbeZ6FD29LN68nGuGm9F6cMGPKNVRy6iogzQF8iE9Mtqp8EZMDKM3gGYBZPu8q",
+    "claim-b": "2bnzGMqbmfhTe5S4gE9fQx4pNE5adKoSUmnX8EGM3DKFNYwKjnou6EH2CiehUFxYwBLh9TQaY3xL3KugwDoiffwx",
+    "heldFundBlocked": "Simulation failed. \nMessage: Transaction simulation failed: Error processing Instruction 1: custom program error: 0x1775. \nLogs: \n[\n  \"Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss62",
+    "outlier": "2pCm9rw6iQkARWz3NQcp8oAfLcpe7tnUN3JeffYbRcGZjSK76GTjhqc8m6T6h5ptBS1pjty9v1PrhytXgiHCzbNe",
+    "reset": "2iBAH4FPBtE2YctDz4rsXPHuFbUS447PW4VxRqGWPyQMGYmUijT4vxFZWv4ttPLJsK2xWHuxvKaxfLpZbgj7rp2c"
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "cluster": "devnet",
+  "programId": "HfRKCQY9caGewSijtktQtxYUefDWXUMkYx9ExAnGCE9w",
+  "usdcMint": "FRMm23oyrVJVD8P4XLwMP9vwBGxH6xyJSbLG3ZCNkD1p",
+  "publishers": [
+    "5erTKnpgVsDN1bUWKjp5NayGrRGnUTQAQipC3SVKY9BB",
+    "35T7P13o6MMv8vpkpagDFrupUBQNvjsjRQEgt8BXDim8",
+    "2wPiKgxkdBQs2voT3QQJ7jjaAt7318twPNuwusBqycq5",
+    "E6TajjJJ6CpJB9tFKxxNUwQ3SxJv4n8N9C8dRNzK3SoB"
+  ],
+  "pools": {
+    "sc-connector": {
+      "id": 0,
+      "state": "6tD1q53aicHUeGAyFJcMZYA7NPcFnAgLDomGNw6MtFEp",
+      "shareMint": "9KszZ5UeCWXktdUgXiwDrySTbptSYgy2SfgBB2AUGAPn",
+      "vault": "Bo1wd6fWFcCQUzYdt6HuympMWrfZS5Gq978hEq6VqBqZ",
+      "distVault": "C6De8vkXCDwNqWwETTemBnXeGYrEgrCkmBk1purWhi9e",
+      "extraMetas": "5GhnNdYqX9zuRyYBVwnkNcfPY2WEXwfY2GLD5qjbnMxF",
+      "payoutPeriod": 2025,
+      "reports": {
+        "2025": {
+          "address": "DeNUL7uN8rSjM1scGWhBAKWXcn75JF5KUdVZpxCxs4CL",
+          "baseline": [
+            3866.4,
+            610.5,
+            4238.6,
+            2706.5
+          ]
+        }
+      }
+    },
+    "estraden": {
+      "id": 1,
+      "state": "etGDicHR54Kwx8mHPHe7N3M8rMYMxKNK3Rj18qTjdNs",
+      "shareMint": "2MBf3KhYu136QFWqFW9Rre42rzDHuFmsA2prHFxQAjED",
+      "vault": "AUjwRNhgzRePEwjEoXRJ7UvGdxCdUuFKbeELad239yuY",
+      "distVault": "AWQGVV5ngBE3aEZpSdodVTvyhPiphH2DZNkG88GhVFx4",
+      "extraMetas": "CM16WvYRFyrXHz7DEydeeetLG2KR6iwT3wcBYkyknAEM",
+      "payoutPeriod": 202612,
+      "reports": {
+        "2025": {
+          "address": "3r8dbUStiwwNW5y3RHJZGaU5SXym4MAGozfbvcuZNPcg",
+          "baseline": [
+            1448.6,
+            595.2,
+            0,
+            1014
+          ]
+        },
+        "202612": {
+          "address": "8YPWRnbxWg1A4wSCaiZW1cEmXCgFbSs6d258oBVPkQLV",
+          "baseline": [
+            1014,
+            1014,
+            1014,
+            1014
+          ]
+        }
+      }
+    },
+    "pyxis-ocean": {
+      "id": 2,
+      "state": "77Nkjc92gd4guv3PAL9wqxqnJ5j6nTc3aWnf7NV6m1Y5",
+      "shareMint": "DUA8mp5bY3JyPLsEYhqeuMqbXN71PJRfhXCm4hFwphpc",
+      "vault": "2tdzytpyrefioKkJVsshAhq5Y1uwAB6CMkYFcesgx2rT",
+      "distVault": "DGAtZJv2oaysnXjqqeovSXVVThDNcrEKQURwEg7CdjdM",
+      "extraMetas": "6yBN2WNy6jQNYmt9iHn3pne791ph7HmX8MW8JiVwgXk",
+      "payoutPeriod": 2025,
+      "reports": {
+        "2025": {
+          "address": "AAdVnXDmjT5YKa21bSkcVFEQ7rXWT98gEvYoP41yfNzd",
+          "baseline": [
+            191.2,
+            0,
+            364.9,
+            133.9
+          ]
+        }
+      }
+    }
+  }
+}

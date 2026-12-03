@@ -1,0 +1,286 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useTweenedNumber } from "@/components/tween";
+import { useChain } from "@/components/use-chain";
+import { Info } from "lucide-react";
+import { HoldingsTable } from "@/components/holdings-table";
+import { PoolMark } from "@/components/marks";
+import { OracleChart } from "@/components/oracle-chart";
+import { StatusPill } from "@/components/status-pill";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getPool, getReport } from "@/lib/data";
+import { useDemo } from "@/lib/demo-state";
+import { tonnes } from "@/lib/format";
+import { PUBLISHER_LABEL, reportCaption } from "@/lib/labels";
+import { PUBLISHERS, type OracleStatus, type PublisherId } from "@/lib/oracle";
+import { resolveReport } from "@/lib/resolve";
+import { cn } from "cn";
+
+const LIVE_PERIOD: Record<string, number> = {
+  "sc-2025": 2025,
+  "est-2025": 2025,
+  "pyx-2025": 2025,
+  "est-202612": 202612,
+};
+
+export function OracleDetail({ reportId }: { reportId: string }) {
+  const report = getReport(reportId);
+  const pool = report ? getPool(report.poolId) : undefined;
+  const chain = useChain(pool?.id ?? "sc-connector", LIVE_PERIOD[reportId]);
+  const demo = useDemo();
+  const live = LIVE_PERIOD[reportId] && chain.data?.report.period === LIVE_PERIOD[reportId] ? chain.data : null;
+  const working = report && live
+    ? {
+        ...report,
+        observations: PUBLISHERS.flatMap((publisher, index) => (
+          live.report.filled[index] ? [{ publisher, value: live.report.values[index] }] : []
+        )),
+      }
+    : report;
+  const chainInjected = Boolean(live?.report.injected);
+  const injected = live ? chainInjected : (report ? demo.isInjected(report.id) : false);
+  const resolved = working ? resolveReport(working, live ? false : injected) : null;
+  const [pending, setPending] = useState<"inject" | "reset" | null>(null);
+  const [actionError, setActionError] = useState("");
+  const [actionLink, setActionLink] = useState("");
+  const shownMedian = useTweenedNumber(resolved?.result.median ?? 0);
+  const shownLow = useTweenedNumber(resolved?.result.ci95.low ?? 0);
+  const shownHigh = useTweenedNumber(resolved?.result.ci95.high ?? 0);
+
+  if (!report || !pool || !resolved) return null;
+
+  const { observations, result } = resolved;
+  const displayStatus: OracleStatus = live
+    ? (["pending", "verified", "hold"] as const)[live.report.status] ?? result.status
+    : result.status;
+  const canInject =
+    report.observations.length >= 3 &&
+    report.observations.some((row) => row.publisher === "onboard");
+
+  async function postChain(path: "outlier" | "reset") {
+    setPending(path === "outlier" ? "inject" : "reset");
+    setActionError("");
+    try {
+      const response = await fetch(`/api/chain/${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ poolId: pool?.id, period: LIVE_PERIOD[reportId] }),
+      });
+      const body = await response.json() as { error?: string; explorer?: string };
+      if (!response.ok) throw new Error(body.error ?? "전송에 실패했습니다.");
+      setActionLink(body.explorer ?? "");
+      chain.reload();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "전송에 실패했습니다.");
+    } finally {
+      setPending(null);
+    }
+  }
+  const half = (shownHigh - shownLow) / 2;
+  const caption = reportCaption(report, result, injected);
+
+  return (
+    <div className="shell pb-16 pt-6">
+      <p className="text-[13px] text-muted-foreground">
+        <Link href="/" className="hover:text-foreground">홈</Link>
+        <span className="px-1.5">/</span>
+        <Link href="/oracle" className="hover:text-foreground">감축 확인</Link>
+        <span className="px-1.5">/</span>
+        <Link href={`/pools/${pool.id}`} className="hover:text-foreground">{pool.name}</Link>
+        <span className="px-1.5">/</span>
+        {report.periodLabel}
+      </p>
+
+      <div className="mt-4 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <PoolMark equipment={pool.equipment} className="size-8" />
+            <span className="text-[14px] font-medium">{pool.name}</span>
+            <span className="rounded-md bg-muted px-1.5 py-0.5 text-[12px] text-muted-foreground">
+              {pool.equipmentLabel}
+            </span>
+          </div>
+          <h1 className="mt-3 text-[28px] font-medium tracking-tight sm:text-[32px]">
+            {report.periodLabel} 감축 보고
+          </h1>
+          <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">{report.note}</p>
+        </div>
+        <aside className="rounded-xl border border-border p-4">
+          <p className="text-[13px] font-medium">이 보고는 읽기만 됩니다.</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+            이 칸의 지갑은 가정 주소입니다. 돈을 보내지 않습니다.
+          </p>
+          <Button
+            className="mt-3 h-10 w-full rounded-md"
+            onClick={() => (demo.connected ? demo.disconnect() : demo.connect())}
+          >
+            {demo.connected ? "가정 주소 해제" : "지갑 연결"}
+          </Button>
+          <Button
+            nativeButton={false}
+            variant="outline"
+            className="mt-2 h-10 w-full rounded-md"
+            render={<Link href={`/pools/${pool.id}?tab=label`} />}
+          >
+            보유물 라벨
+          </Button>
+        </aside>
+      </div>
+
+      <section className="mt-6 rounded-xl border border-border p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
+              중간값과 예상 범위
+              <Info className="size-3.5" aria-hidden />
+            </p>
+            <p className="mt-1 text-[28px] font-medium tracking-tight tabular-nums">
+              {displayStatus === "pending" ? "—" : `${tonnes(shownMedian)} tCO2`}
+            </p>
+            <p className="text-[13px] text-muted-foreground">
+              {displayStatus === "pending"
+                ? `값 ${result.publisherCount}곳 / 4곳 · 아직 모이는 중`
+                : `${tonnes(shownLow)} – ${tonnes(shownHigh)} · ± ${tonnes(half)}`}
+            </p>
+          </div>
+          <StatusPill status={displayStatus} className="px-2.5 py-1 text-[13px]" />
+        </div>
+        <div
+          className={cn(
+            "mt-4 h-1.5 overflow-hidden rounded-full transition-colors duration-700",
+            displayStatus === "verified" && "bg-ok",
+            displayStatus === "hold" && "bg-hold",
+            displayStatus === "pending" && "bg-muted",
+          )}
+          aria-hidden
+        />
+
+        <div className="mt-4">
+          <OracleChart
+            period={report.period}
+            baseline={report.observations}
+            shown={observations}
+            result={result}
+            seed={report.id}
+            labels={report.publisherLabels}
+          />
+        </div>
+        <p key={caption} className="animate-rise-in mt-3 text-[14px] leading-relaxed motion-reduce:animate-none">{caption}</p>
+
+        {live ? (
+          <p className="mt-3 text-[13px] leading-6 text-muted-foreground">
+            톤수는 2025년 보고와 공개 감축률로 계산했습니다. 중간값은 테스트용 네트워크에 올라 있습니다.
+            {" "}
+            <a className="underline underline-offset-2" href={live.explorer.report}>자세히 보기</a>
+            {live.signatures[0] ? (
+              <>
+                {" · "}
+                <a className="underline underline-offset-2" href={live.signatures[0].explorer}>거래 기록 보기</a>
+              </>
+            ) : null}
+          </p>
+        ) : null}
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <Button
+            className="h-10 rounded-md px-4"
+            disabled={!canInject || injected || pending !== null}
+            onClick={() => {
+              if (live) void postChain("outlier");
+              else demo.inject(report.id);
+            }}
+          >
+            틀린 값 넣어 보기
+          </Button>
+          <Button
+            variant="outline"
+            className="h-10 rounded-md px-4"
+            disabled={!injected || pending !== null}
+            onClick={() => {
+              if (live) void postChain("reset");
+              else demo.reset(report.id);
+            }}
+          >
+            원래 값으로
+          </Button>
+          <p className="text-[13px] text-muted-foreground">
+            {live
+              ? "한 곳의 값만 크게 밀어 테스트용 네트워크에 올립니다. 반영되면 지급이 멈춥니다."
+              : canInject
+                ? "이 보고는 이 화면에서만 계산합니다."
+                : "값이 아직 넷이 아니면 틀린 값을 넣지 않습니다."}
+          </p>
+        </div>
+        {actionLink ? (
+          <p className="mt-2 text-[13px]">
+            <a className="underline underline-offset-2" href={actionLink}>거래 기록 보기</a>
+          </p>
+        ) : null}
+        {actionError ? <p className="mt-2 text-[13px] text-hold">{actionError}</p> : null}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="text-[18px] font-medium">이 풀의 보유물 라벨</h2>
+        <p className="mt-1 mb-4 max-w-2xl text-[13px] text-muted-foreground">
+          보류가 되면 아래 표의 이번 달 지급이 바로 바뀝니다. {pool.name} 상세와 포트폴리오도 같은 상태를 봅니다.
+        </p>
+        <HoldingsTable pool={pool} paused={displayStatus === "hold"} />
+      </section>
+
+      <Tabs defaultValue="summary" className="mt-10">
+        <TabsList variant="line" className="h-auto justify-start gap-6 rounded-none border-b bg-transparent p-0">
+          <TabsTrigger value="summary" className="flex-none px-0 pb-3 after:bg-wake!">요약</TabsTrigger>
+          <TabsTrigger value="sources" className="flex-none px-0 pb-3 after:bg-wake!">출처</TabsTrigger>
+          <TabsTrigger value="rules" className="flex-none px-0 pb-3 after:bg-wake!">규칙</TabsTrigger>
+          <TabsTrigger value="cash" className="flex-none px-0 pb-3 after:bg-wake!">지급</TabsTrigger>
+        </TabsList>
+        <TabsContent value="summary" className="max-w-2xl pt-5 text-[14px] leading-7">
+          <p>{caption}</p>
+          <p className="mt-3 text-muted-foreground">{report.note}</p>
+        </TabsContent>
+        <TabsContent value="sources" className="pt-5">
+          <ul className="divide-y divide-border border-y border-border">
+            {PUBLISHERS.map((publisher) => {
+              const row = observations.find((item) => item.publisher === publisher);
+              const outlier = result.outliers.includes(publisher);
+              return (
+                <li key={publisher} className="flex items-center justify-between gap-3 py-3 text-[14px]">
+                  <span>{report.publisherLabels?.[publisher as PublisherId] ?? PUBLISHER_LABEL[publisher as PublisherId]}</span>
+                  <span className={outlier ? "font-medium text-hold" : "tabular-nums"}>
+                    {row ? `${tonnes(row.value)} t` : "미제출"}
+                    {outlier ? " · 이상값" : ""}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </TabsContent>
+        <TabsContent value="rules" className="max-w-2xl space-y-3 pt-5 text-[14px] leading-7 text-muted-foreground">
+          <p>값이 세 곳보다 적으면 아직 모이는 중이고, 그 회차 돈은 나가지 않습니다.</p>
+          <p>
+            네 값의 중간을 잡고, 거기서 한참 벗어난 값은 뺍니다. 중간값과 예상 범위는 남은 값으로 다시 계산합니다.
+          </p>
+          <p>
+            뺀 값이 있거나, 남은 값이 세 곳보다 적거나, 감축이 0 이하이거나, 예상 범위가 중간값의 15%보다 넓으면 지급을 멈춥니다.
+          </p>
+        </TabsContent>
+        <TabsContent value="cash" className="max-w-2xl pt-5 text-[14px] leading-7">
+          {result.status === "hold" ? (
+            <p>이번 달 리스료와 탄소 몫이 함께 멈춥니다. 권리는 남고, 보유물 라벨의 지급 칸만 보류가 됩니다.</p>
+          ) : result.status === "pending" ? (
+            <p>출처가 모자라면 이 달 지급을 열지 않습니다.</p>
+          ) : (
+            <p>검증이 끝나도 리스 지급액은 가정이라 숫자로 적지 않습니다. 송금은 없습니다.</p>
+          )}
+          {pool.allowanceSavingsT === 0 && pool.carbonMode === "allowance" ? (
+            <p className="mt-3 text-muted-foreground">
+              이 풀의 배출권 절감은 항로 때문에 0입니다. 보류가 멈춰도 절감액이 생기지는 않습니다.
+            </p>
+          ) : null}
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
