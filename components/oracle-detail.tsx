@@ -8,6 +8,7 @@ import { Info } from "lucide-react";
 import { HoldingsTable } from "@/components/holdings-table";
 import { PoolMark } from "@/components/marks";
 import { OracleChart } from "@/components/oracle-chart";
+import { MrvTelemetryCharts } from "@/components/mrv-telemetry-charts";
 import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -202,8 +203,8 @@ export function OracleDetail({ reportId }: { reportId: string }) {
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">ERA5 해양 풍속</p>
-              <p className="mt-0.5 font-medium tabular-nums">평균 {synthesis.telemetry.meanWindMs} m/s (10m)</p>
+              <p className="text-muted-foreground">{synthesis.mode === "shore" ? "ERA5 부산 기온" : "ERA5 해양 풍속"}</p>
+              <p className="mt-0.5 font-medium tabular-nums">{synthesis.mode === "shore" ? `평균 ${synthesis.telemetry.meanTempC ?? synthesis.telemetry.meanWindMs}°C (2m)` : `평균 ${synthesis.telemetry.meanWindMs} m/s (10m)`}</p>
               <p className="text-muted-foreground">{synthesis.telemetry.primaryBasins.join(" · ")}</p>
             </div>
             <div>
@@ -229,6 +230,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
             </div>
           </div>
         ) : null}
+        {synthesis ? <MrvTelemetryCharts synthesis={synthesis} /> : null}
 
         {live ? (
           <p className="mt-3 text-[13px] leading-6 text-muted-foreground">

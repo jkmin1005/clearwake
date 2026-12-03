@@ -220,7 +220,7 @@ export function PoolDetail({ poolId }: { poolId: string }) {
               )}
             </TabsContent>
             <TabsContent value="basis" className="max-w-2xl pt-6">
-              <BasisPanel poolId={pool.id} euaEur={market?.eu.eurPerTonne ?? null} />
+              <BasisPanel poolId={pool.id} euaEur={market?.eu.eurPerTonne ?? null} eurUsd={market?.fx.eurUsd ?? null} />
             </TabsContent>
             <TabsContent value="legal" className="max-w-2xl space-y-5 pt-6">
               {legalParagraphs(pool).map((section) => (

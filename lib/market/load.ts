@@ -181,7 +181,7 @@ function failedPyth(fetchedAt: string, detail: string): PythQuote {
   };
 }
 
-const FLEET_IMOS = ["9131993", "9181077", "9798856", "9844112", "9924120", "9316115"];
+const FLEET_IMOS = ["9131993", "9869162", "9181077", "9798856", "9844112", "9924120", "9316115"];
 
 async function loadFleet(fetchedAt: string): Promise<GfwQuote[]> {
   return Promise.all(FLEET_IMOS.map((imo) => loadGfw(fetchedAt, imo)));

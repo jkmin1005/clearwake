@@ -130,9 +130,17 @@ export function parseGfwSearch(body: unknown, imo = ZHOU_IMO): {
   const registries = Array.isArray(entry.registryInfo) ? entry.registryInfo.map(asRecord).filter((item): item is Record<string, unknown> => item !== null) : [];
   const identity = registries.find((item) => digits(item.imo) === imo && item.latestVesselInfo === true)
     ?? registries.find((item) => digits(item.imo) === imo);
-  const combined = Array.isArray(entry.combinedSourcesInfo)
-    ? entry.combinedSourcesInfo.map(asRecord).find((item) => item !== null)
-    : null;
+  const combinedList = Array.isArray(entry.combinedSourcesInfo)
+    ? entry.combinedSourcesInfo.map(asRecord).filter((item): item is Record<string, unknown> => item !== null)
+    : [];
+  const maxYearTo = (item: Record<string, unknown>) => {
+    const arr = [...(Array.isArray(item.shiptypes) ? item.shiptypes : []), ...(Array.isArray(item.geartypes) ? item.geartypes : [])];
+    return arr.reduce((best, row) => {
+      const yr = numberOrNull(asRecord(row)?.yearTo) ?? 0;
+      return Math.max(best, yr);
+    }, 0);
+  };
+  const combined = [...combinedList].sort((a, b) => maxYearTo(b) - maxYearTo(a))[0] ?? null;
   if (!identity && !combined) return empty;
   return {
     shipName: stringOrNull(identity?.shipname ?? identity?.nShipname),

@@ -1,3 +1,4 @@
+import { checkRateLimit } from "@/lib/chain/rate-limit";
 import { PublicKey } from "@solana/web3.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -11,6 +12,8 @@ import { allowIx, allowPda, explorerTx } from "@/lib/chain/program";
 import { connection, loadKey, send } from "@/lib/chain/send";
 
 export async function POST(request: Request) {
+  const limited = checkRateLimit(request, "faucet", 6);
+  if (limited) return limited;
   const body = await request.json() as { wallet?: string };
   if (!body.wallet) return Response.json({ error: "지갑 주소가 없습니다." }, { status: 400 });
   let wallet: PublicKey;

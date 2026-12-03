@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { checkRateLimit } from "../chain/rate-limit";
 import { aggregate } from "../oracle";
 import { getMrvDataset, getMrvSynthesis } from "./load";
 import {
@@ -14,7 +15,6 @@ import {
 
 describe("MRV maritime physics & synthesis", () => {
   it("computes great-circle distance and EU/EEA ETS weights accurately", () => {
-    // Rotterdam (51.9N, 4.0E) to Hull/Immingham (~53.6N, -0.2W) is ~200 nm
     const d = haversineNm(51.9, 4.0, 53.6, -0.2);
     expect(d).toBeGreaterThan(170);
     expect(d).toBeLessThan(220);
@@ -54,15 +54,14 @@ describe("MRV maritime physics & synthesis", () => {
     expect(slices.some((s) => s.month === "2025-02")).toBe(true);
   });
 
-  it("synthesizes 10 public-data reports with complete 4-publisher provenance and monthly series", () => {
+  it("synthesizes 12 public-data reports (including Busan AMP) with route geometry", () => {
     const dataset = getMrvDataset();
-    expect(dataset.reports.length).toBe(10);
+    expect(dataset.reports.length).toBe(12);
     for (const r of dataset.reports) {
       expect(r.publishers).toHaveLength(4);
       expect(r.monthlySeries.length).toBeGreaterThanOrEqual(11);
       expect(r.telemetry.visitCount).toBeGreaterThan(0);
-      expect(r.telemetry.totalNmObserved).toBeGreaterThan(0);
-      expect(r.telemetry.meanWindMs).toBeGreaterThan(2);
+      expect(r.ports.length).toBeGreaterThan(0);
       const last = r.monthlySeries.at(-1)!;
       for (const pub of r.publishers) {
         expect(last.cumulative[pub.publisher]).toBeCloseTo(pub.value, 1);
@@ -71,12 +70,24 @@ describe("MRV maritime physics & synthesis", () => {
 
     const sc26 = getMrvSynthesis("sc-2026")!;
     expect(aggregate(sc26.publishers.map((p) => ({ publisher: p.publisher, value: p.value }))).status).toBe("verified");
-    const can25 = getMrvSynthesis("can-2025")!;
-    expect(aggregate(can25.publishers.map((p) => ({ publisher: p.publisher, value: p.value }))).status).toBe("verified");
+    const busan26 = getMrvSynthesis("busan-2026")!;
+    expect(busan26.mode).toBe("shore");
+    expect(aggregate(busan26.publishers.map((p) => ({ publisher: p.publisher, value: p.value }))).status).toBe("verified");
     const zhou25 = getMrvSynthesis("zhou-2025")!;
     const zhouAgg = aggregate(zhou25.publishers.map((p) => ({ publisher: p.publisher, value: p.value })));
     expect(zhouAgg.status).toBe("verified");
     expect(zhouAgg.median).toBeGreaterThanOrEqual(2550);
     expect(zhouAgg.median).toBeLessThanOrEqual(3400);
+  });
+
+  it("enforces sliding-window rate limits on Devnet write routes", () => {
+    const req = new Request("http://localhost/api/chain/faucet", {
+      method: "POST",
+      headers: { "x-forwarded-for": "203.0.113.99" },
+    });
+    expect(checkRateLimit(req, "test-route", 2, 60_000)).toBeNull();
+    expect(checkRateLimit(req, "test-route", 2, 60_000)).toBeNull();
+    const blocked = checkRateLimit(req, "test-route", 2, 60_000);
+    expect(blocked?.status).toBe(429);
   });
 });

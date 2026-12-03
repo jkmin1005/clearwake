@@ -30,7 +30,7 @@ export default function InvestorsPage() {
         <Link href="/portfolio" className="underline underline-offset-4">
           보유 라벨
         </Link>
-        <Link href="/oracle/sc-2025" className="underline underline-offset-4">
+        <Link href="/oracle/sc-2026" className="underline underline-offset-4">
           틀린 값 넣어 보기
         </Link>
       </div>

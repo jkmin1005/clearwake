@@ -13,27 +13,12 @@ import {
 } from "@solana/spl-token";
 import { UsdcMark } from "@/components/marks";
 import { useChain } from "@/components/use-chain";
+import { useDemo } from "@/lib/demo-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { claimIx, claimPda, depositIx, explorerTx, monthPda, netShares } from "@/lib/chain/program";
 
 const ZERO = BigInt(0);
-
-type Injected = {
-  isPhantom?: boolean;
-  publicKey: { toString(): string } | null;
-  connect: () => Promise<{ publicKey: { toString(): string } }>;
-  signTransaction: (tx: Transaction) => Promise<Transaction>;
-};
-
-function injectedWallets(): { phantom: Injected | null; solflare: Injected | null } {
-  if (typeof window === "undefined") return { phantom: null, solflare: null };
-  const browser = window as Window & { solana?: Injected; solflare?: Injected };
-  return {
-    phantom: browser.solana?.isPhantom ? browser.solana : null,
-    solflare: browser.solflare ?? null,
-  };
-}
 
 function coins(base: string | bigint | null) {
   if (base === null) return "—";
@@ -44,8 +29,9 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
   const chain = useChain(poolId);
   const connection = useMemo(() => new Connection("https://api.devnet.solana.com", "confirmed"), []);
   const [pay, setPay] = useState("");
-  const [wallet, setWallet] = useState("");
-  const [provider, setProvider] = useState<Injected | null>(null);
+  const demo = useDemo();
+  const wallet = demo.isRealWallet && demo.address ? demo.address : "";
+  const provider = demo.isRealWallet ? demo.provider : null;
   const [held, setHeld] = useState<bigint | null>(null);
   const [sendTo, setSendTo] = useState("");
   const [sendAmount, setSendAmount] = useState("");
@@ -61,15 +47,12 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
   const funded = Boolean(live?.month);
 
   async function connect(kind: "phantom" | "solflare") {
-    const found = injectedWallets()[kind];
-    if (!found) {
-      setError(kind === "phantom" ? "이 브라우저에 팬텀 지갑이 없습니다." : "이 브라우저에 솔플레어 지갑이 없습니다.");
-      return;
-    }
-    const connected = await found.connect();
-    setProvider(found);
-    setWallet(connected.publicKey.toString());
     setError("");
+    try {
+      await demo.connectWallet(kind);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "지갑 연결에 실패했습니다.");
+    }
   }
 
   useEffect(() => {

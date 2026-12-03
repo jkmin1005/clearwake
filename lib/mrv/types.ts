@@ -15,8 +15,28 @@ export interface MrvMonthlyPoint {
   seaDays: number;
   distanceNm: number;
   meanWindMs: number;
+  /** Optional Busan ambient temperature (C) for shore-power AMP vessels. */
+  meanTempC?: number;
+  /** Optional berthing hours in port (for shore-power AMP vessels). */
+  berthHrs?: number;
   cumulative: Record<PublisherId, number>;
   monthly: Record<PublisherId, number>;
+}
+
+export interface MrvPortNode {
+  lat: number;
+  lon: number;
+  port: string;
+  flag: string;
+  calls: number;
+}
+
+export interface MrvRouteArc {
+  fromLat: number;
+  fromLon: number;
+  toLat: number;
+  toLon: number;
+  etsWeight: number;
 }
 
 export interface MrvPeriodSynthesis {
@@ -24,7 +44,8 @@ export interface MrvPeriodSynthesis {
   poolId: string;
   period: string; // "2025" | "2026"
   periodLabel: string;
-  phaseIn: number; // 0.70 for 2025 EU ETS, 1.00 for 2026 EU ETS or non-EU total
+  mode: "wind" | "shore";
+  phaseIn: number;
   targetUnitLabel: string;
   note: string;
   telemetry: {
@@ -38,12 +59,17 @@ export interface MrvPeriodSynthesis {
     thetisEtsShare: number | null;
     avgSpeedKn: number;
     meanWindMs: number;
+    meanTempC?: number;
+    korBerthHrs?: number;
+    korCalls?: number;
     observedCf: number;
     intraEeaLegs: number;
     extraEeaLegs: number;
     nonEeaLegs: number;
     primaryBasins: string[];
   };
+  ports: MrvPortNode[];
+  arcs: MrvRouteArc[];
   publishers: MrvPublisherProvenance[];
   monthlySeries: MrvMonthlyPoint[];
 }
@@ -56,6 +82,7 @@ export interface MrvDataset {
     gfw: string;
     era5: string;
     imo: string;
+    gir?: string;
   };
   reports: MrvPeriodSynthesis[];
 }

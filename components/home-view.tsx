@@ -8,6 +8,7 @@ import { MarketBoard } from "@/components/market-board";
 import { PoolMark, SamplePill } from "@/components/marks";
 import { Button } from "@/components/ui/button";
 import { featuredPoolIds, feed, getPool, pools, reports, type FeedKind } from "@/lib/data";
+import { aggregate } from "@/lib/oracle";
 import { percent, usdWhole } from "@/lib/format";
 import { cn } from "cn";
 
@@ -47,7 +48,8 @@ export function HomeView() {
               style={{ transform: `translateX(-${index * 100}%)` }}
             >
               {slides.map((item) => {
-                const reportId = reports.find((report) => report.poolId === item.id)?.id;
+                const poolReports = reports.filter((report) => report.poolId === item.id);
+                const reportId = (poolReports.find((r) => r.period === "2026" && aggregate(r.observations).status === "verified") ?? poolReports.find((r) => aggregate(r.observations).status === "verified") ?? poolReports[0])?.id;
                 return (
                   <article key={item.id} className="w-full shrink-0">
                     <div className="relative aspect-[16/10.2]">

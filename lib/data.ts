@@ -309,6 +309,45 @@ export const pools: Pool[] = [
     ],
   },
   {
+    id: "busan-amp",
+    name: "HMM NURI · 부산항 AMP",
+    token: "BAMP",
+    equipment: "shore",
+    equipmentLabel: "육상전원",
+    summary: "부산신항 기항 한국 국적선 HMM NURI(16,000 TEU). GFW 실제 부산·한국항 정박시간과 GIR 전력계수·ERA5 부산 기온으로 육상전원 감축량을 역산했습니다.",
+    paragraphs: [
+      "HMM NURI(IMO 9869162, 152,003 GT, 길이 365.2 m)는 부산신항에 정기 기항하는 한국 선사의 16,000 TEU급 컨테이너선입니다. Global Fishing Watch 실데이터 기준 2025년 한국항 정박 108.2시간(부산 3회), 2026년 1–11월 한국항 정박 526.6시간(13회, 부산 7회·346.2시간)이 확인됩니다.",
+      "접안 중 디젤 보조발전기(MGO 0.6893 tCO₂/MWh)를 끄고 부산항 육상전원공급설비(AMP, 온실가스종합정보센터 GIR 국가 전력배출계수 0.4594 tCO₂/MWh)를 연결하면 MWh당 순배출 0.2299 tCO₂가 줄어듭니다.",
+      "IMO 정박부하·GFW 정박시간·ERA5 부산 기온 기반 냉동/HVAC 보정·BPA AMP 원단위 4개 오라클 역산 중간값은 2026년 누적 319.7 tCO₂(±2.2%, 검증 완료)입니다. 국내 K-ETS 시세는 공개 일별 피드가 없어 단가를 임의로 붙이지 않고 조건부 크레딧 구조로만 둡니다.",
+    ],
+    route: "부산신항 · 한국항 AMP (GFW·ERA5 역산)",
+    shipLabel: "HMM NURI · IMO 9869162 · 16,000 TEU 컨테이너선",
+    realShip: true,
+    imo: "9869162",
+    carbonMode: "credit",
+    regime: "K-ETS",
+    allowanceSavingsT: 0,
+    allowanceHeld: false,
+    allowanceNote: "이 풀은 배출권 절감 배분이 아니라 조건부 탄소크레딧 구조입니다. K-ETS 단가는 임의로 붙이지 않습니다.",
+    creditNote: "부산항 AMP 정박 순감축이 외부 검증을 거쳐 크레딧으로 매각될 때만 대금을 배분합니다. 크레딧 자체는 보유하지 않습니다.",
+    reductionLabel: "319.7 t (2026 누적)",
+    reductionSort: 319.7,
+    leaseApr: null,
+    raisedUsd: null,
+    priceUsd: 1,
+    tone: "harbor",
+    holders: 0,
+    fuelT: null,
+    totalCo2T: null,
+    etsCo2T: null,
+    sources: [
+      { label: "Global Fishing Watch (HMM NURI IMO 9869162 기항)", href: GFW },
+      { label: "Open-Meteo ERA5 부산 기온 재분석 (35.10°N, 129.04°E)", href: ERA5 },
+      { label: "온실가스종합정보센터(GIR) 국가 전력배출계수", href: "https://www.gir.go.kr/" },
+      { label: "부산항만공사(BPA) 친환경 항만·AMP 안내", href: "https://www.busanpa.com/" },
+    ],
+  },
+  {
     id: "scrubber",
     name: "WINDSOR KNUTSEN",
     token: "WKN",
@@ -393,6 +432,15 @@ export const reports: Report[] = [
 
 export const feed: FeedItem[] = [
   {
+    id: "f0",
+    kind: "verify",
+    title: "HMM NURI · 부산항 AMP 2026 누적 (Busan RWA)",
+    body: "GFW 실제 한국항 정박 13회(부산 7회·총 526.6시간) · ERA5 부산 기온 · GIR 전력계수 역산 4개 출처가 319.7 t(±2.2%)로 검증 완료되었습니다.",
+    date: "2026-12-03",
+    href: "/oracle/busan-2026",
+    poolId: "busan-amp",
+  },
+  {
     id: "f1",
     kind: "verify",
     title: "SC CONNECTOR 2026 누적 (공개 데이터 합성)",
@@ -434,7 +482,7 @@ export const distributions: Distribution[] = [];
 
 export const holdings: Holding[] = [];
 
-export const featuredPoolIds = ["sc-connector", "estraden", "pyxis-ocean"];
+export const featuredPoolIds = ["sc-connector", "busan-amp", "estraden", "pyxis-ocean"];
 
 export function getPool(id: string): Pool | undefined {
   return pools.find((pool) => pool.id === id);

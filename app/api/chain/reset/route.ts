@@ -1,9 +1,12 @@
+import { checkRateLimit } from "@/lib/chain/rate-limit";
 import { PublicKey } from "@solana/web3.js";
 import { chainPool, readChain } from "@/lib/chain/file";
 import { decodeReport, explorerTx, resetIx } from "@/lib/chain/program";
 import { connection, loadKey, send } from "@/lib/chain/send";
 
 export async function POST(request: Request) {
+  const limited = checkRateLimit(request, "reset", 12);
+  if (limited) return limited;
   const body = await request.json() as { poolId?: string; period?: number };
   if (!body.poolId) return Response.json({ error: "어느 배인지 없습니다." }, { status: 400 });
   const file = readChain();

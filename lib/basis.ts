@@ -156,8 +156,8 @@ export function monthlyLeaseBase(raiseUsd: number): bigint {
   return (base * BigInt(4033)) / BigInt(100_000) / BigInt(12);
 }
 
-export function carbonMonthBase(allowanceT: number, euaEur: number): bigint {
-  const usd = allowanceT * euaEur * EUR_USD / 12;
+export function carbonMonthBase(allowanceT: number, euaEur: number, eurUsd = EUR_USD): bigint {
+  const usd = allowanceT * euaEur * eurUsd / 12;
   return BigInt(Math.round(usd * 1_000_000));
 }
 
@@ -175,12 +175,12 @@ export type Cover = {
   paybackYears: number | null;
 };
 
-export function cover(id: string, euaEur: number | null): Cover | null {
+export function cover(id: string, euaEur: number | null, eurUsd = EUR_USD): Cover | null {
   const row = shipBasis[id];
   if (!row) return null;
   const fuelSavedT = (row.fuelReportedT * row.rate) / (1 - row.rate);
   const fuelUsd = fuelSavedT * VLSFO_USD_PER_T;
-  const etsUsd = euaEur === null ? null : row.allowanceT * euaEur * EUR_USD;
+  const etsUsd = euaEur === null ? null : row.allowanceT * euaEur * eurUsd;
   const leaseUsd = row.capexUsd * LEASE_APR;
   const benefitUsd = etsUsd === null ? null : fuelUsd + etsUsd;
   const ratio = benefitUsd === null || leaseUsd === 0 ? null : benefitUsd / leaseUsd;

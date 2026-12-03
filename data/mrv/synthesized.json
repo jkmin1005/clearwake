@@ -1,11 +1,12 @@
 {
-  "version": "mrv-synth-v1",
-  "generatedAt": "2026-12-03T09:24:27.901Z",
+  "version": "mrv-synth-v2",
+  "generatedAt": "2026-12-03T10:30:03.887Z",
   "sources": {
     "thetis": "EMSA THETIS-MRV 2025 공개 보고서 (v101, 2026-11-30)",
     "gfw": "Global Fishing Watch v3 Port Visits Events (CC BY-NC 4.0)",
-    "era5": "Open-Meteo ERA5 Reanalysis Archive (ECMWF 10m Marine Wind)",
-    "imo": "IMO MEPC.364(79) Fuel Emission Factors & MEPC.1/Circ.896 Wind-Assist Polar"
+    "era5": "Open-Meteo ERA5 Reanalysis Archive (10m Marine Wind & Busan 2m Temperature)",
+    "imo": "IMO MEPC.364(79) Fuel Emission Factors & MEPC.1/Circ.896 Wind-Assist Polar",
+    "gir": "온실가스종합정보센터(GIR) 국가 전력배출계수 0.4594 tCO₂/MWh · BPA AMP 실증"
   },
   "reports": [
     {
@@ -13,6 +14,7 @@
       "poolId": "sc-connector",
       "period": "2025",
       "periodLabel": "2025년 연간",
+      "mode": "wind",
       "phaseIn": 0.7,
       "targetUnitLabel": "EU ETS 상쇄분 감축 (70% 의무)",
       "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(232회, 44,364 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 7.5 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 70% 상쇄분)로 독립 역산했습니다.",
@@ -36,6 +38,388 @@
           "남부 북해 (51.4°N, 2.2°E)"
         ]
       },
+      "ports": [
+        {
+          "lat": 51.98,
+          "lon": 4,
+          "port": "ROTTERDAM MAASVLAKTE",
+          "flag": "NLD",
+          "calls": 32
+        },
+        {
+          "lat": 59.42,
+          "lon": 5.25,
+          "port": "HAUGESUND",
+          "flag": "NOR",
+          "calls": 31
+        },
+        {
+          "lat": 58.93,
+          "lon": 5.57,
+          "port": "TANANGER",
+          "flag": "NOR",
+          "calls": 31
+        },
+        {
+          "lat": 59.28,
+          "lon": 5.31,
+          "port": "KOPERVIK",
+          "flag": "NOR",
+          "calls": 21
+        },
+        {
+          "lat": 61.22,
+          "lon": 6.07,
+          "port": "HOYANGER",
+          "flag": "NOR",
+          "calls": 19
+        },
+        {
+          "lat": 61.23,
+          "lon": 7.71,
+          "port": "ARDALSTANGEN",
+          "flag": "NOR",
+          "calls": 17
+        },
+        {
+          "lat": 58.08,
+          "lon": 6.83,
+          "port": "NOR-754",
+          "flag": "NOR",
+          "calls": 15
+        },
+        {
+          "lat": 59.87,
+          "lon": 5.73,
+          "port": "HUSNES",
+          "flag": "NOR",
+          "calls": 14
+        },
+        {
+          "lat": 53.63,
+          "lon": -0.16,
+          "port": "IMMINGHAM",
+          "flag": "GBR",
+          "calls": 14
+        },
+        {
+          "lat": 58.92,
+          "lon": 5.51,
+          "port": "NOR 항만",
+          "flag": "NOR",
+          "calls": 13
+        },
+        {
+          "lat": 60.62,
+          "lon": 4.86,
+          "port": "STURE",
+          "flag": "NOR",
+          "calls": 12
+        },
+        {
+          "lat": 60.16,
+          "lon": 5.31,
+          "port": "NOR 항만",
+          "flag": "NOR",
+          "calls": 9
+        },
+        {
+          "lat": 59.81,
+          "lon": 5.67,
+          "port": "NOR 항만",
+          "flag": "NOR",
+          "calls": 1
+        },
+        {
+          "lat": 53.54,
+          "lon": 0.12,
+          "port": "GBR 항만",
+          "flag": "GBR",
+          "calls": 1
+        },
+        {
+          "lat": 58.43,
+          "lon": 5.99,
+          "port": "EGERSUND",
+          "flag": "NOR",
+          "calls": 1
+        },
+        {
+          "lat": 57.43,
+          "lon": 10.56,
+          "port": "FREDERIKSHAVN",
+          "flag": "DNK",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": 58.92,
+          "fromLon": 5.51,
+          "toLat": 60.16,
+          "toLon": 5.31,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 60.16,
+          "fromLon": 5.31,
+          "toLat": 59.87,
+          "toLon": 5.73,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.87,
+          "fromLon": 5.73,
+          "toLat": 59.42,
+          "toLon": 5.25,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.42,
+          "fromLon": 5.25,
+          "toLat": 58.93,
+          "toLon": 5.57,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.93,
+          "fromLon": 5.57,
+          "toLat": 58.08,
+          "toLon": 6.83,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.08,
+          "fromLon": 6.83,
+          "toLat": 53.63,
+          "toLon": -0.16,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 53.63,
+          "fromLon": -0.16,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 59.81,
+          "toLon": 5.67,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.81,
+          "fromLon": 5.67,
+          "toLat": 61.22,
+          "toLon": 6.07,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 61.22,
+          "fromLon": 6.07,
+          "toLat": 59.42,
+          "toLon": 5.25,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 58.92,
+          "toLon": 5.51,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.92,
+          "fromLon": 5.51,
+          "toLat": 59.87,
+          "toLon": 5.73,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.87,
+          "fromLon": 5.73,
+          "toLat": 61.22,
+          "toLon": 6.07,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 58.08,
+          "toLon": 6.83,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.08,
+          "fromLon": 6.83,
+          "toLat": 58.92,
+          "toLon": 5.51,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.93,
+          "fromLon": 5.57,
+          "toLat": 53.63,
+          "toLon": -0.16,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 58.92,
+          "fromLon": 5.51,
+          "toLat": 59.28,
+          "toLon": 5.31,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.28,
+          "fromLon": 5.31,
+          "toLat": 59.87,
+          "toLon": 5.73,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.87,
+          "fromLon": 5.73,
+          "toLat": 58.93,
+          "toLon": 5.57,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.08,
+          "fromLon": 6.83,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 53.54,
+          "toLon": 0.12,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 53.54,
+          "fromLon": 0.12,
+          "toLat": 59.87,
+          "toLon": 5.73,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 58.93,
+          "fromLon": 5.57,
+          "toLat": 58.43,
+          "toLon": 5.99,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.43,
+          "fromLon": 5.99,
+          "toLat": 58.08,
+          "toLon": 6.83,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.87,
+          "fromLon": 5.73,
+          "toLat": 60.16,
+          "toLon": 5.31,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 60.16,
+          "fromLon": 5.31,
+          "toLat": 61.22,
+          "toLon": 6.07,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.93,
+          "fromLon": 5.57,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 59.28,
+          "toLon": 5.31,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.28,
+          "fromLon": 5.31,
+          "toLat": 61.23,
+          "toLon": 7.71,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 61.23,
+          "fromLon": 7.71,
+          "toLat": 61.22,
+          "toLon": 6.07,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 61.22,
+          "fromLon": 6.07,
+          "toLat": 60.62,
+          "toLon": 4.86,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 60.62,
+          "fromLon": 4.86,
+          "toLat": 59.42,
+          "toLon": 5.25,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.42,
+          "fromLon": 5.25,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 61.23,
+          "fromLon": 7.71,
+          "toLat": 59.42,
+          "toLon": 5.25,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 57.43,
+          "toLon": 10.56,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 57.43,
+          "fromLon": 10.56,
+          "toLat": 59.28,
+          "toLon": 5.31,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.28,
+          "fromLon": 5.31,
+          "toLat": 58.93,
+          "toLon": 5.57,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.28,
+          "fromLon": 5.31,
+          "toLat": 60.16,
+          "toLon": 5.31,
+          "etsWeight": 1
+        }
+      ],
       "publishers": [
         {
           "publisher": "onboard",
@@ -306,6 +690,7 @@
       "poolId": "sc-connector",
       "period": "2026",
       "periodLabel": "2026년 누적 (1–11월)",
+      "mode": "wind",
       "phaseIn": 1,
       "targetUnitLabel": "EU ETS 상쇄분 감축 (100% 의무)",
       "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(327회, 56,491 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 8.3 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
@@ -329,6 +714,339 @@
           "남부 북해 (51.4°N, 2.2°E)"
         ]
       },
+      "ports": [
+        {
+          "lat": 51.98,
+          "lon": 4,
+          "port": "ROTTERDAM MAASVLAKTE",
+          "flag": "NLD",
+          "calls": 44
+        },
+        {
+          "lat": 58.93,
+          "lon": 5.57,
+          "port": "TANANGER",
+          "flag": "NOR",
+          "calls": 43
+        },
+        {
+          "lat": 58.08,
+          "lon": 6.83,
+          "port": "NOR-754",
+          "flag": "NOR",
+          "calls": 43
+        },
+        {
+          "lat": 59.87,
+          "lon": 5.73,
+          "port": "HUSNES",
+          "flag": "NOR",
+          "calls": 41
+        },
+        {
+          "lat": 59.42,
+          "lon": 5.25,
+          "port": "HAUGESUND",
+          "flag": "NOR",
+          "calls": 40
+        },
+        {
+          "lat": 58.92,
+          "lon": 5.51,
+          "port": "NOR 항만",
+          "flag": "NOR",
+          "calls": 38
+        },
+        {
+          "lat": 53.63,
+          "lon": -0.16,
+          "port": "IMMINGHAM",
+          "flag": "GBR",
+          "calls": 36
+        },
+        {
+          "lat": 59.28,
+          "lon": 5.31,
+          "port": "KOPERVIK",
+          "flag": "NOR",
+          "calls": 21
+        },
+        {
+          "lat": 60.16,
+          "lon": 5.31,
+          "port": "NOR 항만",
+          "flag": "NOR",
+          "calls": 7
+        },
+        {
+          "lat": 61.22,
+          "lon": 6.07,
+          "port": "HOYANGER",
+          "flag": "NOR",
+          "calls": 5
+        },
+        {
+          "lat": 53.54,
+          "lon": 0.12,
+          "port": "GBR 항만",
+          "flag": "GBR",
+          "calls": 4
+        },
+        {
+          "lat": 61.23,
+          "lon": 7.71,
+          "port": "ARDALSTANGEN",
+          "flag": "NOR",
+          "calls": 1
+        },
+        {
+          "lat": 58.1,
+          "lon": 8.11,
+          "port": "NOR 항만",
+          "flag": "NOR",
+          "calls": 1
+        },
+        {
+          "lat": 61.58,
+          "lon": 5,
+          "port": "FLORO",
+          "flag": "NOR",
+          "calls": 1
+        },
+        {
+          "lat": 59.44,
+          "lon": 5.75,
+          "port": "NOR 항만",
+          "flag": "NOR",
+          "calls": 1
+        },
+        {
+          "lat": 59.81,
+          "lon": 5.67,
+          "port": "NOR 항만",
+          "flag": "NOR",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": 58.92,
+          "fromLon": 5.51,
+          "toLat": 59.28,
+          "toLon": 5.31,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.28,
+          "fromLon": 5.31,
+          "toLat": 59.87,
+          "toLon": 5.73,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.87,
+          "fromLon": 5.73,
+          "toLat": 59.42,
+          "toLon": 5.25,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.42,
+          "fromLon": 5.25,
+          "toLat": 58.93,
+          "toLon": 5.57,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.93,
+          "fromLon": 5.57,
+          "toLat": 58.08,
+          "toLon": 6.83,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.08,
+          "fromLon": 6.83,
+          "toLat": 53.63,
+          "toLon": -0.16,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 53.63,
+          "fromLon": -0.16,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 58.92,
+          "toLon": 5.51,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.28,
+          "fromLon": 5.31,
+          "toLat": 60.16,
+          "toLon": 5.31,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 60.16,
+          "fromLon": 5.31,
+          "toLat": 59.87,
+          "toLon": 5.73,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.08,
+          "fromLon": 6.83,
+          "toLat": 53.54,
+          "toLon": 0.12,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 53.54,
+          "fromLon": 0.12,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 59.28,
+          "toLon": 5.31,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.87,
+          "fromLon": 5.73,
+          "toLat": 61.22,
+          "toLon": 6.07,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 61.22,
+          "fromLon": 6.07,
+          "toLat": 59.42,
+          "toLon": 5.25,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.87,
+          "fromLon": 5.73,
+          "toLat": 58.93,
+          "toLon": 5.57,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.08,
+          "fromLon": 6.83,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.92,
+          "fromLon": 5.51,
+          "toLat": 61.23,
+          "toLon": 7.71,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 61.23,
+          "fromLon": 7.71,
+          "toLat": 61.22,
+          "toLon": 6.07,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 60.16,
+          "toLon": 5.31,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.92,
+          "fromLon": 5.51,
+          "toLat": 60.16,
+          "toLon": 5.31,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 58.1,
+          "toLon": 8.11,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.1,
+          "fromLon": 8.11,
+          "toLat": 58.92,
+          "toLon": 5.51,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.92,
+          "fromLon": 5.51,
+          "toLat": 61.58,
+          "toLon": 5,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 61.58,
+          "fromLon": 5,
+          "toLat": 59.87,
+          "toLon": 5.73,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.92,
+          "fromLon": 5.51,
+          "toLat": 59.87,
+          "toLon": 5.73,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.92,
+          "fromLon": 5.51,
+          "toLat": 59.44,
+          "toLon": 5.75,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.44,
+          "fromLon": 5.75,
+          "toLat": 59.87,
+          "toLon": 5.73,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 59.87,
+          "toLon": 5.73,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 58.92,
+          "fromLon": 5.51,
+          "toLat": 59.81,
+          "toLon": 5.67,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 59.81,
+          "fromLon": 5.67,
+          "toLat": 59.42,
+          "toLon": 5.25,
+          "etsWeight": 1
+        }
+      ],
       "publishers": [
         {
           "publisher": "onboard",
@@ -580,6 +1298,7 @@
       "poolId": "estraden",
       "period": "2025",
       "periodLabel": "2025년 연간",
+      "mode": "wind",
       "phaseIn": 0.7,
       "targetUnitLabel": "EU ETS 상쇄분 감축 (70% 의무)",
       "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(180회, 42,876 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 6.0 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 70% 상쇄분)로 독립 역산했습니다.",
@@ -602,6 +1321,199 @@
           "티레니아해 (41.2°N, 10.6°E)"
         ]
       },
+      "ports": [
+        {
+          "lat": 44.01,
+          "lon": 10.03,
+          "port": "MARINA DI CARRARA",
+          "flag": "ITA",
+          "calls": 79
+        },
+        {
+          "lat": 40.96,
+          "lon": 9.61,
+          "port": "GOLFO ARANCI",
+          "flag": "ITA",
+          "calls": 55
+        },
+        {
+          "lat": 39.12,
+          "lon": 9.16,
+          "port": "ITA 항만",
+          "flag": "ITA",
+          "calls": 35
+        },
+        {
+          "lat": 40.93,
+          "lon": 9.54,
+          "port": "OLBIA",
+          "flag": "ITA",
+          "calls": 6
+        },
+        {
+          "lat": 40.9,
+          "lon": 9.59,
+          "port": "ITA 항만",
+          "flag": "ITA",
+          "calls": 2
+        },
+        {
+          "lat": 43.49,
+          "lon": 10.26,
+          "port": "ITA 항만",
+          "flag": "ITA",
+          "calls": 1
+        },
+        {
+          "lat": 38.24,
+          "lon": 15.32,
+          "port": "MILAZZO",
+          "flag": "ITA",
+          "calls": 1
+        },
+        {
+          "lat": 39.94,
+          "lon": 9.7,
+          "port": "ARBATAX",
+          "flag": "ITA",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": 39.12,
+          "fromLon": 9.16,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.01,
+          "fromLon": 10.03,
+          "toLat": 40.96,
+          "toLon": 9.61,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 40.96,
+          "fromLon": 9.61,
+          "toLat": 39.12,
+          "toLon": 9.16,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.12,
+          "fromLon": 9.16,
+          "toLat": 40.96,
+          "toLon": 9.61,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 40.96,
+          "fromLon": 9.61,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.01,
+          "fromLon": 10.03,
+          "toLat": 39.12,
+          "toLon": 9.16,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.12,
+          "fromLon": 9.16,
+          "toLat": 40.93,
+          "toLon": 9.54,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 40.93,
+          "fromLon": 9.54,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 40.96,
+          "fromLon": 9.61,
+          "toLat": 43.49,
+          "toLon": 10.26,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 43.49,
+          "fromLon": 10.26,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.12,
+          "fromLon": 9.16,
+          "toLat": 38.24,
+          "toLon": 15.32,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 38.24,
+          "fromLon": 15.32,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.13,
+          "fromLon": 9.16,
+          "toLat": 39.94,
+          "toLon": 9.7,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.94,
+          "fromLon": 9.7,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.01,
+          "fromLon": 10.03,
+          "toLat": 40.93,
+          "toLon": 9.54,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 40.93,
+          "fromLon": 9.54,
+          "toLat": 39.12,
+          "toLon": 9.16,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.01,
+          "fromLon": 10.03,
+          "toLat": 40.9,
+          "toLon": 9.59,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 40.9,
+          "fromLon": 9.59,
+          "toLat": 39.12,
+          "toLon": 9.16,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 40.9,
+          "fromLon": 9.59,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        }
+      ],
       "publishers": [
         {
           "publisher": "onboard",
@@ -872,6 +1784,7 @@
       "poolId": "estraden",
       "period": "2026",
       "periodLabel": "2026년 누적 (1–11월)",
+      "mode": "wind",
       "phaseIn": 1,
       "targetUnitLabel": "EU ETS 상쇄분 감축 (100% 의무)",
       "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(249회, 64,018 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 5.7 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
@@ -895,6 +1808,318 @@
           "남부 북해 (51.4°N, 2.2°E)"
         ]
       },
+      "ports": [
+        {
+          "lat": 44.01,
+          "lon": 10.03,
+          "port": "MARINA DI CARRARA",
+          "flag": "ITA",
+          "calls": 93
+        },
+        {
+          "lat": 39.13,
+          "lon": 9.16,
+          "port": "ITA 항만",
+          "flag": "ITA",
+          "calls": 83
+        },
+        {
+          "lat": 40.96,
+          "lon": 9.61,
+          "port": "GOLFO ARANCI",
+          "flag": "ITA",
+          "calls": 47
+        },
+        {
+          "lat": 51.43,
+          "lon": 3.49,
+          "port": "ANTWERP",
+          "flag": "BEL",
+          "calls": 5
+        },
+        {
+          "lat": 51.51,
+          "lon": 1,
+          "port": "GBR 항만",
+          "flag": "GBR",
+          "calls": 4
+        },
+        {
+          "lat": 40.93,
+          "lon": 9.54,
+          "port": "OLBIA",
+          "flag": "ITA",
+          "calls": 3
+        },
+        {
+          "lat": 39.94,
+          "lon": 9.7,
+          "port": "ARBATAX",
+          "flag": "ITA",
+          "calls": 3
+        },
+        {
+          "lat": 39.21,
+          "lon": 9.07,
+          "port": "CAGLIARI",
+          "flag": "ITA",
+          "calls": 2
+        },
+        {
+          "lat": 51.34,
+          "lon": 2.53,
+          "port": "ANTWERP",
+          "flag": "BEL",
+          "calls": 2
+        },
+        {
+          "lat": 35.99,
+          "lon": 14.83,
+          "port": "MARSAXLOKK",
+          "flag": "MLT",
+          "calls": 1
+        },
+        {
+          "lat": 36.83,
+          "lon": 5.9,
+          "port": "DJEN-DJEN",
+          "flag": "DZA",
+          "calls": 1
+        },
+        {
+          "lat": 39.04,
+          "lon": 9.09,
+          "port": "ITA 항만",
+          "flag": "ITA",
+          "calls": 1
+        },
+        {
+          "lat": 44.36,
+          "lon": 9,
+          "port": "ITA 항만",
+          "flag": "ITA",
+          "calls": 1
+        },
+        {
+          "lat": 48.32,
+          "lon": -4.54,
+          "port": "ROSCANVEL",
+          "flag": "FRA",
+          "calls": 1
+        },
+        {
+          "lat": 51.4,
+          "lon": 2.62,
+          "port": "ANTWERP",
+          "flag": "BEL",
+          "calls": 1
+        },
+        {
+          "lat": 51.34,
+          "lon": 2.61,
+          "port": "ANTWERP",
+          "flag": "BEL",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": 44.01,
+          "fromLon": 10.03,
+          "toLat": 40.96,
+          "toLon": 9.61,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 40.96,
+          "fromLon": 9.61,
+          "toLat": 39.13,
+          "toLon": 9.16,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.13,
+          "fromLon": 9.16,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.01,
+          "fromLon": 10.03,
+          "toLat": 40.93,
+          "toLon": 9.54,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 40.93,
+          "fromLon": 9.54,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.01,
+          "fromLon": 10.03,
+          "toLat": 39.12,
+          "toLon": 9.16,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.12,
+          "fromLon": 9.16,
+          "toLat": 40.96,
+          "toLon": 9.61,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 40.96,
+          "fromLon": 9.61,
+          "toLat": 44.02,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.12,
+          "fromLon": 9.16,
+          "toLat": 35.99,
+          "toLon": 14.83,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 35.99,
+          "fromLon": 14.83,
+          "toLat": 39.12,
+          "toLon": 9.16,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.01,
+          "fromLon": 10.03,
+          "toLat": 39.21,
+          "toLon": 9.07,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.21,
+          "fromLon": 9.07,
+          "toLat": 40.96,
+          "toLon": 9.61,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.12,
+          "fromLon": 9.16,
+          "toLat": 36.83,
+          "toLon": 5.9,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 36.83,
+          "fromLon": 5.9,
+          "toLat": 39.04,
+          "toLon": 9.09,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 39.04,
+          "fromLon": 9.09,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.12,
+          "fromLon": 9.16,
+          "toLat": 39.94,
+          "toLon": 9.7,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.94,
+          "fromLon": 9.7,
+          "toLat": 44.01,
+          "toLon": 10.03,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.01,
+          "fromLon": 10.03,
+          "toLat": 44.36,
+          "toLon": 9,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.36,
+          "fromLon": 9,
+          "toLat": 39.12,
+          "toLon": 9.16,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 39.12,
+          "fromLon": 9.16,
+          "toLat": 48.32,
+          "toLon": -4.54,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 48.32,
+          "fromLon": -4.54,
+          "toLat": 51.34,
+          "toLon": 2.53,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.34,
+          "fromLon": 2.53,
+          "toLat": 51.43,
+          "toLon": 3.49,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.43,
+          "fromLon": 3.49,
+          "toLat": 51.51,
+          "toLon": 1,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.51,
+          "fromLon": 1,
+          "toLat": 51.34,
+          "toLon": 2.53,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.43,
+          "fromLon": 3.49,
+          "toLat": 51.4,
+          "toLon": 2.62,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.4,
+          "fromLon": 2.62,
+          "toLat": 51.52,
+          "toLon": 1.02,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.52,
+          "fromLon": 1.02,
+          "toLat": 51.43,
+          "toLon": 3.49,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.43,
+          "fromLon": 3.49,
+          "toLat": 51.34,
+          "toLon": 2.61,
+          "etsWeight": 1
+        }
+      ],
       "publishers": [
         {
           "publisher": "onboard",
@@ -1146,6 +2371,7 @@
       "poolId": "pyxis-ocean",
       "period": "2025",
       "periodLabel": "2025년 연간",
+      "mode": "wind",
       "phaseIn": 0.7,
       "targetUnitLabel": "EU ETS 상쇄분 감축 (70% 의무)",
       "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(24회, 51,983 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 4.6 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 70% 상쇄분)로 독립 역산했습니다.",
@@ -1169,6 +2395,304 @@
           "남대서양 (25.0°S, 20.0°W)"
         ]
       },
+      "ports": [
+        {
+          "lat": 1.23,
+          "lon": 103.89,
+          "port": "SINGAPORE",
+          "flag": "SGP",
+          "calls": 2
+        },
+        {
+          "lat": -24.24,
+          "lon": -46.32,
+          "port": "SANTOS",
+          "flag": "BRA",
+          "calls": 2
+        },
+        {
+          "lat": -24.12,
+          "lon": -46.35,
+          "port": "SANTOS",
+          "flag": "BRA",
+          "calls": 2
+        },
+        {
+          "lat": 10.23,
+          "lon": 107.06,
+          "port": "VNM 항만",
+          "flag": "VNM",
+          "calls": 1
+        },
+        {
+          "lat": 10.5,
+          "lon": 107.01,
+          "port": "VNM 항만",
+          "flag": "VNM",
+          "calls": 1
+        },
+        {
+          "lat": 22.4,
+          "lon": 113.78,
+          "port": "SHENZHEN",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 22.29,
+          "lon": 113.79,
+          "port": "ZHUHAI",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 22.07,
+          "lon": 113.86,
+          "port": "GUANGZHOU",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 22.12,
+          "lon": 113.81,
+          "port": "GUISHAN",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": -20.32,
+          "lon": -40.12,
+          "port": "TUBARAO",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": -24.12,
+          "lon": -46.21,
+          "port": "SANTOS",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": 21.78,
+          "lon": 113.31,
+          "port": "ZHUHAI",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 21.87,
+          "lon": 113.24,
+          "port": "ZHUHAI",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 24.93,
+          "lon": 119.08,
+          "port": "QUANZHOU",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 4.2,
+          "lon": 103.52,
+          "port": "MYS 항만",
+          "flag": "MYS",
+          "calls": 1
+        },
+        {
+          "lat": 1.38,
+          "lon": 104.36,
+          "port": "TELOK RAMUNIA",
+          "flag": "MYS",
+          "calls": 1
+        },
+        {
+          "lat": 41.06,
+          "lon": 1.28,
+          "port": "TARRAGONA",
+          "flag": "ESP",
+          "calls": 1
+        },
+        {
+          "lat": 36.08,
+          "lon": -5.4,
+          "port": "ALGECIRAS",
+          "flag": "ESP",
+          "calls": 1
+        },
+        {
+          "lat": 11.15,
+          "lon": -74.25,
+          "port": "PUERTO NUEVO",
+          "flag": "COL",
+          "calls": 1
+        },
+        {
+          "lat": -23.05,
+          "lon": -43.11,
+          "port": "RIO DE JANEIRO",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": -23.04,
+          "lon": -70.39,
+          "port": "CHL 항만",
+          "flag": "CHL",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": 1.23,
+          "fromLon": 103.89,
+          "toLat": 10.23,
+          "toLon": 107.06,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 10.23,
+          "fromLon": 107.06,
+          "toLat": 10.5,
+          "toLon": 107.01,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 10.5,
+          "fromLon": 107.01,
+          "toLat": 22.4,
+          "toLon": 113.78,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 22.4,
+          "fromLon": 113.78,
+          "toLat": 22.29,
+          "toLon": 113.79,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 22.29,
+          "fromLon": 113.79,
+          "toLat": 22.07,
+          "toLon": 113.86,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 22.12,
+          "fromLon": 113.81,
+          "toLat": -20.32,
+          "toLon": -40.12,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -20.32,
+          "fromLon": -40.12,
+          "toLat": -24.12,
+          "toLon": -46.21,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -24.12,
+          "fromLon": -46.21,
+          "toLat": -24.24,
+          "toLon": -46.32,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -24.24,
+          "fromLon": -46.32,
+          "toLat": 1.24,
+          "toLon": 103.91,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.24,
+          "fromLon": 103.91,
+          "toLat": 21.78,
+          "toLon": 113.31,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 21.78,
+          "fromLon": 113.31,
+          "toLat": 21.87,
+          "toLon": 113.24,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 21.87,
+          "fromLon": 113.24,
+          "toLat": 24.93,
+          "toLon": 119.08,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 24.93,
+          "fromLon": 119.08,
+          "toLat": 4.2,
+          "toLon": 103.52,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 4.2,
+          "fromLon": 103.52,
+          "toLat": 1.38,
+          "toLon": 104.36,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.38,
+          "fromLon": 104.36,
+          "toLat": -24.22,
+          "toLon": -46.32,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -24.22,
+          "fromLon": -46.32,
+          "toLat": -24.12,
+          "toLon": -46.35,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -24.11,
+          "fromLon": -46.36,
+          "toLat": 41.06,
+          "toLon": 1.28,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 41.06,
+          "fromLon": 1.28,
+          "toLat": 36.08,
+          "toLon": -5.4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 36.08,
+          "fromLon": -5.4,
+          "toLat": 11.15,
+          "toLon": -74.25,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 11.15,
+          "fromLon": -74.25,
+          "toLat": -23.05,
+          "toLon": -43.11,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -23.05,
+          "fromLon": -43.11,
+          "toLat": -23.04,
+          "toLon": -70.39,
+          "etsWeight": 0
+        }
+      ],
       "publishers": [
         {
           "publisher": "onboard",
@@ -1439,6 +2963,7 @@
       "poolId": "pyxis-ocean",
       "period": "2026",
       "periodLabel": "2026년 누적 (1–11월)",
+      "mode": "wind",
       "phaseIn": 1,
       "targetUnitLabel": "EU ETS 상쇄분 감축 (100% 의무)",
       "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(26회, 54,001 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 4.8 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
@@ -1462,6 +2987,353 @@
           "남중국해 (12.0°N, 112.0°E)"
         ]
       },
+      "ports": [
+        {
+          "lat": -32.8,
+          "lon": -60.7,
+          "port": "SAN LORENZO",
+          "flag": "ARG",
+          "calls": 2
+        },
+        {
+          "lat": -12.82,
+          "lon": -38.5,
+          "port": "BRA-269",
+          "flag": "BRA",
+          "calls": 2
+        },
+        {
+          "lat": -35.05,
+          "lon": -56,
+          "port": "MONTEVIDEO",
+          "flag": "URY",
+          "calls": 1
+        },
+        {
+          "lat": -34.85,
+          "lon": -57.38,
+          "port": "ARG 항만",
+          "flag": "ARG",
+          "calls": 1
+        },
+        {
+          "lat": -32.29,
+          "lon": -51.94,
+          "port": "RIO GRANDE",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": -32.16,
+          "lon": -52.09,
+          "port": "RIO GRANDE",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": 1.23,
+          "lon": 103.89,
+          "port": "SINGAPORE",
+          "flag": "SGP",
+          "calls": 1
+        },
+        {
+          "lat": 20.81,
+          "lon": 107.14,
+          "port": "VNM 항만",
+          "flag": "VNM",
+          "calls": 1
+        },
+        {
+          "lat": 31.11,
+          "lon": 121.92,
+          "port": "SHANGHAI",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 38.83,
+          "lon": 118.24,
+          "port": "TIANJIN",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 21.38,
+          "lon": 108.4,
+          "port": "FANGCHENG",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 1.38,
+          "lon": 104.36,
+          "port": "TELOK RAMUNIA",
+          "flag": "MYS",
+          "calls": 1
+        },
+        {
+          "lat": -3.48,
+          "lon": -38.77,
+          "port": "PECEM",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": -13.07,
+          "lon": -38.61,
+          "port": "ARATU",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": -12.93,
+          "lon": -38.55,
+          "port": "SALVADOR",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": 51.98,
+          "lon": 4,
+          "port": "ROTTERDAM MAASVLAKTE",
+          "flag": "NLD",
+          "calls": 1
+        },
+        {
+          "lat": 12.31,
+          "lon": -72,
+          "port": "PUERTO BOLIVAR",
+          "flag": "COL",
+          "calls": 1
+        },
+        {
+          "lat": -23.05,
+          "lon": -43.11,
+          "port": "RIO DE JANEIRO",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": -23.06,
+          "lon": -70.42,
+          "port": "CHL 항만",
+          "flag": "CHL",
+          "calls": 1
+        },
+        {
+          "lat": -35.07,
+          "lon": -55.19,
+          "port": "RECALADA ANCHORAGE",
+          "flag": "URY",
+          "calls": 1
+        },
+        {
+          "lat": -34.71,
+          "lon": -57.88,
+          "port": "BUENOS AIRES",
+          "flag": "ARG",
+          "calls": 1
+        },
+        {
+          "lat": -39.32,
+          "lon": -61.54,
+          "port": "ARG 항만",
+          "flag": "ARG",
+          "calls": 1
+        },
+        {
+          "lat": -38.8,
+          "lon": -62.26,
+          "port": "BAHIA BLANCA",
+          "flag": "ARG",
+          "calls": 1
+        },
+        {
+          "lat": 2.78,
+          "lon": 101.2,
+          "port": "PORT KLANG",
+          "flag": "MYS",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": -35.05,
+          "fromLon": -56,
+          "toLat": -32.8,
+          "toLon": -60.7,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -32.8,
+          "fromLon": -60.7,
+          "toLat": -34.85,
+          "toLon": -57.38,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -34.85,
+          "fromLon": -57.38,
+          "toLat": -32.29,
+          "toLon": -51.94,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -32.29,
+          "fromLon": -51.94,
+          "toLat": -32.16,
+          "toLon": -52.09,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -32.16,
+          "fromLon": -52.09,
+          "toLat": 1.23,
+          "toLon": 103.89,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.23,
+          "fromLon": 103.89,
+          "toLat": 20.81,
+          "toLon": 107.14,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 20.81,
+          "fromLon": 107.14,
+          "toLat": 31.11,
+          "toLon": 121.92,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 31.11,
+          "fromLon": 121.92,
+          "toLat": 38.83,
+          "toLon": 118.24,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 38.83,
+          "fromLon": 118.24,
+          "toLat": 21.38,
+          "toLon": 108.4,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 21.38,
+          "fromLon": 108.4,
+          "toLat": 1.38,
+          "toLon": 104.36,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.38,
+          "fromLon": 104.36,
+          "toLat": -3.48,
+          "toLon": -38.77,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -3.48,
+          "fromLon": -38.77,
+          "toLat": -13.07,
+          "toLon": -38.61,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -13.07,
+          "fromLon": -38.61,
+          "toLat": -12.82,
+          "toLon": -38.5,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -12.82,
+          "fromLon": -38.5,
+          "toLat": -12.93,
+          "toLon": -38.55,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -12.93,
+          "fromLon": -38.55,
+          "toLat": -12.82,
+          "toLon": -38.5,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -12.82,
+          "fromLon": -38.5,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 12.31,
+          "toLon": -72,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 12.31,
+          "fromLon": -72,
+          "toLat": -23.05,
+          "toLon": -43.11,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -23.05,
+          "fromLon": -43.11,
+          "toLat": -23.06,
+          "toLon": -70.42,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -23.06,
+          "fromLon": -70.42,
+          "toLat": -35.07,
+          "toLon": -55.19,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -35.07,
+          "fromLon": -55.19,
+          "toLat": -32.8,
+          "toLon": -60.7,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -32.8,
+          "fromLon": -60.7,
+          "toLat": -34.71,
+          "toLon": -57.88,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -34.71,
+          "fromLon": -57.88,
+          "toLat": -39.32,
+          "toLon": -61.54,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -39.32,
+          "fromLon": -61.54,
+          "toLat": -38.8,
+          "toLon": -62.26,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -38.8,
+          "fromLon": -62.26,
+          "toLat": 2.78,
+          "toLon": 101.2,
+          "etsWeight": 0
+        }
+      ],
       "publishers": [
         {
           "publisher": "onboard",
@@ -1713,6 +3585,7 @@
       "poolId": "canopee",
       "period": "2025",
       "periodLabel": "2025년 연간",
+      "mode": "wind",
       "phaseIn": 0.7,
       "targetUnitLabel": "EU ETS 상쇄분 감축 (70% 의무)",
       "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(45회, 63,254 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 6.8 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 70% 상쇄분)로 독립 역산했습니다.",
@@ -1736,6 +3609,269 @@
           "북대서양 무역풍대 (27.0°N, 28.0°W)"
         ]
       },
+      "ports": [
+        {
+          "lat": 44.92,
+          "lon": -0.55,
+          "port": "BORDEAUX",
+          "flag": "FRA",
+          "calls": 10
+        },
+        {
+          "lat": 51.98,
+          "lon": 4,
+          "port": "ROTTERDAM MAASVLAKTE",
+          "flag": "NLD",
+          "calls": 8
+        },
+        {
+          "lat": 49.49,
+          "lon": 0.09,
+          "port": "LE HAVRE",
+          "flag": "FRA",
+          "calls": 8
+        },
+        {
+          "lat": 53.35,
+          "lon": 8.5,
+          "port": "BRAKE",
+          "flag": "DEU",
+          "calls": 7
+        },
+        {
+          "lat": 5.15,
+          "lon": -52.67,
+          "port": "KOUROU",
+          "flag": "GUF",
+          "calls": 7
+        },
+        {
+          "lat": 42.99,
+          "lon": 3.1,
+          "port": "FRA 항만",
+          "flag": "FRA",
+          "calls": 1
+        },
+        {
+          "lat": 49.49,
+          "lon": -0.17,
+          "port": "FRA 항만",
+          "flag": "FRA",
+          "calls": 1
+        },
+        {
+          "lat": 49.58,
+          "lon": -0.12,
+          "port": "FRA 항만",
+          "flag": "FRA",
+          "calls": 1
+        },
+        {
+          "lat": 45.54,
+          "lon": -1.04,
+          "port": "FRA-346",
+          "flag": "FRA",
+          "calls": 1
+        },
+        {
+          "lat": 43.5,
+          "lon": -3.76,
+          "port": "SANTANDER",
+          "flag": "ESP",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 53.35,
+          "toLon": 8.5,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 53.35,
+          "fromLon": 8.5,
+          "toLat": 49.49,
+          "toLon": 0.09,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.49,
+          "fromLon": 0.09,
+          "toLat": 44.92,
+          "toLon": -0.55,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 5.15,
+          "toLon": -52.67,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 5.15,
+          "fromLon": -52.67,
+          "toLat": 44.92,
+          "toLon": -0.55,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 49.49,
+          "toLon": 0.09,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.49,
+          "fromLon": 0.09,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 44.92,
+          "toLon": -0.55,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.49,
+          "fromLon": 0.09,
+          "toLat": 53.35,
+          "toLon": 8.5,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 53.35,
+          "fromLon": 8.5,
+          "toLat": 5.15,
+          "toLon": -52.67,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 5.15,
+          "fromLon": -52.67,
+          "toLat": 53.35,
+          "toLon": 8.5,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 53.35,
+          "fromLon": 8.5,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 42.99,
+          "toLon": 3.1,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 42.99,
+          "fromLon": 3.1,
+          "toLat": 5.15,
+          "toLon": -52.67,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 49.49,
+          "toLon": -0.17,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.49,
+          "fromLon": -0.17,
+          "toLat": 49.49,
+          "toLon": 0.09,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 53.35,
+          "toLon": 8.5,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 49.58,
+          "toLon": -0.12,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.58,
+          "fromLon": -0.12,
+          "toLat": 49.49,
+          "toLon": 0.09,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.49,
+          "fromLon": 0.09,
+          "toLat": 5.15,
+          "toLon": -52.67,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 5.15,
+          "fromLon": -52.67,
+          "toLat": 49.49,
+          "toLon": 0.09,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 53.35,
+          "fromLon": 8.5,
+          "toLat": 44.92,
+          "toLon": -0.55,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 45.54,
+          "toLon": -1.04,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 45.54,
+          "fromLon": -1.04,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 5.15,
+          "toLon": -52.67,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 49.49,
+          "fromLon": 0.09,
+          "toLat": 43.5,
+          "toLon": -3.76,
+          "etsWeight": 1
+        }
+      ],
       "publishers": [
         {
           "publisher": "onboard",
@@ -2006,6 +4142,7 @@
       "poolId": "canopee",
       "period": "2026",
       "periodLabel": "2026년 누적 (1–11월)",
+      "mode": "wind",
       "phaseIn": 1,
       "targetUnitLabel": "EU ETS 상쇄분 감축 (100% 의무)",
       "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(40회, 54,579 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 6.7 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
@@ -2029,6 +4166,332 @@
           "북대서양 무역풍대 (27.0°N, 28.0°W)"
         ]
       },
+      "ports": [
+        {
+          "lat": 44.92,
+          "lon": -0.55,
+          "port": "BORDEAUX",
+          "flag": "FRA",
+          "calls": 8
+        },
+        {
+          "lat": 5.15,
+          "lon": -52.67,
+          "port": "KOUROU",
+          "flag": "GUF",
+          "calls": 6
+        },
+        {
+          "lat": 51.98,
+          "lon": 4,
+          "port": "ROTTERDAM MAASVLAKTE",
+          "flag": "NLD",
+          "calls": 5
+        },
+        {
+          "lat": 49.49,
+          "lon": 0.09,
+          "port": "LE HAVRE",
+          "flag": "FRA",
+          "calls": 5
+        },
+        {
+          "lat": 53.35,
+          "lon": 8.5,
+          "port": "BRAKE",
+          "flag": "DEU",
+          "calls": 4
+        },
+        {
+          "lat": 43.5,
+          "lon": -3.76,
+          "port": "SANTANDER",
+          "flag": "ESP",
+          "calls": 3
+        },
+        {
+          "lat": 45.02,
+          "lon": -0.58,
+          "port": "AMBES",
+          "flag": "FRA",
+          "calls": 2
+        },
+        {
+          "lat": 43.4,
+          "lon": -3.11,
+          "port": "ESP 항만",
+          "flag": "ESP",
+          "calls": 1
+        },
+        {
+          "lat": 49.49,
+          "lon": -0.02,
+          "port": "FRA 항만",
+          "flag": "FRA",
+          "calls": 1
+        },
+        {
+          "lat": 49.47,
+          "lon": 0.45,
+          "port": "TANCARVILLE",
+          "flag": "FRA",
+          "calls": 1
+        },
+        {
+          "lat": 51.53,
+          "lon": 1.53,
+          "port": "GBR 항만",
+          "flag": "GBR",
+          "calls": 1
+        },
+        {
+          "lat": 49.48,
+          "lon": 0.17,
+          "port": "LE HAVRE",
+          "flag": "FRA",
+          "calls": 1
+        },
+        {
+          "lat": 51.96,
+          "lon": 4.07,
+          "port": "ROTTERDAM MAASVLAKTE",
+          "flag": "NLD",
+          "calls": 1
+        },
+        {
+          "lat": 52.04,
+          "lon": 3.92,
+          "port": "NLD 항만",
+          "flag": "NLD",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": 5.15,
+          "fromLon": -52.67,
+          "toLat": 44.92,
+          "toLon": -0.55,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 5.15,
+          "toLon": -52.67,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 5.15,
+          "fromLon": -52.67,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 44.92,
+          "toLon": -0.55,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 53.35,
+          "toLon": 8.5,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 53.35,
+          "fromLon": 8.5,
+          "toLat": 49.49,
+          "toLon": 0.09,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.49,
+          "fromLon": 0.09,
+          "toLat": 5.15,
+          "toLon": -52.67,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 5.15,
+          "fromLon": -52.67,
+          "toLat": 45.02,
+          "toLon": -0.58,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 45.02,
+          "fromLon": -0.58,
+          "toLat": 44.92,
+          "toLon": -0.55,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 43.5,
+          "toLon": -3.76,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 43.5,
+          "fromLon": -3.76,
+          "toLat": 43.4,
+          "toLon": -3.11,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 43.4,
+          "fromLon": -3.11,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 53.35,
+          "fromLon": 8.5,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 49.49,
+          "toLon": 0.09,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.49,
+          "fromLon": 0.09,
+          "toLat": 43.5,
+          "toLon": -3.76,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 43.5,
+          "fromLon": -3.76,
+          "toLat": 49.49,
+          "toLon": 0.09,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.49,
+          "fromLon": -0.02,
+          "toLat": 49.47,
+          "toLon": 0.45,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.47,
+          "fromLon": 0.45,
+          "toLat": 53.35,
+          "toLon": 8.5,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 53.35,
+          "fromLon": 8.5,
+          "toLat": 44.92,
+          "toLon": -0.55,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 5.15,
+          "fromLon": -52.67,
+          "toLat": 43.5,
+          "toLon": -3.76,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 43.5,
+          "fromLon": -3.76,
+          "toLat": 44.92,
+          "toLon": -0.55,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 49.49,
+          "toLon": 0.09,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 49.49,
+          "fromLon": 0.09,
+          "toLat": 51.98,
+          "toLon": 4,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.98,
+          "fromLon": 4,
+          "toLat": 51.53,
+          "toLon": 1.53,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 51.53,
+          "fromLon": 1.53,
+          "toLat": 49.48,
+          "toLon": 0.17,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 49.48,
+          "fromLon": 0.17,
+          "toLat": 45,
+          "toLon": -0.55,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 45,
+          "fromLon": -0.55,
+          "toLat": 5.15,
+          "toLon": -52.67,
+          "etsWeight": 0.5
+        },
+        {
+          "fromLat": 44.92,
+          "fromLon": -0.55,
+          "toLat": 53.35,
+          "toLon": 8.5,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 53.35,
+          "fromLon": 8.5,
+          "toLat": 51.96,
+          "toLon": 4.07,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 51.96,
+          "fromLon": 4.07,
+          "toLat": 52.04,
+          "toLon": 3.92,
+          "etsWeight": 1
+        },
+        {
+          "fromLat": 52.04,
+          "fromLon": 3.92,
+          "toLat": 44.92,
+          "toLon": -0.55,
+          "etsWeight": 1
+        }
+      ],
       "publishers": [
         {
           "publisher": "onboard",
@@ -2280,6 +4743,7 @@
       "poolId": "zhou-shan",
       "period": "2025",
       "periodLabel": "2025년 연간",
+      "mode": "wind",
       "phaseIn": 1,
       "targetUnitLabel": "연간 총 CO₂ 감축 (EU ETS 외 항로)",
       "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(12회, 69,357 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 4.4 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(총 CO₂ 감축)로 독립 역산했습니다.",
@@ -2303,6 +4767,143 @@
           "남중국해 (12.0°N, 112.0°E)"
         ]
       },
+      "ports": [
+        {
+          "lat": -23.03,
+          "lon": -44.09,
+          "port": "ILHA GUAIBA",
+          "flag": "BRA",
+          "calls": 3
+        },
+        {
+          "lat": 1.38,
+          "lon": 104.36,
+          "port": "TELOK RAMUNIA",
+          "flag": "MYS",
+          "calls": 2
+        },
+        {
+          "lat": -2.15,
+          "lon": -44.15,
+          "port": "SAO LUIS",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": -2.55,
+          "lon": -44.38,
+          "port": "ITAQUI",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": 35.29,
+          "lon": 119.53,
+          "port": "RIZHAO",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 38.91,
+          "lon": 118.5,
+          "port": "CAOFEIDIAN",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 34.75,
+          "lon": 119.51,
+          "port": "LIANYUNGANG",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 1.35,
+          "lon": 104.35,
+          "port": "TELOK RAMUNIA",
+          "flag": "MYS",
+          "calls": 1
+        },
+        {
+          "lat": -23.17,
+          "lon": -43.99,
+          "port": "ITAGUAI",
+          "flag": "BRA",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": -2.15,
+          "fromLon": -44.15,
+          "toLat": -2.55,
+          "toLon": -44.38,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -2.55,
+          "fromLon": -44.38,
+          "toLat": 35.29,
+          "toLon": 119.53,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.29,
+          "fromLon": 119.53,
+          "toLat": 1.38,
+          "toLon": 104.36,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.38,
+          "fromLon": 104.36,
+          "toLat": -23.03,
+          "toLon": -44.09,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -23.03,
+          "fromLon": -44.09,
+          "toLat": 38.91,
+          "toLon": 118.5,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 38.91,
+          "fromLon": 118.5,
+          "toLat": 1.38,
+          "toLon": 104.36,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -23.03,
+          "fromLon": -44.09,
+          "toLat": 34.75,
+          "toLon": 119.51,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 34.75,
+          "fromLon": 119.51,
+          "toLat": 1.35,
+          "toLon": 104.35,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.35,
+          "fromLon": 104.35,
+          "toLat": -23.17,
+          "toLon": -43.99,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -23.17,
+          "fromLon": -43.99,
+          "toLat": -23.03,
+          "toLon": -44.09,
+          "etsWeight": 0
+        }
+      ],
       "publishers": [
         {
           "publisher": "onboard",
@@ -2573,6 +5174,7 @@
       "poolId": "zhou-shan",
       "period": "2026",
       "periodLabel": "2026년 누적 (1–11월)",
+      "mode": "wind",
       "phaseIn": 1,
       "targetUnitLabel": "연간 총 CO₂ 감축 (EU ETS 외 항로)",
       "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(12회, 48,421 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 4.5 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(총 CO₂ 감축)로 독립 역산했습니다.",
@@ -2596,6 +5198,150 @@
           "희망봉·남서인도양 (32.0°S, 28.0°E)"
         ]
       },
+      "ports": [
+        {
+          "lat": 38.84,
+          "lon": 118.7,
+          "port": "CAOFEIDIAN",
+          "flag": "CHN",
+          "calls": 2
+        },
+        {
+          "lat": 1.38,
+          "lon": 104.36,
+          "port": "TELOK RAMUNIA",
+          "flag": "MYS",
+          "calls": 2
+        },
+        {
+          "lat": -2.55,
+          "lon": -44.38,
+          "port": "ITAQUI",
+          "flag": "BRA",
+          "calls": 2
+        },
+        {
+          "lat": 39.03,
+          "lon": 119.17,
+          "port": "JINGTANG",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 30.48,
+          "lon": 122.36,
+          "port": "QUSHAN ISLAND",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": -2.15,
+          "lon": -44.15,
+          "port": "SAO LUIS",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": 38.81,
+          "lon": 118.27,
+          "port": "CHN-77",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": -2.37,
+          "lon": -44.34,
+          "port": "ITAQUI",
+          "flag": "BRA",
+          "calls": 1
+        },
+        {
+          "lat": 1.32,
+          "lon": 104.27,
+          "port": "PENGERANG",
+          "flag": "MYS",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": 38.84,
+          "fromLon": 118.7,
+          "toLat": 39.03,
+          "toLon": 119.17,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 39.03,
+          "fromLon": 119.17,
+          "toLat": 30.48,
+          "toLon": 122.36,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 30.48,
+          "fromLon": 122.36,
+          "toLat": 1.38,
+          "toLon": 104.36,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.38,
+          "fromLon": 104.36,
+          "toLat": -2.15,
+          "toLon": -44.15,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -2.15,
+          "fromLon": -44.15,
+          "toLat": -2.55,
+          "toLon": -44.38,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -2.55,
+          "fromLon": -44.38,
+          "toLat": 38.81,
+          "toLon": 118.27,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 38.81,
+          "fromLon": 118.27,
+          "toLat": 1.38,
+          "toLon": 104.36,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.38,
+          "fromLon": 104.36,
+          "toLat": -2.37,
+          "toLon": -44.34,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -2.37,
+          "fromLon": -44.34,
+          "toLat": -2.55,
+          "toLon": -44.38,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": -2.55,
+          "fromLon": -44.38,
+          "toLat": 38.84,
+          "toLon": 118.7,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 38.84,
+          "fromLon": 118.7,
+          "toLat": 1.32,
+          "toLon": 104.27,
+          "etsWeight": 0
+        }
+      ],
       "publishers": [
         {
           "publisher": "onboard",
@@ -2838,6 +5584,1298 @@
             "ais": 2388.6,
             "verifier": 2337.4,
             "shipdata": 2169.2
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "busan-2025",
+      "poolId": "busan-amp",
+      "period": "2025",
+      "periodLabel": "2025년 연간",
+      "mode": "shore",
+      "phaseIn": 1,
+      "targetUnitLabel": "부산·한국항 AMP 정박 순감축 (K-ETS 조건부 크레딧)",
+      "note": "HMM NURI(IMO 9869162)의 Global Fishing Watch 실제 한국항 정박(3회·부산 3회, 총 108.2시간), Open-Meteo ERA5 부산 일별 기온(평균 20.4°C), GIR 국가 전력배출계수(0.4594 t/MWh), BPA AMP 원단위 4개 공개 데이터로 역산했습니다.",
+      "telemetry": {
+        "visitCount": 49,
+        "seaDaysObserved": 115.2,
+        "seaDaysNormalized": 115.2,
+        "aisCoverageMonths": 3,
+        "totalNmObserved": 40174,
+        "etsWeightedNmObserved": 0,
+        "aisEtsShare": 0,
+        "thetisEtsShare": null,
+        "avgSpeedKn": 14.5,
+        "meanWindMs": 20.4,
+        "meanTempC": 20.4,
+        "korBerthHrs": 108.2,
+        "korCalls": 3,
+        "observedCf": 3.206,
+        "intraEeaLegs": 0,
+        "extraEeaLegs": 0,
+        "nonEeaLegs": 48,
+        "primaryBasins": [
+          "부산신항 · 한국항 AMP (35.10°N, 129.04°E)"
+        ]
+      },
+      "ports": [
+        {
+          "lat": 25.03,
+          "lon": 55.05,
+          "port": "JEBEL ALI",
+          "flag": "ARE",
+          "calls": 5
+        },
+        {
+          "lat": 38.87,
+          "lon": 118.45,
+          "port": "CAOFEIDIAN",
+          "flag": "CHN",
+          "calls": 3
+        },
+        {
+          "lat": 35.98,
+          "lon": 120.43,
+          "port": "QINGDAO",
+          "flag": "CHN",
+          "calls": 3
+        },
+        {
+          "lat": 35.02,
+          "lon": 128.81,
+          "port": "KOR 항만",
+          "flag": "KOR",
+          "calls": 3
+        },
+        {
+          "lat": 30.6,
+          "lon": 122.14,
+          "port": "YANGSHAN",
+          "flag": "CHN",
+          "calls": 3
+        },
+        {
+          "lat": 29.72,
+          "lon": 122.64,
+          "port": "NINGBO",
+          "flag": "CHN",
+          "calls": 3
+        },
+        {
+          "lat": 22.16,
+          "lon": 114.24,
+          "port": "HONGKONG",
+          "flag": "CHN",
+          "calls": 3
+        },
+        {
+          "lat": 26.67,
+          "lon": 50.18,
+          "port": "RAS TANURA",
+          "flag": "SAU",
+          "calls": 3
+        },
+        {
+          "lat": 24.83,
+          "lon": 54.67,
+          "port": "KHALIFA",
+          "flag": "ARE",
+          "calls": 3
+        },
+        {
+          "lat": 30.42,
+          "lon": 122.78,
+          "port": "YANGSHAN",
+          "flag": "CHN",
+          "calls": 2
+        },
+        {
+          "lat": 22.51,
+          "lon": 120.24,
+          "port": "KAOHSIUNG",
+          "flag": "TWN",
+          "calls": 2
+        },
+        {
+          "lat": 1.35,
+          "lon": 104.35,
+          "port": "TELOK RAMUNIA",
+          "flag": "MYS",
+          "calls": 2
+        },
+        {
+          "lat": 27.17,
+          "lon": 49.82,
+          "port": "SAU 항만",
+          "flag": "SAU",
+          "calls": 2
+        },
+        {
+          "lat": 25.02,
+          "lon": 51.65,
+          "port": "QAT 항만",
+          "flag": "QAT",
+          "calls": 2
+        },
+        {
+          "lat": 24.61,
+          "lon": 56.64,
+          "port": "OMN 항만",
+          "flag": "OMN",
+          "calls": 2
+        },
+        {
+          "lat": 1.21,
+          "lon": 103.58,
+          "port": "TANJUNG PELEPAS",
+          "flag": "MYS",
+          "calls": 2
+        },
+        {
+          "lat": 1.25,
+          "lon": 103.93,
+          "port": "SINGAPORE",
+          "flag": "SGP",
+          "calls": 1
+        },
+        {
+          "lat": 25.13,
+          "lon": 54.78,
+          "port": "JEBEL ALI",
+          "flag": "ARE",
+          "calls": 1
+        },
+        {
+          "lat": 1.38,
+          "lon": 104.36,
+          "port": "TELOK RAMUNIA",
+          "flag": "MYS",
+          "calls": 1
+        },
+        {
+          "lat": 26.91,
+          "lon": 52.22,
+          "port": "IRN 항만",
+          "flag": "IRN",
+          "calls": 1
+        },
+        {
+          "lat": 38.84,
+          "lon": 121.96,
+          "port": "DALIAN",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 35.84,
+          "lon": 120.98,
+          "port": "QINGDAO",
+          "flag": "CHN",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": 1.25,
+          "fromLon": 103.93,
+          "toLat": 38.87,
+          "toLon": 118.45,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 38.87,
+          "fromLon": 118.45,
+          "toLat": 35.98,
+          "toLon": 120.43,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.98,
+          "fromLon": 120.43,
+          "toLat": 35.02,
+          "toLon": 128.81,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.02,
+          "fromLon": 128.81,
+          "toLat": 30.42,
+          "toLon": 122.78,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 30.42,
+          "fromLon": 122.78,
+          "toLat": 30.6,
+          "toLon": 122.14,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 30.6,
+          "fromLon": 122.14,
+          "toLat": 29.72,
+          "toLon": 122.64,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 29.72,
+          "fromLon": 122.64,
+          "toLat": 22.51,
+          "toLon": 120.24,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 22.51,
+          "fromLon": 120.24,
+          "toLat": 22.16,
+          "toLon": 114.24,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 22.16,
+          "fromLon": 114.24,
+          "toLat": 1.35,
+          "toLon": 104.35,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.35,
+          "fromLon": 104.35,
+          "toLat": 25.03,
+          "toLon": 55.05,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 25.03,
+          "fromLon": 55.05,
+          "toLat": 26.67,
+          "toLon": 50.18,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 26.67,
+          "fromLon": 50.18,
+          "toLat": 27.17,
+          "toLon": 49.82,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 27.17,
+          "fromLon": 49.82,
+          "toLat": 25.02,
+          "toLon": 51.65,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 25.02,
+          "fromLon": 51.65,
+          "toLat": 24.83,
+          "toLon": 54.67,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 24.83,
+          "fromLon": 54.67,
+          "toLat": 25.13,
+          "toLon": 54.78,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 25.13,
+          "fromLon": 54.78,
+          "toLat": 25.03,
+          "toLon": 55.05,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 25.03,
+          "fromLon": 55.05,
+          "toLat": 24.61,
+          "toLon": 56.64,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 24.61,
+          "fromLon": 56.64,
+          "toLat": 1.21,
+          "toLon": 103.58,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.21,
+          "fromLon": 103.58,
+          "toLat": 38.87,
+          "toLon": 118.45,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 29.72,
+          "fromLon": 122.64,
+          "toLat": 22.16,
+          "toLon": 114.24,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 22.16,
+          "fromLon": 114.24,
+          "toLat": 1.38,
+          "toLon": 104.36,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.38,
+          "fromLon": 104.36,
+          "toLat": 25.03,
+          "toLon": 55.05,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 25.03,
+          "fromLon": 55.05,
+          "toLat": 26.91,
+          "toLon": 52.22,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 26.91,
+          "fromLon": 52.22,
+          "toLat": 26.67,
+          "toLon": 50.18,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 26.67,
+          "fromLon": 50.18,
+          "toLat": 24.83,
+          "toLon": 54.67,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 24.83,
+          "fromLon": 54.67,
+          "toLat": 25.03,
+          "toLon": 55.05,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.22,
+          "fromLon": 103.56,
+          "toLat": 38.84,
+          "toLon": 121.96,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 38.84,
+          "fromLon": 121.96,
+          "toLat": 38.87,
+          "toLon": 118.45,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 38.87,
+          "fromLon": 118.45,
+          "toLat": 35.84,
+          "toLon": 120.98,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.84,
+          "fromLon": 120.98,
+          "toLat": 35.98,
+          "toLon": 120.43,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.02,
+          "fromLon": 128.81,
+          "toLat": 30.6,
+          "toLon": 122.14,
+          "etsWeight": 0
+        }
+      ],
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "IMO 정박 보조연료 · GIR 전력계수 역산",
+          "sourceLabel": "IMO 4th GHG Study + 온실가스종합정보센터(GIR)",
+          "formula": "한국항 정박(108.2h) × 2.65 MW × (MGO 0.6893 − 한국전력 0.4594 t/MWh)",
+          "inputsSummary": "HMM NURI 16,000 TEU · 정박부하 2.65 MW · 순배출차 0.2299 tCO₂/MWh",
+          "value": 65.9
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW 부산·한국항 정박시간 · GT 부하 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits (KOR)",
+          "formula": "GFW KOR 기항 3회(108.2h) × GT기반 부하(2.56 MW) × 0.2299 t/MWh",
+          "inputsSummary": "총 기항 49회 중 한국 3회(부산 3회) · 정박 108.2h",
+          "value": 63.6
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 부산 기온 · 냉동·공조 부하 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis (Busan 35.10°N, 129.04°E)",
+          "formula": "Σ[ERA5 부산 일평균기온(20.4°C) 냉동·HVAC 보정 × 2.48 MW × 정박시간 × 0.2299]",
+          "inputsSummary": "기항일 부산 평균기온 20.4°C · 일별 정박시간 적분",
+          "value": 66.7
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "부산항만공사(BPA) AMP 실증 원단위 역산",
+          "sourceLabel": "BPA · 해양수산부 육상전원공급설비(AMP) 실증 기준",
+          "formula": "한국항 AMP 정박(108.2h) × 대형 컨테이너선 순감축 벤치마크(0.605 tCO₂/h)",
+          "inputsSummary": "부산신항 AMP 대형선 기준 0.605 t/h · 3회 기항 적용",
+          "value": 65.4
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2025-01",
+          "label": "25.01",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.4,
+          "meanTempC": 20.4,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          }
+        },
+        {
+          "month": "2025-02",
+          "label": "25.02",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.4,
+          "meanTempC": 20.4,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          }
+        },
+        {
+          "month": "2025-03",
+          "label": "25.03",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.4,
+          "meanTempC": 20.4,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          }
+        },
+        {
+          "month": "2025-04",
+          "label": "25.04",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.4,
+          "meanTempC": 20.4,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          }
+        },
+        {
+          "month": "2025-05",
+          "label": "25.05",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.4,
+          "meanTempC": 20.4,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          }
+        },
+        {
+          "month": "2025-06",
+          "label": "25.06",
+          "seaDays": 1.6,
+          "distanceNm": 37,
+          "meanWindMs": 22.2,
+          "meanTempC": 22.2,
+          "berthHrs": 37.4,
+          "monthly": {
+            "onboard": 22.8,
+            "ais": 22,
+            "verifier": 22.8,
+            "shipdata": 22.6
+          },
+          "cumulative": {
+            "onboard": 22.8,
+            "ais": 22,
+            "verifier": 22.8,
+            "shipdata": 22.6
+          }
+        },
+        {
+          "month": "2025-07",
+          "label": "25.07",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.4,
+          "meanTempC": 20.4,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 22.8,
+            "ais": 22,
+            "verifier": 22.8,
+            "shipdata": 22.6
+          }
+        },
+        {
+          "month": "2025-08",
+          "label": "25.08",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.4,
+          "meanTempC": 20.4,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 22.8,
+            "ais": 22,
+            "verifier": 22.8,
+            "shipdata": 22.6
+          }
+        },
+        {
+          "month": "2025-09",
+          "label": "25.09",
+          "seaDays": 1.6,
+          "distanceNm": 38,
+          "meanWindMs": 26.7,
+          "meanTempC": 26.7,
+          "berthHrs": 38.4,
+          "monthly": {
+            "onboard": 23.4,
+            "ais": 22.6,
+            "verifier": 24.4,
+            "shipdata": 23.2
+          },
+          "cumulative": {
+            "onboard": 46.2,
+            "ais": 44.6,
+            "verifier": 47.2,
+            "shipdata": 45.9
+          }
+        },
+        {
+          "month": "2025-10",
+          "label": "25.10",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.4,
+          "meanTempC": 20.4,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 46.2,
+            "ais": 44.6,
+            "verifier": 47.2,
+            "shipdata": 45.9
+          }
+        },
+        {
+          "month": "2025-11",
+          "label": "25.11",
+          "seaDays": 1.3,
+          "distanceNm": 32,
+          "meanWindMs": 10.9,
+          "meanTempC": 10.9,
+          "berthHrs": 32.4,
+          "monthly": {
+            "onboard": 19.7,
+            "ais": 19,
+            "verifier": 19.5,
+            "shipdata": 19.6
+          },
+          "cumulative": {
+            "onboard": 65.9,
+            "ais": 63.6,
+            "verifier": 66.7,
+            "shipdata": 65.4
+          }
+        },
+        {
+          "month": "2025-12",
+          "label": "25.12",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.4,
+          "meanTempC": 20.4,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 65.9,
+            "ais": 63.6,
+            "verifier": 66.7,
+            "shipdata": 65.4
+          }
+        }
+      ]
+    },
+    {
+      "reportId": "busan-2026",
+      "poolId": "busan-amp",
+      "period": "2026",
+      "periodLabel": "2026년 누적 (1–11월)",
+      "mode": "shore",
+      "phaseIn": 1,
+      "targetUnitLabel": "부산·한국항 AMP 정박 순감축 (K-ETS 조건부 크레딧)",
+      "note": "HMM NURI(IMO 9869162)의 Global Fishing Watch 실제 한국항 정박(13회·부산 7회, 총 526.6시간), Open-Meteo ERA5 부산 일별 기온(평균 20.6°C), GIR 국가 전력배출계수(0.4594 t/MWh), BPA AMP 원단위 4개 공개 데이터로 역산했습니다.",
+      "telemetry": {
+        "visitCount": 40,
+        "seaDaysObserved": 155.9,
+        "seaDaysNormalized": 155.9,
+        "aisCoverageMonths": 7,
+        "totalNmObserved": 54985,
+        "etsWeightedNmObserved": 0,
+        "aisEtsShare": 0,
+        "thetisEtsShare": null,
+        "avgSpeedKn": 14.7,
+        "meanWindMs": 20.6,
+        "meanTempC": 20.6,
+        "korBerthHrs": 526.6,
+        "korCalls": 13,
+        "observedCf": 3.206,
+        "intraEeaLegs": 0,
+        "extraEeaLegs": 0,
+        "nonEeaLegs": 39,
+        "primaryBasins": [
+          "부산신항 · 한국항 AMP (35.10°N, 129.04°E)"
+        ]
+      },
+      "ports": [
+        {
+          "lat": 35.02,
+          "lon": 128.81,
+          "port": "KOR 항만",
+          "flag": "KOR",
+          "calls": 7
+        },
+        {
+          "lat": 34.62,
+          "lon": 127.97,
+          "port": "KOR 항만",
+          "flag": "KOR",
+          "calls": 5
+        },
+        {
+          "lat": 30.6,
+          "lon": 122.14,
+          "port": "YANGSHAN",
+          "flag": "CHN",
+          "calls": 4
+        },
+        {
+          "lat": 33.7,
+          "lon": -118.15,
+          "port": "USA 항만",
+          "flag": "USA",
+          "calls": 4
+        },
+        {
+          "lat": 37.83,
+          "lon": -122.48,
+          "port": "SAUSALITO",
+          "flag": "USA",
+          "calls": 4
+        },
+        {
+          "lat": 35.98,
+          "lon": 120.43,
+          "port": "QINGDAO",
+          "flag": "CHN",
+          "calls": 3
+        },
+        {
+          "lat": 29.7,
+          "lon": 122.6,
+          "port": "NINGBO",
+          "flag": "CHN",
+          "calls": 3
+        },
+        {
+          "lat": 25.03,
+          "lon": 55.05,
+          "port": "JEBEL ALI",
+          "flag": "ARE",
+          "calls": 1
+        },
+        {
+          "lat": 24.61,
+          "lon": 56.64,
+          "port": "OMN 항만",
+          "flag": "OMN",
+          "calls": 1
+        },
+        {
+          "lat": 1.22,
+          "lon": 103.56,
+          "port": "TANJUNG PELEPAS",
+          "flag": "MYS",
+          "calls": 1
+        },
+        {
+          "lat": 13.05,
+          "lon": 100.83,
+          "port": "THA 항만",
+          "flag": "THA",
+          "calls": 1
+        },
+        {
+          "lat": 10.5,
+          "lon": 107.01,
+          "port": "VNM 항만",
+          "flag": "VNM",
+          "calls": 1
+        },
+        {
+          "lat": 38.87,
+          "lon": 118.45,
+          "port": "CAOFEIDIAN",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 30.14,
+          "lon": 122.3,
+          "port": "ZHOUSHAN",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 35.87,
+          "lon": 120.99,
+          "port": "QINGDAO",
+          "flag": "CHN",
+          "calls": 1
+        },
+        {
+          "lat": 37.34,
+          "lon": 126.58,
+          "port": "KOR 항만",
+          "flag": "KOR",
+          "calls": 1
+        },
+        {
+          "lat": 30.42,
+          "lon": 122.78,
+          "port": "YANGSHAN",
+          "flag": "CHN",
+          "calls": 1
+        }
+      ],
+      "arcs": [
+        {
+          "fromLat": 25.03,
+          "fromLon": 55.05,
+          "toLat": 24.61,
+          "toLon": 56.64,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 24.61,
+          "fromLon": 56.64,
+          "toLat": 1.22,
+          "toLon": 103.56,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 1.22,
+          "fromLon": 103.56,
+          "toLat": 13.05,
+          "toLon": 100.83,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 13.05,
+          "fromLon": 100.83,
+          "toLat": 10.5,
+          "toLon": 107.01,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 10.5,
+          "fromLon": 107.01,
+          "toLat": 30.6,
+          "toLon": 122.14,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 30.6,
+          "fromLon": 122.14,
+          "toLat": 35.02,
+          "toLon": 128.81,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.02,
+          "fromLon": 128.81,
+          "toLat": 33.7,
+          "toLon": -118.15,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 33.7,
+          "fromLon": -118.15,
+          "toLat": 37.83,
+          "toLon": -122.48,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 37.83,
+          "fromLon": -122.48,
+          "toLat": 35.02,
+          "toLon": 128.81,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.02,
+          "fromLon": 128.81,
+          "toLat": 38.87,
+          "toLon": 118.45,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 38.87,
+          "fromLon": 118.45,
+          "toLat": 35.98,
+          "toLon": 120.43,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.98,
+          "fromLon": 120.43,
+          "toLat": 30.14,
+          "toLon": 122.3,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 30.14,
+          "fromLon": 122.3,
+          "toLat": 35.87,
+          "toLon": 120.99,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.87,
+          "fromLon": 120.99,
+          "toLat": 35.98,
+          "toLon": 120.43,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.98,
+          "fromLon": 120.43,
+          "toLat": 29.7,
+          "toLon": 122.6,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 29.7,
+          "fromLon": 122.6,
+          "toLat": 30.6,
+          "toLon": 122.14,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 30.6,
+          "fromLon": 122.14,
+          "toLat": 34.62,
+          "toLon": 127.97,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 34.62,
+          "fromLon": 127.97,
+          "toLat": 35.02,
+          "toLon": 128.81,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 35.02,
+          "fromLon": 128.81,
+          "toLat": 34.6,
+          "toLon": 127.98,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 34.6,
+          "fromLon": 127.98,
+          "toLat": 37.34,
+          "toLon": 126.58,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 37.34,
+          "fromLon": 126.58,
+          "toLat": 35.98,
+          "toLon": 120.44,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 34.6,
+          "fromLon": 127.99,
+          "toLat": 30.42,
+          "toLon": 122.78,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 30.42,
+          "fromLon": 122.78,
+          "toLat": 30.6,
+          "toLon": 122.14,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 30.6,
+          "fromLon": 122.14,
+          "toLat": 29.7,
+          "toLon": 122.63,
+          "etsWeight": 0
+        },
+        {
+          "fromLat": 29.7,
+          "fromLon": 122.63,
+          "toLat": 34.6,
+          "toLon": 127.98,
+          "etsWeight": 0
+        }
+      ],
+      "publishers": [
+        {
+          "publisher": "onboard",
+          "methodTitle": "IMO 정박 보조연료 · GIR 전력계수 역산",
+          "sourceLabel": "IMO 4th GHG Study + 온실가스종합정보센터(GIR)",
+          "formula": "한국항 정박(526.6h) × 2.65 MW × (MGO 0.6893 − 한국전력 0.4594 t/MWh)",
+          "inputsSummary": "HMM NURI 16,000 TEU · 정박부하 2.65 MW · 순배출차 0.2299 tCO₂/MWh",
+          "value": 320.8
+        },
+        {
+          "publisher": "ais",
+          "methodTitle": "GFW 부산·한국항 정박시간 · GT 부하 역산",
+          "sourceLabel": "Global Fishing Watch v3 Port Visits (KOR)",
+          "formula": "GFW KOR 기항 13회(526.6h) × GT기반 부하(2.56 MW) × 0.2299 t/MWh",
+          "inputsSummary": "총 기항 40회 중 한국 13회(부산 7회) · 정박 526.6h",
+          "value": 309.6
+        },
+        {
+          "publisher": "verifier",
+          "methodTitle": "ERA5 부산 기온 · 냉동·공조 부하 역산",
+          "sourceLabel": "Open-Meteo ERA5 Reanalysis (Busan 35.10°N, 129.04°E)",
+          "formula": "Σ[ERA5 부산 일평균기온(20.6°C) 냉동·HVAC 보정 × 2.48 MW × 정박시간 × 0.2299]",
+          "inputsSummary": "기항일 부산 평균기온 20.6°C · 일별 정박시간 적분",
+          "value": 324.5
+        },
+        {
+          "publisher": "shipdata",
+          "methodTitle": "부산항만공사(BPA) AMP 실증 원단위 역산",
+          "sourceLabel": "BPA · 해양수산부 육상전원공급설비(AMP) 실증 기준",
+          "formula": "한국항 AMP 정박(526.6h) × 대형 컨테이너선 순감축 벤치마크(0.605 tCO₂/h)",
+          "inputsSummary": "부산신항 AMP 대형선 기준 0.605 t/h · 13회 기항 적용",
+          "value": 318.6
+        }
+      ],
+      "monthlySeries": [
+        {
+          "month": "2026-01",
+          "label": "26.01",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.6,
+          "meanTempC": 20.6,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          }
+        },
+        {
+          "month": "2026-02",
+          "label": "26.02",
+          "seaDays": 1.8,
+          "distanceNm": 43,
+          "meanWindMs": 2.6,
+          "meanTempC": 2.6,
+          "berthHrs": 42.9,
+          "monthly": {
+            "onboard": 26.1,
+            "ais": 25.2,
+            "verifier": 28.1,
+            "shipdata": 26
+          },
+          "cumulative": {
+            "onboard": 26.1,
+            "ais": 25.2,
+            "verifier": 28.1,
+            "shipdata": 26
+          }
+        },
+        {
+          "month": "2026-03",
+          "label": "26.03",
+          "seaDays": 1.7,
+          "distanceNm": 42,
+          "meanWindMs": 12.2,
+          "meanTempC": 12.2,
+          "berthHrs": 41.6,
+          "monthly": {
+            "onboard": 25.3,
+            "ais": 24.5,
+            "verifier": 24.7,
+            "shipdata": 25.2
+          },
+          "cumulative": {
+            "onboard": 51.5,
+            "ais": 49.7,
+            "verifier": 52.8,
+            "shipdata": 51.1
+          }
+        },
+        {
+          "month": "2026-04",
+          "label": "26.04",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.6,
+          "meanTempC": 20.6,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 51.5,
+            "ais": 49.7,
+            "verifier": 52.8,
+            "shipdata": 51.1
+          }
+        },
+        {
+          "month": "2026-05",
+          "label": "26.05",
+          "seaDays": 2.6,
+          "distanceNm": 62,
+          "meanWindMs": 17,
+          "meanTempC": 17,
+          "berthHrs": 61.8,
+          "monthly": {
+            "onboard": 37.6,
+            "ais": 36.3,
+            "verifier": 35.6,
+            "shipdata": 37.4
+          },
+          "cumulative": {
+            "onboard": 89.1,
+            "ais": 86,
+            "verifier": 88.4,
+            "shipdata": 88.5
+          }
+        },
+        {
+          "month": "2026-06",
+          "label": "26.06",
+          "seaDays": 5.8,
+          "distanceNm": 138,
+          "meanWindMs": 21,
+          "meanTempC": 21,
+          "berthHrs": 138.1,
+          "monthly": {
+            "onboard": 84.1,
+            "ais": 81.2,
+            "verifier": 83.1,
+            "shipdata": 83.6
+          },
+          "cumulative": {
+            "onboard": 173.3,
+            "ais": 167.2,
+            "verifier": 171.5,
+            "shipdata": 172.1
+          }
+        },
+        {
+          "month": "2026-07",
+          "label": "26.07",
+          "seaDays": 3,
+          "distanceNm": 72,
+          "meanWindMs": 28.1,
+          "meanTempC": 28.1,
+          "berthHrs": 71.6,
+          "monthly": {
+            "onboard": 43.6,
+            "ais": 42.1,
+            "verifier": 46.3,
+            "shipdata": 43.3
+          },
+          "cumulative": {
+            "onboard": 216.9,
+            "ais": 209.4,
+            "verifier": 217.8,
+            "shipdata": 215.4
+          }
+        },
+        {
+          "month": "2026-08",
+          "label": "26.08",
+          "seaDays": 4,
+          "distanceNm": 96,
+          "meanWindMs": 27.2,
+          "meanTempC": 27.2,
+          "berthHrs": 95.8,
+          "monthly": {
+            "onboard": 58.4,
+            "ais": 56.4,
+            "verifier": 61.4,
+            "shipdata": 58
+          },
+          "cumulative": {
+            "onboard": 275.3,
+            "ais": 265.7,
+            "verifier": 279.1,
+            "shipdata": 273.4
+          }
+        },
+        {
+          "month": "2026-09",
+          "label": "26.09",
+          "seaDays": 3.1,
+          "distanceNm": 75,
+          "meanWindMs": 21.9,
+          "meanTempC": 21.9,
+          "berthHrs": 74.7,
+          "monthly": {
+            "onboard": 45.5,
+            "ais": 43.9,
+            "verifier": 45.3,
+            "shipdata": 45.2
+          },
+          "cumulative": {
+            "onboard": 320.8,
+            "ais": 309.6,
+            "verifier": 324.5,
+            "shipdata": 318.6
+          }
+        },
+        {
+          "month": "2026-10",
+          "label": "26.10",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.6,
+          "meanTempC": 20.6,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 320.8,
+            "ais": 309.6,
+            "verifier": 324.5,
+            "shipdata": 318.6
+          }
+        },
+        {
+          "month": "2026-11",
+          "label": "26.11",
+          "seaDays": 0,
+          "distanceNm": 0,
+          "meanWindMs": 20.6,
+          "meanTempC": 20.6,
+          "berthHrs": 0,
+          "monthly": {
+            "onboard": 0,
+            "ais": 0,
+            "verifier": 0,
+            "shipdata": 0
+          },
+          "cumulative": {
+            "onboard": 320.8,
+            "ais": 309.6,
+            "verifier": 324.5,
+            "shipdata": 318.6
           }
         }
       ]

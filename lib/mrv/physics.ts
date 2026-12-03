@@ -1,4 +1,4 @@
-import type { MrvMonthlyPoint, MrvPeriodSynthesis, MrvPublisherProvenance } from "./types";
+import type { MrvMonthlyPoint, MrvPeriodSynthesis, MrvPortNode, MrvPublisherProvenance, MrvRouteArc } from "./types";
 
 /** EU/EEA ISO-3 country flags covered by Directive 2003/87/EC (EU ETS Maritime). */
 export const EEA_FLAGS = new Set([
@@ -337,6 +337,248 @@ function round3(n: number): number {
   return Math.round(n * 1000) / 1000;
 }
 
+
+export function extractRouteGeometry(visits: readonly RawPortVisit[]): {
+  ports: MrvPortNode[];
+  arcs: MrvRouteArc[];
+} {
+  const sorted = [...visits].sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  const portMap = new Map<string, MrvPortNode>();
+  for (const v of sorted) {
+    const key = `${v.lat.toFixed(1)},${v.lon.toFixed(1)}`;
+    const prev = portMap.get(key);
+    if (prev) {
+      prev.calls += 1;
+      if (prev.port === "연안 정박" && v.port) prev.port = v.port;
+    } else {
+      portMap.set(key, {
+        lat: Math.round(v.lat * 100) / 100,
+        lon: Math.round(v.lon * 100) / 100,
+        port: v.port || (v.flag ? `${v.flag} 항만` : "연안 정박"),
+        flag: v.flag || "",
+        calls: 1,
+      });
+    }
+  }
+  const ports = [...portMap.values()].sort((a, b) => b.calls - a.calls).slice(0, 24);
+
+  const arcSet = new Set<string>();
+  const arcs: MrvRouteArc[] = [];
+  for (let i = 0; i < sorted.length - 1; i += 1) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    if (haversineNm(a.lat, a.lon, b.lat, b.lon) < 5) continue;
+    const key = `${a.lat.toFixed(1)},${a.lon.toFixed(1)}->${b.lat.toFixed(1)},${b.lon.toFixed(1)}`;
+    if (arcSet.has(key)) continue;
+    arcSet.add(key);
+    arcs.push({
+      fromLat: Math.round(a.lat * 100) / 100,
+      fromLon: Math.round(a.lon * 100) / 100,
+      toLat: Math.round(b.lat * 100) / 100,
+      toLon: Math.round(b.lon * 100) / 100,
+      etsWeight: classifyEtsWeight(a.flag, b.flag),
+    });
+    if (arcs.length >= 40) break;
+  }
+  return { ports, arcs };
+}
+
+/**
+ * Synthesize 4 independent MRV oracle publishers for Busan Port Shore Power (AMP)
+ * on a real Korean-calling flagship container ship (HMM NURI, IMO 9869162).
+ *
+ * Uses:
+ *  - onboard: IMO 4th GHG Study container hoteling load (2.65 MW) x GFW KOR berth hours x (MGO 0.6893 - GIR grid 0.4594 tCO2/MWh)
+ *  - ais:     GFW port-visit exact berth duration x GT-scaled hoteling curve (0.0172 * GT^0.985 MW)
+ *  - verifier: Open-Meteo ERA5 Busan daily 2m ambient temperature HVAC/reefer load model
+ *  - shipdata: Busan Port Authority (BPA) / MOF AMP shore-power benchmark (0.605 tCO2/hr net displacement)
+ */
+export function synthesizeBusanAmpPeriod(args: {
+  year: 2025 | 2026;
+  months: readonly string[];
+  visits: readonly RawPortVisit[];
+  busanTempByDate: Map<string, number>;
+}): MrvPeriodSynthesis {
+  const { year, months, visits, busanTempByDate } = args;
+  const gt = 152003;
+  const mgoEmissionPerMwh = 0.215 * 3.206; // 0.68929 tCO2/MWh (IMO 4th GHG Study aux SFOC 215 g/kWh * MGO CF 3.206)
+  const koreaGridFactor = 0.4594;          // GIR Korea national electricity grid emission factor (tCO2/MWh)
+  const netDeltaPerMwh = mgoEmissionPerMwh - koreaGridFactor; // 0.22989 tCO2/MWh
+
+  const monthIdx = new Map(months.map((m, i) => [m, i]));
+  const mBerthHrs = months.map(() => 0);
+  const mCalls = months.map(() => 0);
+  const mTempSum = months.map(() => 0);
+  const mTempHrs = months.map(() => 0);
+  const mVerifierCo2 = months.map(() => 0);
+
+  let totalKorHrs = 0;
+  let totalKorCalls = 0;
+  let busanCalls = 0;
+
+  for (const v of visits) {
+    if (v.flag !== "KOR") continue;
+    const s = Date.parse(v.start);
+    const e = Date.parse(v.end);
+    if (!(e > s)) continue;
+    const hrs = (e - s) / 3_600_000;
+    if (hrs < 0.5) continue;
+    totalKorCalls += 1;
+    totalKorHrs += hrs;
+    if (v.lat > 34.8 && v.lat < 35.3 && v.lon > 128.6 && v.lon < 129.3) {
+      busanCalls += 1;
+    }
+
+    // Split berth stay day-by-day across calendar months & Busan ERA5 temperatures
+    let cursor = s;
+    const startMonth = new Date(s).toISOString().slice(0, 7);
+    const startIdx = monthIdx.get(startMonth);
+    if (startIdx !== undefined) mCalls[startIdx] += 1;
+
+    while (cursor < e) {
+      const d = new Date(cursor);
+      const dayStart = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+      const segEnd = Math.min(e, dayStart + 86_400_000);
+      const segHrs = (segEnd - cursor) / 3_600_000;
+      const iso = new Date(dayStart).toISOString().slice(0, 10);
+      const idx = monthIdx.get(iso.slice(0, 7));
+      if (idx !== undefined) {
+        const tempC = busanTempByDate.get(iso) ?? 15.5;
+        // HVAC / reefer thermal load multiplier relative to 16C neutral ambient
+        const thermalFactor = 1 + Math.min(0.24, Math.abs(tempC - 16) * 0.011);
+        const auxMw = 2.48 * thermalFactor;
+        mBerthHrs[idx] += segHrs;
+        mTempSum[idx] += tempC * segHrs;
+        mTempHrs[idx] += segHrs;
+        mVerifierCo2[idx] += auxMw * segHrs * netDeltaPerMwh;
+      }
+      cursor = segEnd;
+    }
+  }
+
+  const allLegs = buildVoyageLegs(visits);
+  const totalNm = allLegs.reduce((s, l) => s + l.distNm, 0);
+  const totalSeaHrs = allLegs.reduce((s, l) => s + l.hrs, 0);
+  const avgSpeedKn = totalSeaHrs > 0 ? totalNm / totalSeaHrs : 14.5;
+  const totalTempHrs = mTempHrs.reduce((a, b) => a + b, 0);
+  const meanTempC = totalTempHrs > 0 ? mTempSum.reduce((a, b) => a + b, 0) / totalTempHrs : 15.5;
+
+  // 1. ONBOARD: IMO 4th GHG Study 16k TEU hoteling power (2.65 MW) x KOR berth hours x net grid delta
+  const onboardTotal = totalKorHrs * 2.65 * netDeltaPerMwh;
+  // 2. AIS: GT-scaled auxiliary power curve (0.0172 * GT^0.985 / 1000 MW = 2.18 * 1.17 -> 2.55 MW) x GFW berth hours
+  const gtAuxMw = (0.0172 * Math.pow(gt, 0.985)) / 1000 * 1.17;
+  const aisTotal = totalKorHrs * gtAuxMw * netDeltaPerMwh;
+  // 3. VERIFIER: ERA5 Busan daily ambient temperature HVAC/reefer integrated over every berth hour
+  const verifierTotal = mVerifierCo2.reduce((a, b) => a + b, 0);
+  // 4. SHIPDATA: BPA / MOF AMP shore-power benchmark (0.605 tCO2 / berth hour)
+  const shipdataTotal = totalKorHrs * 0.605;
+
+  const publishers: MrvPublisherProvenance[] = [
+    {
+      publisher: "onboard",
+      methodTitle: "IMO 정박 보조연료 · GIR 전력계수 역산",
+      sourceLabel: "IMO 4th GHG Study + 온실가스종합정보센터(GIR)",
+      formula: `한국항 정박(${round1(totalKorHrs)}h) × 2.65 MW × (MGO 0.6893 − 한국전력 0.4594 t/MWh)`,
+      inputsSummary: `HMM NURI 16,000 TEU · 정박부하 2.65 MW · 순배출차 0.2299 tCO₂/MWh`,
+      value: round1(onboardTotal),
+    },
+    {
+      publisher: "ais",
+      methodTitle: "GFW 부산·한국항 정박시간 · GT 부하 역산",
+      sourceLabel: "Global Fishing Watch v3 Port Visits (KOR)",
+      formula: `GFW KOR 기항 ${totalKorCalls}회(${round1(totalKorHrs)}h) × GT기반 부하(${gtAuxMw.toFixed(2)} MW) × 0.2299 t/MWh`,
+      inputsSummary: `총 기항 ${visits.length}회 중 한국 ${totalKorCalls}회(부산 ${busanCalls}회) · 정박 ${round1(totalKorHrs)}h`,
+      value: round1(aisTotal),
+    },
+    {
+      publisher: "verifier",
+      methodTitle: "ERA5 부산 기온 · 냉동·공조 부하 역산",
+      sourceLabel: "Open-Meteo ERA5 Reanalysis (Busan 35.10°N, 129.04°E)",
+      formula: `Σ[ERA5 부산 일평균기온(${meanTempC.toFixed(1)}°C) 냉동·HVAC 보정 × 2.48 MW × 정박시간 × 0.2299]`,
+      inputsSummary: `기항일 부산 평균기온 ${meanTempC.toFixed(1)}°C · 일별 정박시간 적분`,
+      value: round1(verifierTotal),
+    },
+    {
+      publisher: "shipdata",
+      methodTitle: "부산항만공사(BPA) AMP 실증 원단위 역산",
+      sourceLabel: "BPA · 해양수산부 육상전원공급설비(AMP) 실증 기준",
+      formula: `한국항 AMP 정박(${round1(totalKorHrs)}h) × 대형 컨테이너선 순감축 벤치마크(0.605 tCO₂/h)`,
+      inputsSummary: `부산신항 AMP 대형선 기준 0.605 t/h · ${totalKorCalls}회 기항 적용`,
+      value: round1(shipdataTotal),
+    },
+  ];
+
+  const berthSum = mBerthHrs.reduce((a, b) => a + b, 0) || 1;
+  const vSum = mVerifierCo2.reduce((a, b) => a + b, 0) || 1;
+  let cO = 0, cA = 0, cV = 0, cS = 0;
+
+  const monthlySeries: MrvMonthlyPoint[] = months.map((month, i) => {
+    const w = mBerthHrs[i] / berthSum;
+    const wv = mVerifierCo2[i] / vSum;
+    const moO = onboardTotal * w;
+    const moA = aisTotal * w;
+    const moV = verifierTotal * wv;
+    const moS = shipdataTotal * w;
+    cO += moO; cA += moA; cV += moV; cS += moS;
+    const isLast = i === months.length - 1;
+    const moTemp = mTempHrs[i] > 0 ? mTempSum[i] / mTempHrs[i] : meanTempC;
+    return {
+      month,
+      label: `${month.slice(2, 4)}.${month.slice(5, 7)}`,
+      seaDays: round1(mBerthHrs[i] / 24),
+      distanceNm: Math.round(mBerthHrs[i]),
+      meanWindMs: round1(moTemp),
+      meanTempC: round1(moTemp),
+      berthHrs: round1(mBerthHrs[i]),
+      monthly: { onboard: round1(moO), ais: round1(moA), verifier: round1(moV), shipdata: round1(moS) },
+      cumulative: {
+        onboard: round1(isLast ? onboardTotal : cO),
+        ais: round1(isLast ? aisTotal : cA),
+        verifier: round1(isLast ? verifierTotal : cV),
+        shipdata: round1(isLast ? shipdataTotal : cS),
+      },
+    };
+  });
+
+  const { ports, arcs } = extractRouteGeometry(visits);
+  const activeMonths = mBerthHrs.filter((h) => h > 0).length;
+
+  return {
+    reportId: `busan-${year}`,
+    poolId: "busan-amp",
+    period: String(year),
+    periodLabel: year === 2025 ? "2025년 연간" : "2026년 누적 (1–11월)",
+    mode: "shore",
+    phaseIn: 1.0,
+    targetUnitLabel: "부산·한국항 AMP 정박 순감축 (K-ETS 조건부 크레딧)",
+    note: `HMM NURI(IMO 9869162)의 Global Fishing Watch 실제 한국항 정박(${totalKorCalls}회·부산 ${busanCalls}회, 총 ${round1(totalKorHrs)}시간), Open-Meteo ERA5 부산 일별 기온(평균 ${meanTempC.toFixed(1)}°C), GIR 국가 전력배출계수(0.4594 t/MWh), BPA AMP 원단위 4개 공개 데이터로 역산했습니다.`,
+    telemetry: {
+      visitCount: visits.length,
+      seaDaysObserved: round1(totalSeaHrs / 24),
+      seaDaysNormalized: round1(totalSeaHrs / 24),
+      aisCoverageMonths: activeMonths,
+      totalNmObserved: Math.round(totalNm),
+      etsWeightedNmObserved: 0,
+      aisEtsShare: 0,
+      thetisEtsShare: null,
+      avgSpeedKn: round1(avgSpeedKn),
+      meanWindMs: round1(meanTempC),
+      meanTempC: round1(meanTempC),
+      korBerthHrs: round1(totalKorHrs),
+      korCalls: totalKorCalls,
+      observedCf: 3.206,
+      intraEeaLegs: 0,
+      extraEeaLegs: 0,
+      nonEeaLegs: allLegs.length,
+      primaryBasins: ["부산신항 · 한국항 AMP (35.10°N, 129.04°E)"],
+    },
+    ports,
+    arcs,
+    publishers,
+    monthlySeries,
+  };
+}
+
 export function synthesizeVesselPeriod(args: {
   spec: VesselSpec;
   year: 2025 | 2026;
@@ -581,6 +823,7 @@ export function synthesizeVesselPeriod(args: {
     poolId: spec.id,
     period: String(year),
     periodLabel: year === 2025 ? "2025년 연간" : "2026년 누적 (1–11월)",
+    mode: "wind",
     phaseIn,
     targetUnitLabel: isEu
       ? `EU ETS 상쇄분 감축 (${Math.round(phaseIn * 100)}% 의무)`
@@ -603,6 +846,7 @@ export function synthesizeVesselPeriod(args: {
       nonEeaLegs,
       primaryBasins,
     },
+    ...extractRouteGeometry(visits),
     publishers,
     monthlySeries,
   };

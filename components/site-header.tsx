@@ -48,6 +48,7 @@ export function SiteHeader() {
   const demo = useDemo();
   const [searchOpen, setSearchOpen] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
+  const [walletError, setWalletError] = useState("");
   const [query, setQuery] = useState("");
 
   const results = useMemo(() => {
@@ -229,26 +230,56 @@ export function SiteHeader() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={walletOpen} onOpenChange={setWalletOpen}>
+      <Dialog open={walletOpen} onOpenChange={(open) => { setWalletOpen(open); if (!open) setWalletError(""); }}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>지갑 연결</DialogTitle>
+            <DialogTitle>지갑 연결 (Solana Devnet)</DialogTitle>
             <DialogDescription>
-              지갑 없이도 풀과 감축 확인을 볼 수 있습니다. 이 메뉴의 주소는 가정이고, 돈을 보내지 않습니다. SC CONNECTOR를 살 때는 테스트용 네트워크의 지갑 앱을 씁니다.
+              팬텀 또는 솔플레어를 연결하면 풀 투자·전송·포트폴리오 조회까지 한 번에 연동됩니다. 지갑 앱이 없으면 읽기 전용 체험 주소로 둘러볼 수 있습니다.
             </DialogDescription>
           </DialogHeader>
-          <Button
-            className="h-11 w-full rounded-md"
-            onClick={() => {
-              demo.connect();
-              setWalletOpen(false);
-            }}
-          >
-            가정 주소로 연결
-          </Button>
-          <p className="text-center text-[12px] text-muted-foreground">
-            바깥 지갑은 부르지 않습니다.
-          </p>
+          <div className="space-y-2">
+            <Button
+              className="h-11 w-full rounded-md"
+              onClick={async () => {
+                setWalletError("");
+                try {
+                  await demo.connectWallet("phantom");
+                  setWalletOpen(false);
+                } catch (err) {
+                  setWalletError(err instanceof Error ? err.message : "팬텀 연결에 실패했습니다.");
+                }
+              }}
+            >
+              팬텀(Phantom) 연결
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11 w-full rounded-md"
+              onClick={async () => {
+                setWalletError("");
+                try {
+                  await demo.connectWallet("solflare");
+                  setWalletOpen(false);
+                } catch (err) {
+                  setWalletError(err instanceof Error ? err.message : "솔플레어 연결에 실패했습니다.");
+                }
+              }}
+            >
+              솔플레어(Solflare) 연결
+            </Button>
+            <Button
+              variant="ghost"
+              className="h-10 w-full rounded-md text-muted-foreground"
+              onClick={() => {
+                demo.connect();
+                setWalletOpen(false);
+              }}
+            >
+              지갑 없이 읽기 전용 체험 주소로 둘러보기
+            </Button>
+          </div>
+          {walletError ? <p className="text-center text-[12px] text-hold">{walletError}</p> : null}
         </DialogContent>
       </Dialog>
     </header>

@@ -1,3 +1,4 @@
+import { checkRateLimit } from "@/lib/chain/rate-limit";
 import { PublicKey } from "@solana/web3.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -14,6 +15,8 @@ import { getPool } from "@/lib/data";
 import { loadMarket } from "@/lib/market/load";
 
 export async function POST(request: Request) {
+  const limited = checkRateLimit(request, "fund", 6);
+  if (limited) return limited;
   const body = await request.json() as { poolId?: string };
   if (!body.poolId) return Response.json({ error: "어느 배인지 없습니다." }, { status: 400 });
   const file = readChain();
@@ -37,7 +40,7 @@ export async function POST(request: Request) {
   const market = await loadMarket();
   const eua = market.eu.eurPerTonne;
   if (eua === null) return Response.json({ error: "배출권 경매가를 아직 받지 못했습니다." }, { status: 503 });
-  const carbon = carbonMonthBase(ship.allowanceSavingsT, eua);
+  const carbon = carbonMonthBase(ship.allowanceSavingsT, eua, market.fx.eurUsd);
   const deployer = loadKey("clearwake-deployer.json");
   const usdcMint = new PublicKey(file.usdcMint);
   const payerUsdc = getAssociatedTokenAddressSync(usdcMint, deployer.publicKey, false, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID);

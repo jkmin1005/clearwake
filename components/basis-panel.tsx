@@ -1,9 +1,10 @@
 import { cover, EUR_USD, EURIBOR_3M, EURIBOR_AS_OF, feeSources, fuelSources, fxSources, LEASE_APR, PLATFORM_FEE, programRaiseUsd, rateSources, shipBasis, SHIP_SPREAD, TOKEN_FACE_USD, unitSources, VLSFO_AS_OF, VLSFO_USD_PER_T } from "@/lib/basis";
 import { percent, usdWhole } from "@/lib/format";
 
-export function BasisPanel({ poolId, euaEur }: { poolId: string; euaEur: number | null }) {
+export function BasisPanel({ poolId, euaEur, eurUsd }: { poolId: string; euaEur: number | null; eurUsd?: number | null }) {
+  const fx = eurUsd ?? EUR_USD;
   const row = shipBasis[poolId];
-  const paid = row ? cover(poolId, euaEur) : null;
+  const paid = row ? cover(poolId, euaEur, fx) : null;
 
   return (
     <section id="근거" className="scroll-mt-24 space-y-8 text-[14px] leading-relaxed">
@@ -63,7 +64,7 @@ export function BasisPanel({ poolId, euaEur }: { poolId: string; euaEur: number 
             2025년 배출권 절감{" "}
             {paid.etsUsd === null
               ? "경매가를 아직 받지 못했습니다."
-              : `${usdWhole(paid.etsUsd)} (절감 톤 × 오늘 경매가 × ${EUR_USD}).`}
+              : `${usdWhole(paid.etsUsd)} (절감 톤 × 오늘 경매가 × ${fx.toFixed(4)}).`}
           </p>
           <p>
             한 해 리스료 {usdWhole(paid.leaseUsd)} = 모집액 × {percent(LEASE_APR, 2)}.
