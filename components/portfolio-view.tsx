@@ -8,7 +8,7 @@ import { PoolMark } from "@/components/marks";
 import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { getPool } from "@/lib/data";
-import { useDemo } from "@/lib/demo-state";
+import { useWallet } from "@/lib/wallet";
 import { truncateAddress, usd, usdCompact } from "@/lib/format";
 import { shortLabel } from "@/lib/labels";
 import { explorerTx } from "@/lib/chain/program";
@@ -53,12 +53,12 @@ function fromMicro(raw: string | bigint | number): number {
 }
 
 export function PortfolioView() {
-  const demo = useDemo();
+  const wallet = useWallet();
   const connection = useMemo(() => new Connection("https://api.devnet.solana.com", "confirmed"), []);
   const [chains, setChains] = useState<ChainSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [walletBalances, setWalletBalances] = useState<{ owner: string; map: Record<string, number> }>({ owner: "", map: {} });
-  const [walletError, setWalletError] = useState("");
+  const [solBalance, setSolBalance] = useState<{ owner: string; sol: number }>({ owner: "", sol: 0 });
 
   useEffect(() => {
     let cancel = false;
@@ -80,30 +80,37 @@ export function PortfolioView() {
   }, []);
 
   useEffect(() => {
-    if (!demo.isRealWallet || !demo.address || chains.length === 0) return;
+    if (!wallet.connected || !wallet.address || chains.length === 0) return;
     let cancel = false;
-    const ownerAddr = demo.address;
+    const ownerAddr = wallet.address;
     const owner = new PublicKey(ownerAddr);
-    Promise.all(
-      chains.map(async (c) => {
-        try {
-          const mint = new PublicKey(c.shareMint);
-          const ata = getAssociatedTokenAddressSync(mint, owner, false, TOKEN_2022_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID);
-          const bal = await connection.getTokenAccountBalance(ata);
-          return [c.poolId, Number(bal.value.amount) / 1_000_000] as const;
-        } catch {
-          return [c.poolId, 0] as const;
-        }
-      }),
-    ).then((entries) => {
-      if (!cancel) setWalletBalances({ owner: ownerAddr, map: Object.fromEntries(entries) });
+    Promise.all([
+      connection.getBalance(owner).catch(() => 0),
+      Promise.all(
+        chains.map(async (c) => {
+          try {
+            const mint = new PublicKey(c.shareMint);
+            const ata = getAssociatedTokenAddressSync(mint, owner, false, TOKEN_2022_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID);
+            const bal = await connection.getTokenAccountBalance(ata);
+            return [c.poolId, Number(bal.value.amount) / 1_000_000] as const;
+          } catch {
+            return [c.poolId, 0] as const;
+          }
+        }),
+      ),
+    ]).then(([lamports, entries]) => {
+      if (!cancel) {
+        setSolBalance({ owner: ownerAddr, sol: lamports / 1_000_000_000 });
+        setWalletBalances({ owner: ownerAddr, map: Object.fromEntries(entries) });
+      }
     });
     return () => {
       cancel = true;
     };
-  }, [demo.isRealWallet, demo.address, chains, connection]);
+  }, [wallet.connected, wallet.address, chains, connection]);
 
-  const balances = demo.isRealWallet && demo.address && walletBalances.owner === demo.address ? walletBalances.map : {};
+  const balances = wallet.connected && wallet.address && walletBalances.owner === wallet.address ? walletBalances.map : {};
+  const currentSol = wallet.connected && wallet.address && solBalance.owner === wallet.address ? solBalance.sol : null;
 
   const userTotalUsd = Object.values(balances).reduce((a, b) => a + b, 0);
   const protocolTvlUsd = chains.reduce((sum, c) => sum + fromMicro(c.state.deposits), 0);
@@ -148,55 +155,38 @@ export function PortfolioView() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {demo.isRealWallet && demo.address ? (
+          {wallet.connected && wallet.address ? (
             <>
               <span className="rounded-md bg-muted px-3 py-2 text-[13px] font-medium tabular-nums">
-                {demo.walletKind === "phantom" ? "Phantom" : "Solflare"} · {truncateAddress(demo.address)}
+                {wallet.walletLabel} · {truncateAddress(wallet.address)}
+                {currentSol !== null ? ` (${currentSol.toFixed(3)} SOL)` : ""}
               </span>
-              <Button variant="outline" size="sm" onClick={() => demo.disconnect()}>
-                연결 해제
+              <Button variant="outline" size="sm" onClick={() => void wallet.disconnect()}>
+                로그아웃
               </Button>
             </>
+          ) : wallet.authenticated ? (
+            <Button size="sm" disabled={wallet.creatingWallet} onClick={() => void wallet.createEmbeddedWallet()}>
+              {wallet.creatingWallet ? "지갑 생성 중…" : "Solana 내장 지갑 생성"}
+            </Button>
           ) : (
             <>
-              <Button
-                size="sm"
-                onClick={async () => {
-                  setWalletError("");
-                  try {
-                    await demo.connectWallet("phantom");
-                  } catch (e) {
-                    setWalletError(e instanceof Error ? e.message : "팬텀 연결 실패");
-                  }
-                }}
-              >
-                팬텀 지갑으로 내 잔액 보기
+              <Button size="sm" className="bg-wake text-white hover:bg-wake/90" disabled={!wallet.ready} onClick={() => wallet.login()}>
+                Privy 로그인 · 내 잔액 보기
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={async () => {
-                  setWalletError("");
-                  try {
-                    await demo.connectWallet("solflare");
-                  } catch (e) {
-                    setWalletError(e instanceof Error ? e.message : "솔플레어 연결 실패");
-                  }
-                }}
-              >
-                솔플레어
+              <Button size="sm" variant="outline" disabled={!wallet.ready} onClick={() => wallet.connectExternal()}>
+                외부 지갑 연결
               </Button>
             </>
           )}
         </div>
       </div>
-      {walletError ? <p className="mt-2 text-[13px] text-hold">{walletError}</p> : null}
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Summary
-          label={demo.isRealWallet ? "내 Devnet 보유 평가액" : "Devnet 전체 예치금 (TVL)"}
-          value={usd(demo.isRealWallet ? userTotalUsd : protocolTvlUsd, 2)}
-          sub={demo.isRealWallet ? "액면 1 USDC 기준" : `발행 증서 ${protocolShares.toLocaleString("en-US", { maximumFractionDigits: 2 })}개`}
+          label={wallet.connected ? "내 Devnet 보유 평가액" : "Devnet 전체 예치금 (TVL)"}
+          value={usd(wallet.connected ? userTotalUsd : protocolTvlUsd, 2)}
+          sub={wallet.connected ? "액면 1 USDC 기준" : `발행 증서 ${protocolShares.toLocaleString("en-US", { maximumFractionDigits: 2 })}개`}
         />
         <Summary
           label="Devnet 온체인 풀"
@@ -224,7 +214,7 @@ export function PortfolioView() {
             <thead className="text-[12px] text-muted-foreground">
               <tr>
                 <th className="py-2 font-medium">풀</th>
-                <th className="py-2 font-medium">{demo.isRealWallet ? "내 보유 증서" : "풀 총 예치 (Devnet)"}</th>
+                <th className="py-2 font-medium">{wallet.connected ? "내 보유 증서" : "풀 총 예치 (Devnet)"}</th>
                 <th className="py-2 font-medium">월 리스 기준</th>
                 <th className="py-2 font-medium">라벨</th>
                 <th className="py-2 font-medium">감축 검증 ({chains[0] ? "최근 회차" : ""})</th>
@@ -252,7 +242,7 @@ export function PortfolioView() {
                       </Link>
                     </td>
                     <td className="py-3.5 tabular-nums">
-                      {demo.isRealWallet
+                      {wallet.connected
                         ? `${myBal.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${pool.token}`
                         : `${usd(poolDeposits, 2)}`}
                     </td>

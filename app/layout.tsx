@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { PrivyProviders } from "@/components/privy-providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -31,13 +32,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-wake/20 selection:text-foreground">
-        <TooltipProvider>
-          <Suspense fallback={<div className="h-16 border-b border-border" />}>
-            <SiteHeader />
-          </Suspense>
-          <main className="flex-1">{children}</main>
-          <SiteFooter />
-        </TooltipProvider>
+        <PrivyProviders>
+          <TooltipProvider>
+            <Suspense fallback={<div className="h-16 border-b border-border" />}>
+              <SiteHeader />
+            </Suspense>
+            <main className="flex-1">{children}</main>
+            <SiteFooter />
+          </TooltipProvider>
+        </PrivyProviders>
       </body>
     </html>
   );

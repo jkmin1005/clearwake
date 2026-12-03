@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, Moon, Search, Sun, Wallet } from "lucide-react";
+import { Check, ChevronDown, Copy, LogOut, Menu, Moon, Plus, Search, Sun, Wallet } from "lucide-react";
 import { cn } from "cn";
 import { pools, reports } from "@/lib/data";
 import { useDemo } from "@/lib/demo-state";
+import { useWallet } from "@/lib/wallet";
 import { truncateAddress } from "@/lib/format";
 import { LogoMark } from "@/components/marks";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -46,9 +48,9 @@ function isActive(pathname: string, href: string) {
 export function SiteHeader() {
   const pathname = usePathname();
   const demo = useDemo();
+  const wallet = useWallet();
   const [searchOpen, setSearchOpen] = useState(false);
-  const [walletOpen, setWalletOpen] = useState(false);
-  const [walletError, setWalletError] = useState("");
+  const [copied, setCopied] = useState(false);
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -75,6 +77,24 @@ export function SiteHeader() {
     });
     return { poolHits: poolHits.slice(0, 7), reportHits: reportHits.slice(0, 6) };
   }, [query]);
+
+  async function copyAddress() {
+    if (!wallet.address) return;
+    try {
+      await navigator.clipboard.writeText(wallet.address);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore clipboard errors
+    }
+  }
+
+  const isSignedIn = wallet.authenticated || wallet.connected;
+  const buttonLabel = wallet.address
+    ? `${wallet.walletLabel} · ${truncateAddress(wallet.address)}`
+    : wallet.userLabel
+      ? wallet.userLabel
+      : "로그인 · 지갑 연결";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-xl">
@@ -157,23 +177,81 @@ export function SiteHeader() {
           >
             {demo.theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
           </Button>
-          <Button
-            className={cn(
-              "hidden h-9 rounded-lg px-3.5 text-[13px] font-medium sm:inline-flex",
-              demo.isRealWallet && "bg-wake text-white hover:bg-wake/90",
-            )}
-            onClick={() => (demo.connected ? demo.disconnect() : setWalletOpen(true))}
-          >
-            <Wallet className="size-3.5" />
-            {demo.connected && demo.address ? (
-              <span className="font-mono text-[12px]">
-                {demo.walletKind === "phantom" ? "Phantom · " : demo.walletKind === "solflare" ? "Solflare · " : ""}
-                {truncateAddress(demo.address)}
-              </span>
-            ) : (
-              "지갑 연결"
-            )}
-          </Button>
+
+          {isSignedIn ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className="hidden h-9 items-center gap-1.5 rounded-lg bg-wake px-3.5 text-[12.5px] font-medium text-white transition-colors hover:bg-wake/90 sm:inline-flex"
+              >
+                <Wallet className="size-3.5" />
+                <span className="max-w-[170px] truncate font-mono">{buttonLabel}</span>
+                <ChevronDown className="size-3.5 opacity-80" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="min-w-60">
+                {wallet.userLabel ? (
+                  <div className="px-2.5 py-1.5 text-[11.5px] text-muted-foreground">
+                    {wallet.userLabel}
+                  </div>
+                ) : null}
+                {wallet.address ? (
+                  <DropdownMenuItem onClick={() => void copyAddress()}>
+                    {copied ? <Check className="mr-2 size-3.5 text-ok" /> : <Copy className="mr-2 size-3.5" />}
+                    {copied ? "주소 복사됨" : `주소 복사 (${truncateAddress(wallet.address)})`}
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem
+                    disabled={wallet.creatingWallet}
+                    onClick={() => void wallet.createEmbeddedWallet()}
+                  >
+                    <Plus className="mr-2 size-3.5" />
+                    {wallet.creatingWallet ? "지갑 생성 중…" : "Solana 내장 지갑 생성"}
+                  </DropdownMenuItem>
+                )}
+                {wallet.wallets.length > 1 ? (
+                  <>
+                    <DropdownMenuSeparator />
+                    {wallet.wallets.map((w) => (
+                      <DropdownMenuItem
+                        key={w.address}
+                        onClick={() => wallet.selectWallet(w.address)}
+                      >
+                        <span className="flex w-full items-center justify-between gap-2 text-[12px]">
+                          <span>{w.standardWallet.name === "Privy" ? "Privy 지갑" : w.standardWallet.name}</span>
+                          <span className="font-mono text-muted-foreground">
+                            {truncateAddress(w.address)}
+                            {wallet.address === w.address ? " ✓" : ""}
+                          </span>
+                        </span>
+                      </DropdownMenuItem>
+                    ))}
+                  </>
+                ) : null}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem render={<Link href="/portfolio" />}>
+                  포트폴리오 · 보유 잔액
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => wallet.connectExternal()}>
+                  <Wallet className="mr-2 size-3.5" />
+                  외부 지갑 추가 연결
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => void wallet.disconnect()}>
+                  <LogOut className="mr-2 size-3.5" />
+                  로그아웃
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <Button
+              className="hidden h-9 rounded-lg bg-wake px-3.5 text-[13px] font-medium text-white hover:bg-wake/90 sm:inline-flex"
+              disabled={!wallet.ready}
+              onClick={() => wallet.login()}
+            >
+              <Wallet className="size-3.5" />
+              로그인 · 지갑 연결
+            </Button>
+          )}
+
           <Sheet>
             <SheetTrigger
               className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-card hover:bg-muted lg:hidden"
@@ -208,13 +286,25 @@ export function SiteHeader() {
                   온체인 이상값 검증 시뮬레이션
                 </Link>
               </nav>
-              <div className="mt-auto p-4">
-                <Button
-                  className="h-10 w-full rounded-lg"
-                  onClick={() => (demo.connected ? demo.disconnect() : setWalletOpen(true))}
-                >
-                  {demo.connected && demo.address ? truncateAddress(demo.address) : "지갑 연결"}
-                </Button>
+              <div className="mt-auto space-y-2 p-4">
+                {isSignedIn ? (
+                  <>
+                    <p className="truncate rounded-lg bg-muted px-3 py-2 font-mono text-[12px]">
+                      {buttonLabel}
+                    </p>
+                    <Button variant="outline" className="h-10 w-full rounded-lg" onClick={() => void wallet.disconnect()}>
+                      로그아웃
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    className="h-10 w-full rounded-lg bg-wake text-white hover:bg-wake/90"
+                    disabled={!wallet.ready}
+                    onClick={() => wallet.login()}
+                  >
+                    로그인 · 지갑 연결
+                  </Button>
+                )}
               </div>
             </SheetContent>
           </Sheet>
@@ -276,59 +366,6 @@ export function SiteHeader() {
               </ul>
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={walletOpen} onOpenChange={(open) => { setWalletOpen(open); if (!open) setWalletError(""); }}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>지갑 연결 (Solana Devnet)</DialogTitle>
-            <DialogDescription>
-              팬텀 또는 솔플레어를 연결하면 풀 매입·증서 전송·포트폴리오 잔액이 즉시 연동됩니다. 지갑 앱이 없으면 읽기 전용 체험 모드로 둘러볼 수 있습니다.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-2">
-            <Button
-              className="h-11 w-full rounded-lg bg-wake text-white hover:bg-wake/90"
-              onClick={async () => {
-                setWalletError("");
-                try {
-                  await demo.connectWallet("phantom");
-                  setWalletOpen(false);
-                } catch (err) {
-                  setWalletError(err instanceof Error ? err.message : "팬텀 연결에 실패했습니다.");
-                }
-              }}
-            >
-              팬텀(Phantom) 연결
-            </Button>
-            <Button
-              variant="outline"
-              className="h-11 w-full rounded-lg"
-              onClick={async () => {
-                setWalletError("");
-                try {
-                  await demo.connectWallet("solflare");
-                  setWalletOpen(false);
-                } catch (err) {
-                  setWalletError(err instanceof Error ? err.message : "솔플레어 연결에 실패했습니다.");
-                }
-              }}
-            >
-              솔플레어(Solflare) 연결
-            </Button>
-            <Button
-              variant="ghost"
-              className="h-10 w-full rounded-lg text-muted-foreground"
-              onClick={() => {
-                demo.connect();
-                setWalletOpen(false);
-              }}
-            >
-              지갑 없이 읽기 전용 모드로 둘러보기
-            </Button>
-          </div>
-          {walletError ? <p className="text-center text-[12px] text-hold">{walletError}</p> : null}
         </DialogContent>
       </Dialog>
     </header>

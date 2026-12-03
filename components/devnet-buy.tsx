@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Wallet } from "lucide-react";
 import { Connection, PublicKey, Transaction } from "@solana/web3.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -14,7 +14,7 @@ import {
 } from "@solana/spl-token";
 import { UsdcMark } from "@/components/marks";
 import { useChain } from "@/components/use-chain";
-import { useDemo } from "@/lib/demo-state";
+import { useWallet } from "@/lib/wallet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { truncateAddress } from "@/lib/format";
@@ -31,9 +31,8 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
   const chain = useChain(poolId);
   const connection = useMemo(() => new Connection("https://api.devnet.solana.com", "confirmed"), []);
   const [pay, setPay] = useState("");
-  const demo = useDemo();
-  const wallet = demo.isRealWallet && demo.address ? demo.address : "";
-  const provider = demo.isRealWallet ? demo.provider : null;
+  const privyWallet = useWallet();
+  const wallet = privyWallet.address ?? "";
   const [held, setHeld] = useState<bigint | null>(null);
   const [sendTo, setSendTo] = useState("");
   const [sendAmount, setSendAmount] = useState("");
@@ -41,21 +40,13 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [txLink, setTxLink] = useState("");
+  const [copied, setCopied] = useState(false);
   const live = chain.data;
   const amount = Number(pay);
   const base = Number.isFinite(amount) && amount > 0 ? BigInt(Math.round(amount * 1_000_000)) : ZERO;
   const shares = base > ZERO ? netShares(base) : ZERO;
   const verified = live?.report.status === 1 && !live.report.paused;
   const funded = Boolean(live?.month);
-
-  async function connect(kind: "phantom" | "solflare") {
-    setError("");
-    try {
-      await demo.connectWallet(kind);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "지갑 연결에 실패했습니다.");
-    }
-  }
 
   useEffect(() => {
     if (!wallet || !live) return;
@@ -73,6 +64,17 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
     };
   }, [wallet, live, connection]);
 
+  async function copyWalletAddress() {
+    if (!wallet) return;
+    try {
+      await navigator.clipboard.writeText(wallet);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore
+    }
+  }
+
   async function faucet() {
     if (!wallet) return;
     setBusy(true);
@@ -83,9 +85,13 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ wallet }),
       });
-      const body = await response.json() as { error?: string; explorer?: string };
+      const body = await response.json() as { error?: string; explorer?: string; gasFunded?: boolean };
       if (!response.ok) throw new Error(body.error ?? "테스트 USDC 지급에 실패했습니다.");
-      setNote("체험 KYC 인증 및 테스트 USDC 1,000개 지급이 완료되었습니다.");
+      setNote(
+        body.gasFunded
+          ? "체험 KYC 인증, 테스트 USDC 1,000개 및 가스비(0.02 SOL) 지급이 완료되었습니다."
+          : "체험 KYC 인증 및 테스트 USDC 1,000개 지급이 완료되었습니다.",
+      );
       setTxLink(body.explorer ?? "");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "테스트 USDC 지급에 실패했습니다.");
@@ -94,8 +100,13 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
     }
   }
 
+  async function sendSigned(tx: Transaction) {
+    const signature = await privyWallet.signAndSend(tx, connection);
+    setTxLink(explorerTx(signature));
+  }
+
   async function invest() {
-    if (!live || !provider || !wallet || base <= ZERO) return;
+    if (!live || !wallet || base <= ZERO) return;
     setBusy(true);
     setError("");
     try {
@@ -120,7 +131,7 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
           amount: base,
         }),
       );
-      await signAndSend(tx);
+      await sendSigned(tx);
       setNote(`${amount.toLocaleString("ko-KR")} USDC 예치가 완료되었습니다. 수수료 0.30% 차감 후 ${coins(shares)} ${token} 증서가 발행되었습니다.`);
       chain.reload();
     } catch (reason) {
@@ -131,7 +142,7 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
   }
 
   async function transferShares() {
-    if (!live || !provider || !wallet) return;
+    if (!live || !wallet) return;
     let destination: PublicKey;
     try {
       destination = new PublicKey(sendTo.trim());
@@ -153,7 +164,7 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
         const open = new Transaction().add(
           createAssociatedTokenAccountIdempotentInstruction(owner, dest, destination, shareMint, TOKEN_2022_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID),
         );
-        await signAndSend(open);
+        await sendSigned(open);
       }
       const tx = new Transaction().add(
         await createTransferCheckedWithTransferHookInstruction(
@@ -169,7 +180,7 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
           TOKEN_2022_PROGRAM_ID,
         ),
       );
-      await signAndSend(tx);
+      await sendSigned(tx);
       setNote("KYC 허용 지갑으로 증서 전송이 완료되었습니다.");
       chain.reload();
     } catch (reason) {
@@ -202,7 +213,7 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
   }
 
   async function claim() {
-    if (!live || !provider || !wallet || !live.month) return;
+    if (!live || !wallet || !live.month) return;
     setBusy(true);
     setError("");
     try {
@@ -229,7 +240,7 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
           period: live.payoutPeriod,
         }),
       );
-      await signAndSend(tx);
+      await sendSigned(tx);
       setNote("보유 증서 비율에 따라 이번 회차 배분금이 지갑으로 수령되었습니다.");
       chain.reload();
     } catch (reason) {
@@ -237,17 +248,6 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
     } finally {
       setBusy(false);
     }
-  }
-
-  async function signAndSend(tx: Transaction) {
-    if (!provider) return;
-    const latest = await connection.getLatestBlockhash("confirmed");
-    tx.feePayer = new PublicKey(wallet);
-    tx.recentBlockhash = latest.blockhash;
-    const signed = await provider.signTransaction(tx);
-    const signature = await connection.sendRawTransaction(signed.serialize());
-    await connection.confirmTransaction({ signature, ...latest }, "confirmed");
-    setTxLink(explorerTx(signature));
   }
 
   return (
@@ -334,22 +334,50 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
       </p>
 
       {!wallet ? (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button className="h-10 rounded-lg bg-wake text-white hover:bg-wake/90" onClick={() => void connect("phantom")}>
-            Phantom 연결
-          </Button>
-          <Button variant="outline" className="h-10 rounded-lg" onClick={() => void connect("solflare")}>
-            Solflare 연결
+        <div className="mt-4 space-y-2">
+          {privyWallet.authenticated ? (
+            <Button
+              className="h-10 w-full rounded-lg bg-wake text-white hover:bg-wake/90"
+              disabled={privyWallet.creatingWallet}
+              onClick={() => void privyWallet.createEmbeddedWallet()}
+            >
+              <Wallet className="size-4" />
+              {privyWallet.creatingWallet ? "Solana 지갑 생성 중…" : "Solana 내장 지갑 생성하기"}
+            </Button>
+          ) : (
+            <Button
+              className="h-10 w-full rounded-lg bg-wake text-white hover:bg-wake/90"
+              disabled={!privyWallet.ready}
+              onClick={() => privyWallet.login()}
+            >
+              <Wallet className="size-4" />
+              Privy 로그인 · 지갑 연결
+            </Button>
+          )}
+          <Button
+            variant="outline"
+            className="h-9 w-full rounded-lg text-[12.5px]"
+            disabled={!privyWallet.ready}
+            onClick={() => privyWallet.connectExternal()}
+          >
+            Phantom · Solflare 직접 연결
           </Button>
         </div>
       ) : (
         <div className="mt-4 space-y-2.5">
           <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-1.5 text-[11.5px]">
-            <span className="text-muted-foreground">연결 지갑</span>
-            <span className="font-mono font-medium">{truncateAddress(wallet)}</span>
+            <span className="text-muted-foreground">{privyWallet.walletLabel}</span>
+            <button
+              type="button"
+              onClick={() => void copyWalletAddress()}
+              className="inline-flex items-center gap-1 font-mono font-medium hover:text-wake"
+            >
+              {truncateAddress(wallet)}
+              {copied ? <Check className="size-3 text-ok" /> : <Copy className="size-3 text-muted-foreground" />}
+            </button>
           </div>
           <Button variant="outline" className="h-9 w-full rounded-lg text-[12.5px]" disabled={busy} onClick={() => void faucet()}>
-            체험 KYC 인증 · 테스트 USDC 받기
+            체험 KYC 인증 · 테스트 USDC &amp; 가스비 받기
           </Button>
           <Button className="h-10 w-full rounded-lg bg-wake text-white hover:bg-wake/90" disabled={busy || !live || base <= ZERO} onClick={() => void invest()}>
             증서 매입하기
@@ -392,7 +420,7 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
       )}
 
       <p className="mt-3 text-[11px] leading-4 text-muted-foreground">
-        지갑 네트워크를 Solana Devnet으로 설정해 주세요. 체험용 테스트 USDC로 매입·전송·배분 전 과정을 테스트할 수 있습니다.
+        Privy 이메일·소셜 로그인 시 Solana Devnet 내장 지갑이 자동 생성되며, Phantom·Solflare 외부 지갑도 바로 연결할 수 있습니다.
       </p>
       {note ? <p className="mt-2 rounded-lg bg-wake-soft px-2.5 py-1.5 text-[12px] text-wake">{note}</p> : null}
       {txLink ? (

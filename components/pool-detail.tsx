@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getPool, reportsForPool } from "@/lib/data";
 import { useDemo } from "@/lib/demo-state";
+import { useWallet } from "@/lib/wallet";
 import { PLATFORM_FEE } from "@/lib/basis";
 import { percent, tonnes, usd, usdWhole } from "@/lib/format";
 import { legalParagraphs } from "@/lib/labels";
@@ -45,6 +46,7 @@ function serverTab() {
 export function PoolDetail({ poolId }: { poolId: string }) {
   const pool = getPool(poolId);
   const demo = useDemo();
+  const wallet = useWallet();
   const queryTab = useSyncExternalStore(subscribeTab, readTab, serverTab);
   const [pickedTab, setPickedTab] = useState<string | null>(null);
   const tab = pickedTab ?? queryTab;
@@ -127,10 +129,10 @@ export function PoolDetail({ poolId }: { poolId: string }) {
               onPay={setPay}
               detailsOpen={detailsOpen}
               onToggleDetails={() => setDetailsOpen((value) => !value)}
-              connected={demo.connected}
+              connected={wallet.connected}
               paused={paused}
               ordered={ordered}
-              onConnect={() => demo.connect()}
+              onConnect={() => wallet.login()}
               onOrder={() => setOrdered(true)}
             />
             )}
@@ -250,10 +252,10 @@ export function PoolDetail({ poolId }: { poolId: string }) {
             onPay={setPay}
             detailsOpen={detailsOpen}
             onToggleDetails={() => setDetailsOpen((value) => !value)}
-            connected={demo.connected}
+            connected={wallet.connected}
             paused={paused}
             ordered={ordered}
-            onConnect={() => demo.connect()}
+            onConnect={() => wallet.login()}
             onOrder={() => setOrdered(true)}
           />
           )}

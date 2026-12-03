@@ -11,6 +11,11 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@privy-io/react-auth": "^3.52.2",
+    "@solana-program/memo": "^0.16.0",
+    "@solana-program/system": "^0.16.0",
+    "@solana-program/token": "^0.18.0",
+    "@solana/kit": "^8.6.0",
     "@solana/spl-token": "^0.4.14",
     "@solana/web3.js": "^1.98.4",
     "class-variance-authority": "^0.7.1",
