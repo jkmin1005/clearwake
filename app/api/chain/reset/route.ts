@@ -8,7 +8,7 @@ export async function POST(request: Request) {
   const limited = checkRateLimit(request, "reset", 12);
   if (limited) return limited;
   const body = await request.json() as { poolId?: string; period?: number };
-  if (!body.poolId) return Response.json({ error: "어느 배인지 없습니다." }, { status: 400 });
+  if (!body.poolId) return Response.json({ error: "대상 선박 풀을 지정해 주세요." }, { status: 400 });
   const file = readChain();
   const pool = chainPool(file, body.poolId);
   const period = body.period ?? pool.payoutPeriod;
@@ -28,7 +28,7 @@ export async function POST(request: Request) {
       report: next ? decodeReport(next.data) : null,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "원래 값으로 되돌리지 못했습니다.";
+    const message = error instanceof Error ? error.message : "정상값 복원에 실패했습니다.";
     return Response.json({ error: message.slice(0, 400) }, { status: 500 });
   }
 }

@@ -14,7 +14,7 @@ export async function GET(request: Request) {
 
   if (reportId) {
     const hit = getMrvSynthesis(reportId);
-    if (!hit) return Response.json({ error: "해당 MRV 합성 보고가 없습니다." }, { status: 404 });
+    if (!hit) return Response.json({ error: "해당 감축 검증 보고를 찾을 수 없습니다." }, { status: 404 });
     return Response.json({
       version: dataset.version,
       generatedAt: dataset.generatedAt,

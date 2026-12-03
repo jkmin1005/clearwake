@@ -39,14 +39,14 @@ export function useChain(poolId: string, period?: number) {
     fetch(`/api/chain?${query.toString()}`)
       .then(async (response) => {
         const body = await response.json() as ChainView & { error?: string };
-        if (!response.ok || !body.ready) throw new Error(body.error ?? "테스트용 네트워크 기록을 읽지 못했습니다.");
+        if (!response.ok || !body.ready) throw new Error(body.error ?? "온체인 풀 상태를 불러오지 못했습니다.");
         return body;
       })
       .then((body) => {
         if (!cancel) setData(body);
       })
       .catch((reason: unknown) => {
-        if (!cancel) setError(reason instanceof Error ? reason.message : "테스트용 네트워크 기록을 읽지 못했습니다.");
+        if (!cancel) setError(reason instanceof Error ? reason.message : "온체인 풀 상태를 불러오지 못했습니다.");
       });
     return () => {
       cancel = true;

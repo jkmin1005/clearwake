@@ -11,16 +11,16 @@ const columns = [
     links: [
       { href: "/pools", label: "설비 풀 전체" },
       { href: "/pools/busan-amp", label: "부산항 AMP (HMM NURI)" },
-      { href: "/oracle", label: "MRV 오라클" },
+      { href: "/oracle", label: "감축 검증" },
       { href: "/portfolio", label: "포트폴리오 · Devnet" },
     ],
   },
   {
-    title: "검증 · API",
+    title: "검증 · 데이터",
     links: [
-      { href: "/oracle/sc-2026", label: "온체인 오라클 시연" },
-      { href: "/api/mrv", label: "MRV 역산 JSON API", external: true },
-      { href: "/api/market", label: "실시간 시세·AIS API", external: true },
+      { href: "/oracle/sc-2026", label: "이상값 검증 시뮬레이션" },
+      { href: "/api/mrv", label: "감축 검증 원천 데이터", external: true },
+      { href: "/api/market", label: "실시간 시세·운항 데이터", external: true },
       { href: "/pools/sc-connector?tab=basis", label: "금리·설치비 산출 근거" },
     ],
   },
@@ -46,12 +46,12 @@ export function SiteFooter() {
             <span className="text-[15px] font-semibold tracking-tight">Clearwake</span>
           </div>
           <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
-            선박 탈탄소 설비 리스 현금흐름과 4-출처 공개 데이터(EMSA THETIS · GFW AIS · Open-Meteo ERA5 · GIR) 기반 MRV 오라클을 Solana Token-2022로 연결합니다.
+            선박 탈탄소 설비의 리스 현금흐름과 4개 독립 공공 데이터(배출 공식 보고·위성 항적·해상 기상·전력 배출 기준) 기반 감축 검증을 온체인으로 연결합니다.
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1">
               <span className="size-1.5 rounded-full bg-ok" />
-              Solana Devnet · Token-2022 KYC
+              Solana Devnet · KYC 인증 전송
             </span>
             {chain.data ? (
               <a

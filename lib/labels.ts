@@ -192,8 +192,8 @@ export function legalParagraphs(pool: Pool): { heading: string; body: string }[]
       body: "4개 독립 출처 간 편차가 기준(±15%)을 초과하거나 이상값이 감지되면 해당 회차의 리스료와 탄소 몫 배분이 함께 자동 보류됩니다. 증서의 기본 권리는 소멸하지 않습니다.",
     },
     {
-      heading: "증서 이전 제한 (KYC Transfer Hook)",
-      body: "Solana Token-2022 Transfer Hook을 통해 본인 확인(KYC)이 허용된 지갑 간에만 증서 이전이 가능하도록 온체인에서 제어합니다.",
+      heading: "증서 이전 제한 (KYC 인증)",
+      body: "온체인 KYC 전송 제한 기능을 통해 본인 확인이 완료된 지갑 간에만 증서 이전이 가능하도록 제어합니다.",
     },
   ];
 }

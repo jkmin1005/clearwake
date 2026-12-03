@@ -18,24 +18,24 @@ export async function POST(request: Request) {
   const limited = checkRateLimit(request, "fund", 6);
   if (limited) return limited;
   const body = await request.json() as { poolId?: string };
-  if (!body.poolId) return Response.json({ error: "어느 배인지 없습니다." }, { status: 400 });
+  if (!body.poolId) return Response.json({ error: "대상 선박 풀을 지정해 주세요." }, { status: 400 });
   const file = readChain();
   const pool = chainPool(file, body.poolId);
   const ship = getPool(body.poolId);
   const meta = pool.reports[String(pool.payoutPeriod)];
-  if (!meta || !ship) return Response.json({ error: "나눔에 쓸 보고가 없습니다." }, { status: 404 });
+  if (!meta || !ship) return Response.json({ error: "배분에 사용할 검증 보고를 찾을 수 없습니다." }, { status: 404 });
   const report = new PublicKey(meta.address);
   const info = await connection().getAccountInfo(report);
   if (!info) return Response.json({ error: "보고를 찾지 못했습니다." }, { status: 404 });
   const decoded = decodeReport(info.data);
   if (decoded.status !== 1 || decoded.paused) {
     return Response.json({
-      error: "감축 확인이 보류이거나 아직 모이는 중이라 이번 달 나눔을 열 수 없습니다. 계산이 서로 너무 멀면 나눔은 멈춥니다.",
+      error: "감축 검증이 보류되었거나 집계 중이어서 이번 회차 배분을 열 수 없습니다.",
     }, { status: 409 });
   }
   const [month] = monthPda(pool.id, pool.payoutPeriod);
   const existing = await connection().getAccountInfo(month);
-  if (existing) return Response.json({ error: "이번 달 나눔은 이미 넣어 두었습니다." }, { status: 409 });
+  if (existing) return Response.json({ error: "이번 회차 배분금은 이미 예치되어 있습니다." }, { status: 409 });
 
   const market = await loadMarket();
   const eua = market.eu.eurPerTonne;
@@ -74,9 +74,9 @@ export async function POST(request: Request) {
       eua,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "가정한 리스료를 넣지 못했습니다.";
+    const message = error instanceof Error ? error.message : "월 배분금 예치에 실패했습니다.";
     const plain = message.includes("Paused")
-      ? "감축 확인이 보류라 이번 달 나눔을 열 수 없습니다."
+      ? "감축 검증이 보류 상태여서 배분을 진행할 수 없습니다."
       : message.slice(0, 400);
     return Response.json({ error: plain }, { status: 500 });
   }

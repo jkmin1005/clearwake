@@ -122,7 +122,7 @@ export function MarketTicker({ verifiedCount, totalReports }: { verifiedCount: n
             })}
           </div>
           <p className="mt-2.5 text-[11px] text-muted-foreground">
-            출처: 유럽 탄소배출권 경매가 · ECB 기준환율 · Pyth USDC · 위성 선박 위치(GFW) · 갱신 {market.fetchedAt.slice(0, 19).replace("T", " ")} UTC
+            출처: 유럽 탄소배출권 경매가 · ECB 기준환율 · Pyth USDC · 위성 선박 위치 · 갱신 {market.fetchedAt.slice(0, 19).replace("T", " ")} UTC
           </p>
         </div>
       ) : null}

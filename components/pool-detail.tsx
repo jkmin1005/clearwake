@@ -83,7 +83,7 @@ export function PoolDetail({ poolId }: { poolId: string }) {
             <button
               type="button"
               className="inline-flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground"
-              title="바깥 사이트는 없습니다."
+              title="공식 외부 링크 없음"
               aria-label="외부 사이트 없음"
             >
               <Globe className="size-4" />
@@ -372,12 +372,12 @@ function BuyPanel({
       {market?.pyth.status === "live" && paidUsd !== null ? (
         <p className="mt-2 text-[12px] leading-5 text-muted-foreground">
           입력 금액의 실시간 환산 가치는 약 {paidUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })} USD입니다.
-          USDC 시세 ${market.pyth.usdPerUsdc?.toFixed(5)} (신뢰 오차 ±{market.pyth.confUsd?.toFixed(5)}.
+          USDC 시세 ${market.pyth.usdPerUsdc?.toFixed(5)} (신뢰 오차 ±{market.pyth.confUsd?.toFixed(5)}).
           {" "}
           <a className="underline underline-offset-2" href={market.pyth.explorerUrl}>자세히 보기</a>
         </p>
       ) : (
-        <p className="mt-2 text-[12px] text-muted-foreground">달러 코인 시세를 아직 읽지 못했습니다. 달러로 바꾸지 않습니다.</p>
+        <p className="mt-2 text-[12px] text-muted-foreground">실시간 USDC 시세를 불러오는 중입니다.</p>
       )}
 
       <button
@@ -409,11 +409,11 @@ function BuyPanel({
       ) : null}
 
       {paused ? (
-        <p className="mt-3 text-[12px] text-hold transition-colors">이번 달 지급은 멈춰 있습니다. 눌러도 장부에만 남습니다.</p>
+        <p className="mt-3 text-[12px] text-hold transition-colors">검증 보류로 이번 회차 배분이 일시 정지되어 있습니다.</p>
       ) : null}
       {ordered ? (
         <p className="mt-3 text-[12px] text-wake">
-          {quote.tokensOut.toLocaleString("ko-KR", { maximumFractionDigits: 2 })} {token}을 장부에만 적었습니다. 돈을 보내지 않습니다.
+          {quote.tokensOut.toLocaleString("ko-KR", { maximumFractionDigits: 2 })} {token} 매입 시뮬레이션이 기록되었습니다. (실제 송금 없음)
         </p>
       ) : null}
 
@@ -428,7 +428,7 @@ function BuyPanel({
           onOrder();
         }}
       >
-        {connected ? "이 금액으로 기록" : "지갑 연결 후 투자"}
+        {connected ? "매입 시뮬레이션" : "지갑 연결 후 투자"}
       </Button>
     </div>
   );
@@ -438,7 +438,7 @@ function Unpriced({ poolName }: { poolName: string }) {
   return (
     <div className="rounded-xl border border-border bg-background p-4 text-[13px] leading-relaxed text-muted-foreground">
       <p className="text-[14px] font-medium text-foreground">{poolName}</p>
-      <p className="mt-2">이 배는 공개된 설치비가 없어 모집액과 리스료를 비웠습니다. 이유는 근거 탭에 있습니다.</p>
+      <p className="mt-2">공식 확인된 설비 설치비 자료가 없어 모집액과 리스 조건을 산정하지 않았습니다. 자세한 기준은 산출 근거 탭을 참고해 주세요.</p>
     </div>
   );
 }

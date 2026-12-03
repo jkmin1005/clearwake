@@ -84,7 +84,7 @@ export function SiteHeader() {
           <div className="flex flex-col leading-none">
             <span className="text-[15px] font-semibold tracking-tight">Clearwake</span>
             <span className="mt-0.5 hidden text-[10px] font-mono tracking-wide text-muted-foreground sm:block">
-              MARITIME RWA · MRV
+              MARITIME RWA
             </span>
           </div>
         </Link>
@@ -125,7 +125,7 @@ export function SiteHeader() {
               <DropdownMenuItem render={<Link href="/pools/busan-amp" />}>부산항 AMP (HMM NURI)</DropdownMenuItem>
               <DropdownMenuItem render={<Link href="/pools/scrubber" />}>스크러버 비교 분석</DropdownMenuItem>
               <DropdownMenuItem render={<Link href="/oracle/sc-2026" />}>
-                이상값 검증 시연
+                이상값 검증 시뮬레이션
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -205,7 +205,7 @@ export function SiteHeader() {
                   투자자 구조 안내
                 </Link>
                 <Link href="/oracle/sc-2026" className="rounded-lg px-3 py-2 text-[15px] hover:bg-muted">
-                  온체인 이상값 검증 시연
+                  온체인 이상값 검증 시뮬레이션
                 </Link>
               </nav>
               <div className="mt-auto p-4">
@@ -225,7 +225,7 @@ export function SiteHeader() {
         <DialogContent className="sm:max-w-lg" showCloseButton>
           <DialogHeader>
             <DialogTitle>빠른 검색</DialogTitle>
-            <DialogDescription>선박명, IMO 번호, 토큰 심볼, 설비, MRV 기간으로 이동합니다.</DialogDescription>
+            <DialogDescription>선박명, IMO 번호, 토큰 심볼, 설비, 검증 기간으로 빠르게 이동합니다.</DialogDescription>
           </DialogHeader>
           <Input
             autoFocus
@@ -256,7 +256,7 @@ export function SiteHeader() {
               </ul>
             </div>
             <div>
-              <p className="mb-1.5 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">MRV 오라클 보고</p>
+              <p className="mb-1.5 text-[11px] font-mono uppercase tracking-wider text-muted-foreground">감축 검증 보고</p>
               <ul className="space-y-0.5">
                 {results.reportHits.map((report) => {
                   const pool = pools.find((item) => item.id === report.poolId);
@@ -284,7 +284,7 @@ export function SiteHeader() {
           <DialogHeader>
             <DialogTitle>지갑 연결 (Solana Devnet)</DialogTitle>
             <DialogDescription>
-              팬텀 또는 솔플레어를 연결하면 풀 투자·Token-2022 전송·포트폴리오 잔액이 즉시 연동됩니다. 지갑 앱이 없으면 읽기 전용 체험 주소로 둘러볼 수 있습니다.
+              팬텀 또는 솔플레어를 연결하면 풀 매입·증서 전송·포트폴리오 잔액이 즉시 연동됩니다. 지갑 앱이 없으면 읽기 전용 체험 모드로 둘러볼 수 있습니다.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -325,7 +325,7 @@ export function SiteHeader() {
                 setWalletOpen(false);
               }}
             >
-              지갑 없이 읽기 전용 체험 주소로 둘러보기
+              지갑 없이 읽기 전용 모드로 둘러보기
             </Button>
           </div>
           {walletError ? <p className="text-center text-[12px] text-hold">{walletError}</p> : null}

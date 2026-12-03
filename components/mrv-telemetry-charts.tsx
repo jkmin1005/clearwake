@@ -66,7 +66,7 @@ export function MrvTelemetryCharts({ synthesis }: { synthesis: MrvPeriodSynthesi
       <figure className="rounded-xl border border-border bg-background/60 p-3.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="text-[13px] font-semibold">
-            {isShore ? "월별 한국항 정박시간 · ERA5 부산 기온" : "월별 해상 운항일 · ERA5 풍속"}
+            {isShore ? "월별 한국항 정박시간 · 부산 기온" : "월별 해상 운항일 · 해상 풍속"}
           </p>
           <span className="font-mono text-[11px] text-wake">
             {activeMo
@@ -141,7 +141,7 @@ export function MrvTelemetryCharts({ synthesis }: { synthesis: MrvPeriodSynthesi
 
       <figure className="rounded-xl border border-border bg-background/60 p-3.5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className="text-[13px] font-semibold">GFW 실제 기항 항만 · 항차 좌표</p>
+          <p className="text-[13px] font-semibold">실제 기항 항만 · 항로 분포</p>
           <span className="font-mono text-[11px] text-wake">
             {activePt
               ? `${activePt.port} (${activePt.flag || "—"}) · ${activePt.calls}회 · ${activePt.lat.toFixed(1)}°, ${activePt.lon.toFixed(1)}°`
@@ -152,7 +152,7 @@ export function MrvTelemetryCharts({ synthesis }: { synthesis: MrvPeriodSynthesi
           viewBox={`0 0 ${mw} ${mh}`}
           className="mt-2 h-auto w-full rounded-lg bg-muted/35 select-none"
           role="img"
-          aria-label="GFW 실제 기항 좌표 미니맵"
+          aria-label="실제 기항 항만 및 항로 좌표 지도"
           onMouseLeave={() => setHoveredPort(null)}
         >
           {[0.25, 0.5, 0.75].map((f) => {

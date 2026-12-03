@@ -57,7 +57,7 @@ export function OracleBrowser() {
       <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
         <span>실제 풍속 저하나 항로·속력 변화로 출처 간 편차가 ±15%를 넘으면 자동으로 보류됩니다.</span>
         <a href="/api/mrv" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
-          검증 API(JSON) 보기
+          원천 데이터 보기
         </a>
       </p>
 

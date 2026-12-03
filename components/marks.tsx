@@ -94,7 +94,7 @@ export function SamplePill({ className }: { className?: string }) {
         className,
       )}
     >
-      가정
+      시뮬레이션
     </span>
   );
 }

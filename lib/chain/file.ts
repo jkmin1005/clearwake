@@ -7,6 +7,6 @@ export function readChain(): ChainFile {
 
 export function chainPool(file: ChainFile, poolId: string): ChainPool {
   const pool = file.pools[poolId];
-  if (!pool) throw new Error("이 배는 테스트용 네트워크에 없습니다.");
+  if (!pool) throw new Error("온체인에 등록되지 않은 선박 풀입니다.");
   return pool;
 }

@@ -69,7 +69,7 @@ export function allowanceQuotes(eu: EuEtsQuote): AllowanceQuote[] {
       return {
         poolId: pool.id,
         eur,
-        detail: `2025년 상쇄분 추정 ${pool.allowanceSavingsT.toLocaleString("en-US")} t × €${eu.eurPerTonne} = €${eur.toLocaleString("en-US")}. 톤수는 공개 데이터 역산(THETIS·GFW·ERA5), 단가는 경매가입니다.`,
+        detail: `2025년 상쇄분 추정 ${pool.allowanceSavingsT.toLocaleString("en-US")} t × €${eu.eurPerTonne} = €${eur.toLocaleString("en-US")} (4개 공공 데이터 교차 검증 톤수 × 실시간 유럽 경매가)`,
       };
     }
     return {
@@ -218,7 +218,7 @@ async function loadGfw(fetchedAt: string, imo: string): Promise<GfwQuote> {
       position,
       visits,
       detail: visits.length > 0
-        ? "신원은 선박 검색, 최근 위치와 기항은 이벤트 API입니다."
+        ? "위성 선박 식별 및 최근 입출항 위치 기준"
         : "신원은 읽었고, 최근 기항 이벤트는 없습니다.",
     };
   } catch (error) {

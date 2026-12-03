@@ -7,11 +7,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Clearwake — 해양 탈탄소 설비 RWA & MRV 오라클",
+    default: "Clearwake — 해양 탈탄소 설비 리스 RWA",
     template: "%s — Clearwake",
   },
   description:
-    "선박 탄소감축 설비(로터세일·윈드윙·부산항 육상전원 AMP)의 리스 현금흐름과 4-출처 공개 데이터(THETIS·GFW·ERA5) 역산 MRV 오라클을 Solana Token-2022로 연결하는 해양 RWA 플랫폼.",
+    "선박 탈탄소 설비(로터세일·윈드윙·부산항 육상전원)의 리스 수익과 4개 독립 공공 데이터 기반 탄소 감축 검증을 온체인으로 연결하는 해양 RWA 플랫폼.",
 };
 
 const themeScript = `try{if(localStorage.getItem("clearwake-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;

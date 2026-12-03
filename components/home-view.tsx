@@ -17,7 +17,7 @@ import { cn } from "cn";
 
 const chips: { id: "all" | FeedKind; label: string }[] = [
   { id: "all", label: "전체" },
-  { id: "verify", label: "MRV 검증" },
+  { id: "verify", label: "감축 검증" },
   { id: "dist", label: "분배" },
   { id: "notice", label: "공지" },
 ];
@@ -44,8 +44,8 @@ const steps = [
   {
     num: "03",
     icon: Waves,
-    title: "Token-2022 KYC 리스·절감 배분",
-    body: "투자자는 배출권 자체를 보유하지 않고 설비 리스 청구권과 검증된 준수비용 절감 몫만 받습니다. 증서는 Transfer Hook으로 KYC 허용 지갑 간에만 이전됩니다.",
+    title: "KYC 인증 기반 리스·절감 배분",
+    body: "투자자는 배출권 현물을 보유하지 않고 설비 리스 청구권과 검증된 절감 몫만 배분받습니다. 증서는 온체인 KYC 검증을 통과한 지갑 간에만 이전됩니다.",
   },
 ];
 
@@ -111,7 +111,7 @@ export function HomeView() {
                 className="h-11 rounded-lg bg-card px-5 text-[14px] font-medium"
                 render={<Link href="/oracle/sc-2026" />}
               >
-                온체인 검증 시연 보기
+                검증 시뮬레이션 보기
                 <ArrowUpRight className="size-4" />
               </Button>
             </div>
@@ -234,7 +234,7 @@ export function HomeView() {
                                 className="h-9 rounded-lg border-white/30 bg-white/10 px-3 text-[13px] text-white hover:bg-white/20"
                                 render={<Link href={`/oracle/${best.id}`} />}
                               >
-                                MRV
+                                검증
                                 <ArrowUpRight className="size-3.5" />
                               </Button>
                             ) : null}
@@ -351,7 +351,7 @@ export function HomeView() {
           <div>
             <h2 className="text-[20px] font-semibold tracking-tight">전체 선박 설비 풀 ({pools.length})</h2>
             <p className="mt-1 text-[13px] text-muted-foreground">
-              공개 설치비·금리 기반 Devnet 리스 풀 3척, 부산항 AMP 1척, 역산 비교·참조 풀 3척으로 구성됩니다.
+              설치비·금리 기반 리스 풀 3척, 부산항 육상전원 1척, 비교·참조 풀 3척으로 구성됩니다.
             </p>
           </div>
           <Link href="/pools" className="inline-flex items-center gap-1 text-[13px] font-medium text-wake hover:underline">

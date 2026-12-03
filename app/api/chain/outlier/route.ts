@@ -9,7 +9,7 @@ export async function POST(request: Request) {
   const limited = checkRateLimit(request, "outlier", 12);
   if (limited) return limited;
   const body = await request.json() as { poolId?: string; period?: number };
-  if (!body.poolId) return Response.json({ error: "어느 배인지 없습니다." }, { status: 400 });
+  if (!body.poolId) return Response.json({ error: "대상 선박 풀을 지정해 주세요." }, { status: 400 });
   const file = readChain();
   const pool = chainPool(file, body.poolId);
   const period = body.period ?? pool.payoutPeriod;
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
   const report = new PublicKey(meta.address);
   const state = new PublicKey(pool.state);
   const info = await connection().getAccountInfo(report);
-  if (!info) return Response.json({ error: "이 보고를 테스트용 네트워크에서 찾지 못했습니다." }, { status: 404 });
+  if (!info) return Response.json({ error: "온체인에서 해당 검증 보고를 찾을 수 없습니다." }, { status: 404 });
   const decoded = decodeReport(info.data);
   const rest = decoded.baseline.slice(1).filter((value) => value > 0);
   const center = median(rest.length > 0 ? rest : decoded.baseline);
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       report: next ? decodeReport(next.data) : null,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "틀린 값을 올리지 못했습니다.";
+    const message = error instanceof Error ? error.message : "이상값 시뮬레이션 요청을 처리하지 못했습니다.";
     return Response.json({ error: message.slice(0, 400) }, { status: 500 });
   }
 }

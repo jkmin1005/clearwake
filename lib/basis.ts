@@ -94,7 +94,7 @@ export const shipBasis: Record<string, ShipBasis> = {
   estraden: {
     device: "로터 세일 2기 (18m)",
     range: "로터 한 세트 100만–200만 유로",
-    point: "구간의 한가운데인 150만 유로. 이 배의 청구서는 공개되어 있지 않습니다.",
+    point: "공개 설치비 구간의 중간값 150만 유로 적용 (개별 계약서 비공개)",
     capexEur: 1_500_000,
     capexUsd: Math.round(1_500_000 * EUR_USD),
     fuelReportedT: 6999.86,
@@ -114,7 +114,7 @@ export const shipBasis: Record<string, ShipBasis> = {
   "sc-connector": {
     device: "접히는 로터 세일 2기 (35m)",
     range: "노르스파워가 말한 평균 설치 200만 유로. 카길은 로터·고정 돛 1기당 100만–150만 달러",
-    point: "이 배는 평균 설치비 200만 유로를 썼습니다. 35m 두 기의 청구서는 따로 없습니다.",
+    point: "제조사 공개 평균 설치비 200만 유로 적용 (개별 계약서 비공개)",
     capexEur: 2_000_000,
     capexUsd: Math.round(2_000_000 * EUR_USD),
     fuelReportedT: 3966.25,

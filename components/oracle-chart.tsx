@@ -195,7 +195,7 @@ export function OracleChart({
               {activeMonth
                 ? activeMonth.berthHrs !== undefined
                   ? ` · 정박 ${activeMonth.berthHrs}h · 부산 ${activeMonth.meanTempC ?? activeMonth.meanWindMs}°C`
-                  : ` · 운항 ${activeMonth.seaDays}일 · ERA5 ${activeMonth.meanWindMs} m/s`
+                  : ` · 운항 ${activeMonth.seaDays}일 · 해상 풍속 ${activeMonth.meanWindMs} m/s`
                 : ""}
             </span>
             <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums">
@@ -214,7 +214,7 @@ export function OracleChart({
           </>
         ) : (
           <span className="text-muted-foreground">
-            차트 위에 마우스를 올리면 월별 4개 출처 누적 감축량과 기상·항차 텔레메트리를 확인할 수 있습니다.
+            차트 위에 마우스를 올리면 월별 4개 출처 누적 감축량과 운항·기상 지표를 확인할 수 있습니다.
           </span>
         )}
       </div>
@@ -223,7 +223,7 @@ export function OracleChart({
         viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full cursor-crosshair select-none"
         role="img"
-        aria-label="네 곳의 월별 누적 역산 추이, 중간값, 예상 범위"
+        aria-label="4개 독립 출처의 월별 누적 감축량 추이와 95% 신뢰구간"
         onMouseMove={handlePointerMove}
         onMouseLeave={() => setHoverIdx(null)}
       >

@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   try {
     pool = chainPool(file, poolId);
   } catch (error) {
-    const message = error instanceof Error ? error.message : "이 배는 없습니다.";
+    const message = error instanceof Error ? error.message : "요청한 선박 풀을 찾을 수 없습니다.";
     return Response.json({ ready: false, error: message }, { status: 404 });
   }
   const period = Number(url.searchParams.get("period") ?? pool.payoutPeriod);

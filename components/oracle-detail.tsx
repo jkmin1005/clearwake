@@ -144,7 +144,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
               rel="noreferrer"
               className="mt-2 block text-center text-[12px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
             >
-              검증 원천 데이터(JSON) 보기
+              원천 데이터 보기
             </a>
           ) : null}
         </aside>
@@ -212,7 +212,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
               <p className="mt-0.5 font-medium tabular-nums">
                 AIS {(synthesis.telemetry.aisEtsShare * 100).toFixed(1)}%
                 {synthesis.telemetry.thetisEtsShare !== null
-                  ? ` / THETIS ${(synthesis.telemetry.thetisEtsShare * 100).toFixed(1)}%`
+                  ? ` / 공식 보고 ${(synthesis.telemetry.thetisEtsShare * 100).toFixed(1)}%`
                   : ""}
               </p>
               <p className="text-muted-foreground">
@@ -222,7 +222,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
             <div>
               <p className="text-muted-foreground">배출계수 · 상쇄 의무율</p>
               <p className="mt-0.5 font-medium tabular-nums">
-                C_F {synthesis.telemetry.observedCf} · 의무 {Math.round(synthesis.phaseIn * 100)}%
+                연료계수 {synthesis.telemetry.observedCf} · 상쇄 의무 {Math.round(synthesis.phaseIn * 100)}%
               </p>
               <p className="text-muted-foreground">
                 관측 월 {synthesis.telemetry.aisCoverageMonths}/{synthesis.monthlySeries.length}개월
@@ -272,7 +272,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
               ? "출처 1곳에 이상값을 주입해 온체인 검증이 보류되고 수익 배분이 자동 정지되는 과정을 확인합니다."
               : canInject
                 ? "출처 1곳에 이상값을 주입해 자동 보류(배분 정지) 동작을 즉시 시뮬레이션합니다."
-                : "값이 아직 넷이 아니면 틀린 값을 넣지 않습니다."}
+                : "출처가 3곳 미만이면 이상값 시뮬레이션을 실행할 수 없습니다."}
           </p>
         </div>
         {actionLink ? (
