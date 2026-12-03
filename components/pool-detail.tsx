@@ -23,10 +23,10 @@ import { cn } from "cn";
 
 const tabs = [
   { id: "overview", label: "개요" },
-  { id: "label", label: "보유물 라벨" },
-  { id: "oracle", label: "감축 확인" },
+  { id: "label", label: "권리·위험 공시" },
+  { id: "oracle", label: "감축 검증" },
   { id: "legal", label: "법적 구조" },
-  { id: "basis", label: "근거" },
+  { id: "basis", label: "산출 근거" },
 ];
 
 function subscribeTab() {
@@ -96,7 +96,7 @@ export function PoolDetail({ poolId }: { poolId: string }) {
             <Metric
               label="연 리스료"
               value={pool.leaseApr === null ? "—" : percent(pool.leaseApr, 2)}
-              hint={pool.leaseApr === null ? "설치비 미공개" : "유리보 + 1.25%포인트"}
+              hint={pool.leaseApr === null ? "설치비 미공개" : "3개월 유리보 + 1.25%p"}
             />
             <Metric
               label="모집액"
@@ -106,7 +106,7 @@ export function PoolDetail({ poolId }: { poolId: string }) {
             <Metric
               label={pool.carbonMode === "allowance" ? "배출권 절감" : "비교"}
               value={pool.carbonMode === "allowance" ? savings : pool.reductionLabel}
-              hint={pool.allowanceSavingsT === 0 ? "절감액 0" : "2025 보고 × 공개 비율"}
+              hint={pool.allowanceSavingsT === 0 ? "절감 배분 없음" : "4개 출처 교차 검증"}
             />
           </div>
 
@@ -168,23 +168,23 @@ export function PoolDetail({ poolId }: { poolId: string }) {
               </div>
               <p className="mt-6 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
                 <SamplePill />
-                서명된 리스 계약은 없습니다. 금리와 설치비의 계산은 근거 탭에 있습니다.
+                리스 조건은 공개 시장금리 기반 시뮬레이션이며, 상세 산출 내역은 산출 근거 탭에서 확인할 수 있습니다.
               </p>
             </TabsContent>
             <TabsContent value="label" className="pt-6">
-              <h2 className="mb-3 text-[18px] font-medium">보유물 라벨</h2>
+              <h2 className="mb-3 text-[18px] font-semibold">투자자 권리·위험 공시</h2>
               <p className="mb-4 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
-                가진 것과 없는 것을 같은 표에 적습니다. 감축 확인이 보류가 되면 이번 회차 지급만 달라집니다.
+                투자 증서에 포함되는 권리와 제외되는 위험을 한눈에 명시합니다. 검증이 보류되면 해당 회차 배분만 일시 정지됩니다.
               </p>
               <HoldingsTable pool={pool} paused={paused} />
             </TabsContent>
             <TabsContent value="oracle" className="pt-6">
-              <h2 className="mb-1 text-[18px] font-medium">감축 확인</h2>
+              <h2 className="mb-1 text-[18px] font-semibold">감축 검증 이력</h2>
               <p className="mb-4 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">
-                네 가지 계산이 같은 기간의 감축량을 내고, 그 중간값으로 모읍니다.
+                4개 독립 공개 데이터로 같은 기간의 감축량을 교차 산출하고 중앙값으로 회차를 확정합니다.
                 {pool.carbonMode === "none"
                   ? " 이 비교 풀은 탄소 몫이 없어 연간 보고를 만들지 않습니다."
-                  : " 틀린 값 넣어 보기는 보고 상세에서 합니다."}
+                  : " 이상값 주입 시뮬레이션은 각 검증 보고 상세 화면에서 실행할 수 있습니다."}
               </p>
               {reports.length === 0 ? (
                 <p className="rounded-lg border border-dashed border-border px-4 py-8 text-[14px] text-muted-foreground">
@@ -337,9 +337,9 @@ function BuyPanel({
 
       <label className="mt-4 block rounded-lg bg-muted/70 px-3 py-3">
         <span className="flex items-center justify-between text-[12px] text-muted-foreground">
-          내는 금액
+          투자 금액
           <span className="inline-flex items-center gap-1.5 text-foreground">
-            <UsdcMark /> 달러 코인
+            <UsdcMark /> USDC
           </span>
         </span>
         <Input
@@ -350,13 +350,13 @@ function BuyPanel({
             onPay(event.target.value.replace(/[^0-9.]/g, ""));
           }}
           className="mt-1 h-9 border-0 bg-transparent p-0 text-[22px] font-medium shadow-none focus-visible:ring-0"
-          aria-label="내는 달러 코인"
+          aria-label="투자 금액 (USDC)"
         />
       </label>
 
       <div className="mt-2 rounded-lg bg-muted/70 px-3 py-3">
         <div className="flex items-center justify-between text-[12px] text-muted-foreground">
-          <span>받는 수량</span>
+          <span>예상 수령 수량</span>
           <span className="text-foreground">{token}</span>
         </div>
         <p className="mt-1 text-[22px] font-medium tabular-nums">
@@ -368,11 +368,11 @@ function BuyPanel({
         <span className="text-muted-foreground">가격</span>
         <span>1 {token} = {usd(price)}</span>
       </div>
-      <p className="text-right text-[11px] text-muted-foreground">증서 1개는 장부에서 1달러입니다. 시장 가격이 아닙니다.</p>
+      <p className="text-right text-[11px] text-muted-foreground">액면 1 USDC 기준이며 유통 시장가와 다를 수 있습니다.</p>
       {market?.pyth.status === "live" && paidUsd !== null ? (
         <p className="mt-2 text-[12px] leading-5 text-muted-foreground">
-          내는 달러 코인의 가치는 약 {paidUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })}달러입니다.
-          코인 1개당 {market.pyth.usdPerUsdc?.toFixed(5)}달러, 오차 {market.pyth.confUsd?.toFixed(5)}.
+          입력 금액의 실시간 환산 가치는 약 {paidUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })} USD입니다.
+          USDC 시세 ${market.pyth.usdPerUsdc?.toFixed(5)} (신뢰 오차 ±{market.pyth.confUsd?.toFixed(5)}.
           {" "}
           <a className="underline underline-offset-2" href={market.pyth.explorerUrl}>자세히 보기</a>
         </p>

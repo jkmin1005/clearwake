@@ -50,14 +50,14 @@ export function OracleBrowser() {
 
   return (
     <div className="shell pb-16 pt-8">
-      <h1 className="text-[34px] font-medium tracking-tight">감축 확인</h1>
+      <h1 className="text-[32px] font-semibold tracking-tight sm:text-[36px]">감축 검증</h1>
       <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
-        EMSA THETIS-MRV, Global Fishing Watch 실제 항차, Open-Meteo ERA5 해양 풍력, 동종 선대 원단위 4개 공개 데이터로 감축량을 독립 역산하고 MAD·95% 신뢰구간으로 회차를 닫습니다.
+        배출 공식 보고, 위성 입출항 항적, 해상 기상 관측, 동종 선박 효율 기준 등 4개 독립 공개 데이터로 감축량을 교차 검증하고, 통계적 신뢰구간을 통과한 회차만 수익 배분을 엽니다.
       </p>
       <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
         <span>실제 풍속 저하나 항로·속력 변화로 출처 간 편차가 ±15%를 넘으면 자동으로 보류됩니다.</span>
         <a href="/api/mrv" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">
-          /api/mrv 원본 보기
+          검증 API(JSON) 보기
         </a>
       </p>
 
@@ -140,7 +140,7 @@ export function OracleBrowser() {
                 {result.status === "pending" ? "아직 모이는 중" : `${tonnes(result.median)} tCO2`}
               </p>
               <p className="text-[12px] text-muted-foreground">
-                공개 데이터 역산 {result.publisherCount}곳
+                독립 출처 {result.publisherCount}곳 검증
               </p>
             </Link>
           ))}

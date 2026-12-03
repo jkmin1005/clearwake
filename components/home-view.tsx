@@ -32,8 +32,8 @@ const steps = [
   {
     num: "01",
     icon: Database,
-    title: "4-출처 공개 데이터 역산",
-    body: "EMSA THETIS 연료·배출계수, Global Fishing Watch 실제 항차·정박시간, Open-Meteo ERA5 일별 풍력·기온, 동종 선대 원단위에서 감축량을 독립 산출합니다.",
+    title: "4개 독립 데이터 교차 검증",
+    body: "유럽 해사 배출 보고, 위성 입출항 항적, 해상 기상 관측, 동종 선박 효율 기준 등 4개 독립 공공 데이터에서 감축량을 교차 산출합니다.",
   },
   {
     num: "02",
@@ -83,7 +83,7 @@ export function HomeView() {
       <section className="animate-rise-in motion-reduce:animate-none">
         <div className="inline-flex items-center gap-2 rounded-full border border-wake/25 bg-wake-soft/80 px-3 py-1 text-[11.5px] font-medium text-wake">
           <span className="size-1.5 rounded-full bg-wake" />
-          Busan RWA · Solana Token-2022 · 4-Source MRV Oracle
+          Busan RWA · 해양 탈탄소 설비 리스 토큰화
         </div>
         <div className="mt-4 grid items-end gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
           <div>
@@ -94,7 +94,7 @@ export function HomeView() {
             </h1>
             <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-muted-foreground">
               로터세일·윈드윙·부산항 육상전원(AMP) 설비의 리스 현금흐름을 풀 토큰으로 나누고,
-              위성 AIS·기상 재분석·EU MRV 공개 데이터 4곳이 수렴할 때만 온체인 분배를 엽니다.
+              배출 공식 보고·위성 항적·해상 기상·동종 선박 4개 공개 데이터가 일치할 때만 수익 배분을 엽니다.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button
@@ -111,7 +111,7 @@ export function HomeView() {
                 className="h-11 rounded-lg bg-card px-5 text-[14px] font-medium"
                 render={<Link href="/oracle/sc-2026" />}
               >
-                온체인 오라클 검증 시연
+                온체인 검증 시연 보기
                 <ArrowUpRight className="size-4" />
               </Button>
             </div>
@@ -124,12 +124,12 @@ export function HomeView() {
               sub={`연 리스 ${percent(LEASE_APR, 2)} · 3개 Devnet 풀`}
             />
             <KpiCard
-              label="2025 역산 감축 중앙값"
+              label="2025 연간 검증 감축량"
               value={`${Math.round(totalVerifiedTonnes2025).toLocaleString("en-US")} t`}
-              sub={`CO₂ · 6척 공개 데이터 합성`}
+              sub={`CO₂ · 6척 교차 검증 합계`}
             />
             <KpiCard
-              label="MRV 오라클 검증 현황"
+              label="감축 검증 통과율"
               value={`${verifiedReports.length} / ${mrv.reports.length}`}
               sub="이상값·폭 15% 초과 시 자동 보류"
             />
@@ -251,7 +251,7 @@ export function HomeView() {
 
         <section className="surface-card rounded-2xl p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[16px] font-semibold tracking-tight">실시간 MRV 검증 피드</h2>
+            <h2 className="text-[16px] font-semibold tracking-tight">최근 감축 검증 소식</h2>
             <Link href="/oracle" className="text-[12px] font-medium text-wake hover:underline">
               전체 보기
             </Link>

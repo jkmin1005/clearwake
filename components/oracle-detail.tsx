@@ -90,7 +90,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
       <p className="text-[13px] text-muted-foreground">
         <Link href="/" className="hover:text-foreground">홈</Link>
         <span className="px-1.5">/</span>
-        <Link href="/oracle" className="hover:text-foreground">감축 확인</Link>
+        <Link href="/oracle" className="hover:text-foreground">감축 검증</Link>
         <span className="px-1.5">/</span>
         <Link href={`/pools/${pool.id}`} className="hover:text-foreground">{pool.name}</Link>
         <span className="px-1.5">/</span>
@@ -107,27 +107,27 @@ export function OracleDetail({ reportId }: { reportId: string }) {
             </span>
             {synthesis ? (
               <span className="rounded-md bg-wake/15 px-1.5 py-0.5 text-[12px] text-foreground">
-                공개 데이터 합성·역산
+                4개 독립 데이터 교차 검증
               </span>
             ) : null}
           </div>
           <h1 className="mt-3 text-[28px] font-medium tracking-tight sm:text-[32px]">
-            {report.periodLabel} 감축 보고
+            {report.periodLabel} 감축 검증 보고
           </h1>
           <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">{report.note}</p>
         </div>
         <aside className="surface-card rounded-2xl p-4">
-          <p className="text-[13px] font-medium">이 보고는 읽기만 됩니다.</p>
+          <p className="text-[13px] font-semibold">검증 보고 요약</p>
           <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
             {synthesis
-              ? "THETIS·GFW·ERA5 공개 데이터를 역산해 4개 출처로 집계했습니다."
-              : "이 칸의 지갑은 가정 주소입니다. 돈을 보내지 않습니다."}
+              ? "배출 공식 보고·위성 항적·해상 기상·동종 선박 4개 공개 데이터를 교차 검증해 집계했습니다."
+              : "지갑 없이도 모든 검증 내역과 산출 근거를 열람할 수 있습니다."}
           </p>
           <Button
             className="mt-3 h-10 w-full rounded-md"
             onClick={() => (demo.connected ? demo.disconnect() : demo.connect())}
           >
-            {demo.connected ? "가정 주소 해제" : "지갑 연결"}
+            {demo.connected ? "지갑 연결 해제" : "체험 지갑 연결"}
           </Button>
           <Button
             nativeButton={false}
@@ -135,7 +135,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
             className="mt-2 h-10 w-full rounded-md"
             render={<Link href={`/pools/${pool.id}?tab=label`} />}
           >
-            보유물 라벨
+            권리·위험 공시
           </Button>
           {synthesis ? (
             <a
@@ -144,7 +144,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
               rel="noreferrer"
               className="mt-2 block text-center text-[12px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
             >
-              합성·역산 원본 JSON 보기
+              검증 원천 데이터(JSON) 보기
             </a>
           ) : null}
         </aside>
@@ -154,7 +154,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
-              중간값과 예상 범위 {synthesis ? `· ${synthesis.targetUnitLabel}` : ""}
+              검증 중앙값 · 95% 신뢰구간 {synthesis ? `· ${synthesis.targetUnitLabel}` : ""}
               <Info className="size-3.5" aria-hidden />
             </p>
             <p className="mt-1 text-[28px] font-medium tracking-tight tabular-nums">
@@ -194,7 +194,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
         {synthesis ? (
           <div className="mt-4 grid gap-2 rounded-lg bg-muted/40 p-3 text-[12px] sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <p className="text-muted-foreground">GFW 실제 항차</p>
+              <p className="text-muted-foreground">위성 입출항 · 항해 기록</p>
               <p className="mt-0.5 font-medium tabular-nums">
                 기항 {synthesis.telemetry.visitCount}회 · {synthesis.telemetry.totalNmObserved.toLocaleString("en-US")} nm
               </p>
@@ -203,12 +203,12 @@ export function OracleDetail({ reportId }: { reportId: string }) {
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">{synthesis.mode === "shore" ? "ERA5 부산 기온" : "ERA5 해양 풍속"}</p>
+              <p className="text-muted-foreground">{synthesis.mode === "shore" ? "부산 기항지 기온" : "항로 해상 풍속"}</p>
               <p className="mt-0.5 font-medium tabular-nums">{synthesis.mode === "shore" ? `평균 ${synthesis.telemetry.meanTempC ?? synthesis.telemetry.meanWindMs}°C (2m)` : `평균 ${synthesis.telemetry.meanWindMs} m/s (10m)`}</p>
               <p className="text-muted-foreground">{synthesis.telemetry.primaryBasins.join(" · ")}</p>
             </div>
             <div>
-              <p className="text-muted-foreground">EU/EEA 항로 비중</p>
+              <p className="text-muted-foreground">유럽 항로 적용 비중</p>
               <p className="mt-0.5 font-medium tabular-nums">
                 AIS {(synthesis.telemetry.aisEtsShare * 100).toFixed(1)}%
                 {synthesis.telemetry.thetisEtsShare !== null
@@ -220,7 +220,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
               </p>
             </div>
             <div>
-              <p className="text-muted-foreground">연료 배출계수 · 의무율</p>
+              <p className="text-muted-foreground">배출계수 · 상쇄 의무율</p>
               <p className="mt-0.5 font-medium tabular-nums">
                 C_F {synthesis.telemetry.observedCf} · 의무 {Math.round(synthesis.phaseIn * 100)}%
               </p>
@@ -234,7 +234,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
 
         {live ? (
           <p className="mt-3 text-[13px] leading-6 text-muted-foreground">
-            공개 데이터 합성·역산 4개 값이 Solana devnet 온체인 오라클 계좌에 올라 있습니다.
+            4개 독립 출처의 검증 결과가 Solana Devnet 온체인 계좌에 기록되어 있습니다.
             {" "}
             <a className="underline underline-offset-2" href={live.explorer.report} target="_blank" rel="noreferrer">온체인 보고 보기</a>
             {live.signatures[0] ? (
@@ -254,7 +254,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
               else demo.inject(report.id);
             }}
           >
-            틀린 값 넣어 보기
+            이상값 시뮬레이션
           </Button>
           <Button
             variant="outline"
@@ -265,13 +265,13 @@ export function OracleDetail({ reportId }: { reportId: string }) {
               else demo.reset(report.id);
             }}
           >
-            원래 값으로
+            정상값 복원
           </Button>
           <p className="text-[13px] text-muted-foreground">
             {live
-              ? "한 곳의 값만 크게 밀어 테스트용 네트워크에 올립니다. 반영되면 지급이 멈춥니다."
+              ? "출처 1곳에 이상값을 주입해 온체인 검증이 보류되고 수익 배분이 자동 정지되는 과정을 확인합니다."
               : canInject
-                ? "이 보고는 이 화면에서 MAD 이상값 감지를 즉시 시뮬레이션합니다."
+                ? "출처 1곳에 이상값을 주입해 자동 보류(배분 정지) 동작을 즉시 시뮬레이션합니다."
                 : "값이 아직 넷이 아니면 틀린 값을 넣지 않습니다."}
           </p>
         </div>
@@ -284,16 +284,16 @@ export function OracleDetail({ reportId }: { reportId: string }) {
       </section>
 
       <section className="mt-8">
-        <h2 className="text-[18px] font-medium">이 풀의 보유물 라벨</h2>
+        <h2 className="text-[18px] font-medium">이 풀의 투자자 권리·위험 공시</h2>
         <p className="mt-1 mb-4 max-w-2xl text-[13px] text-muted-foreground">
-          보류가 되면 아래 표의 이번 달 지급이 바로 바뀝니다. {pool.name} 상세와 포트폴리오도 같은 상태를 봅니다.
+          검증이 보류되면 아래 배분 상태가 즉시 잠기며, 풀 상세와 포트폴리오에도 동일하게 반영됩니다.
         </p>
         <HoldingsTable pool={pool} paused={displayStatus === "hold"} />
       </section>
 
       <Tabs defaultValue="sources" className="mt-10">
         <TabsList variant="line" className="h-auto justify-start gap-6 rounded-none border-b bg-transparent p-0">
-          <TabsTrigger value="sources" className="flex-none px-0 pb-3 after:bg-wake!">출처 · 역산 근거</TabsTrigger>
+          <TabsTrigger value="sources" className="flex-none px-0 pb-3 after:bg-wake!">출처 · 산출 근거</TabsTrigger>
           <TabsTrigger value="summary" className="flex-none px-0 pb-3 after:bg-wake!">요약</TabsTrigger>
           <TabsTrigger value="rules" className="flex-none px-0 pb-3 after:bg-wake!">규칙</TabsTrigger>
           <TabsTrigger value="cash" className="flex-none px-0 pb-3 after:bg-wake!">지급</TabsTrigger>
@@ -342,11 +342,11 @@ export function OracleDetail({ reportId }: { reportId: string }) {
         </TabsContent>
         <TabsContent value="cash" className="max-w-2xl pt-5 text-[14px] leading-7">
           {result.status === "hold" ? (
-            <p>이번 달 리스료와 탄소 몫이 함께 멈춥니다. 권리는 남고, 보유물 라벨의 지급 칸만 보류가 됩니다.</p>
+            <p>검증 보류 시 해당 회차 리스료와 탄소 절감 배분이 함께 정지되며, 증서의 기본 권리는 그대로 유지됩니다.</p>
           ) : result.status === "pending" ? (
             <p>출처가 모자라면 이 달 지급을 열지 않습니다.</p>
           ) : (
-            <p>검증이 끝나도 리스 지급액은 가정이라 숫자로 적지 않습니다. 송금은 없습니다.</p>
+            <p>검증이 완료되면 보유 증서 비율에 따라 이번 회차 리스료와 탄소 절감 몫이 배분됩니다. (테스트 환경 시뮬레이션)</p>
           )}
           {pool.allowanceSavingsT === 0 && pool.carbonMode === "allowance" ? (
             <p className="mt-3 text-muted-foreground">

@@ -42,7 +42,7 @@ export function MarketTicker({ verifiedCount, totalReports }: { verifiedCount: n
         <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold tracking-wide text-wake">
             <span className="size-1.5 rounded-full bg-ok animate-pulse" />
-            LIVE FEEDS
+            실시간 지표
           </span>
           {!market && !error ? (
             <div className="flex items-center gap-3">
@@ -73,12 +73,12 @@ export function MarketTicker({ verifiedCount, totalReports }: { verifiedCount: n
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Ship className="size-3.5 text-wake" />
-                <span className="text-muted-foreground">GFW AIS</span>
+                <span className="text-muted-foreground">위성 선대</span>
                 <span className="font-mono font-semibold tabular-nums">{liveFleet}/{market.fleet.length}척</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Activity className="size-3.5 text-ok" />
-                <span className="text-muted-foreground">MRV</span>
+                <span className="text-muted-foreground">검증</span>
                 <span className="font-mono font-semibold tabular-nums">{verifiedCount}/{totalReports} 검증</span>
               </span>
             </>
@@ -122,7 +122,7 @@ export function MarketTicker({ verifiedCount, totalReports }: { verifiedCount: n
             })}
           </div>
           <p className="mt-2.5 text-[11px] text-muted-foreground">
-            출처: CarbonPrice.co.uk (EEX 경매) · Frankfurter (ECB 기준환율) · Pyth devnet · Global Fishing Watch v3 · 갱신 {market.fetchedAt.slice(0, 19).replace("T", " ")} UTC
+            출처: 유럽 탄소배출권 경매가 · ECB 기준환율 · Pyth USDC · 위성 선박 위치(GFW) · 갱신 {market.fetchedAt.slice(0, 19).replace("T", " ")} UTC
           </p>
         </div>
       ) : null}
@@ -145,7 +145,7 @@ export function MarketBoard({ poolId }: { poolId?: string }) {
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="size-2 rounded-full bg-ok animate-pulse" />
-          <h2 className="text-[14px] font-semibold tracking-tight">실시간 시세 · 선박 AIS 텔레메트리</h2>
+          <h2 className="text-[14px] font-semibold tracking-tight">실시간 시세 · 선박 위성 운항 정보</h2>
         </div>
         {market ? (
           <span className="font-mono text-[11px] text-muted-foreground">

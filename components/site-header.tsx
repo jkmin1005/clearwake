@@ -34,7 +34,7 @@ import { Input } from "@/components/ui/input";
 
 const links = [
   { href: "/pools", label: "설비 풀" },
-  { href: "/oracle", label: "MRV 오라클", badge: "LIVE" },
+  { href: "/oracle", label: "감축 검증", badge: "LIVE" },
   { href: "/portfolio", label: "포트폴리오" },
   { href: "/owners", label: "선사" },
 ];
@@ -125,7 +125,7 @@ export function SiteHeader() {
               <DropdownMenuItem render={<Link href="/pools/busan-amp" />}>부산항 AMP (HMM NURI)</DropdownMenuItem>
               <DropdownMenuItem render={<Link href="/pools/scrubber" />}>스크러버 비교 분석</DropdownMenuItem>
               <DropdownMenuItem render={<Link href="/oracle/sc-2026" />}>
-                온체인 이상값 검증 시연
+                이상값 검증 시연
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

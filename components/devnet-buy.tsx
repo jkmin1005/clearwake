@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Connection, PublicKey, Transaction } from "@solana/web3.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -16,6 +17,7 @@ import { useChain } from "@/components/use-chain";
 import { useDemo } from "@/lib/demo-state";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { truncateAddress } from "@/lib/format";
 import { claimIx, claimPda, depositIx, explorerTx, monthPda, netShares } from "@/lib/chain/program";
 
 const ZERO = BigInt(0);
@@ -82,11 +84,11 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
         body: JSON.stringify({ wallet }),
       });
       const body = await response.json() as { error?: string; explorer?: string };
-      if (!response.ok) throw new Error(body.error ?? "시험용 달러 코인을 받지 못했습니다.");
-      setNote("데모 본인 확인을 마쳤고, 시험용 달러 코인 1,000개를 넣었습니다.");
+      if (!response.ok) throw new Error(body.error ?? "테스트 USDC 지급에 실패했습니다.");
+      setNote("체험 KYC 인증 및 테스트 USDC 1,000개 지급이 완료되었습니다.");
       setTxLink(body.explorer ?? "");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "시험용 달러 코인을 받지 못했습니다.");
+      setError(reason instanceof Error ? reason.message : "테스트 USDC 지급에 실패했습니다.");
     } finally {
       setBusy(false);
     }
@@ -119,10 +121,10 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
         }),
       );
       await signAndSend(tx);
-      setNote(`${amount.toLocaleString("ko-KR")}달러 코인을 넣었습니다. 수수료 0.30%를 떼고 증서 ${coins(shares)}개를 받습니다.`);
+      setNote(`${amount.toLocaleString("ko-KR")} USDC 예치가 완료되었습니다. 수수료 0.30% 차감 후 ${coins(shares)} ${token} 증서가 발행되었습니다.`);
       chain.reload();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "투자 거래가 거절되었습니다.");
+      setError(reason instanceof Error ? reason.message : "매입 트랜잭션이 거절되었습니다.");
     } finally {
       setBusy(false);
     }
@@ -134,7 +136,7 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
     try {
       destination = new PublicKey(sendTo.trim());
     } catch {
-      setError("받는 지갑 주소가 아닙니다.");
+      setError("올바른 Solana 지갑 주소가 아닙니다.");
       return;
     }
     const qty = Number(sendAmount);
@@ -168,11 +170,11 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
         ),
       );
       await signAndSend(tx);
-      setNote("확인된 지갑으로 증서를 보냈습니다.");
+      setNote("KYC 허용 지갑으로 증서 전송이 완료되었습니다.");
       chain.reload();
     } catch (reason) {
-      const message = reason instanceof Error ? reason.message : "보내지 못했습니다.";
-      setError(message.includes("InvalidAccountData") ? "받는 쪽이 데모 본인 확인을 아직 하지 않았습니다." : message);
+      const message = reason instanceof Error ? reason.message : "증서 전송에 실패했습니다.";
+      setError(message.includes("InvalidAccountData") ? "수신 지갑의 KYC 인증이 완료되지 않아 온체인에서 전송이 차단되었습니다." : message);
     } finally {
       setBusy(false);
     }
@@ -188,12 +190,12 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
         body: JSON.stringify({ poolId }),
       });
       const body = await response.json() as { error?: string; explorer?: string };
-      if (!response.ok) throw new Error(body.error ?? "가정한 리스료를 넣지 못했습니다.");
-      setNote("가정한 리스료와 이번 달 배출권 절감분을 넣었습니다.");
+      if (!response.ok) throw new Error(body.error ?? "월 배분금 예치에 실패했습니다.");
+      setNote("이번 회차 리스료 및 탄소 절감 배분금이 분배 금고에 예치되었습니다.");
       setTxLink(body.explorer ?? "");
       chain.reload();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "가정한 리스료를 넣지 못했습니다.");
+      setError(reason instanceof Error ? reason.message : "월 배분금 예치에 실패했습니다.");
     } finally {
       setBusy(false);
     }
@@ -228,10 +230,10 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
         }),
       );
       await signAndSend(tx);
-      setNote("가진 증서 비율만큼 이번 달 나눔을 받았습니다.");
+      setNote("보유 증서 비율에 따라 이번 회차 배분금이 지갑으로 수령되었습니다.");
       chain.reload();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "나눔을 받지 못했습니다.");
+      setError(reason instanceof Error ? reason.message : "배분금 청구에 실패했습니다.");
     } finally {
       setBusy(false);
     }
@@ -249,80 +251,159 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
   }
 
   return (
-    <div className="rounded-xl border border-border bg-background p-4 shadow-sm">
-      <p className="text-[14px] font-medium">{token} 매수</p>
-      <p className="text-[12px] text-muted-foreground">{poolName} · 테스트용 네트워크</p>
+    <div className="surface-card rounded-2xl p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="text-[15px] font-semibold tracking-tight">{token} 증서 매입</p>
+          <p className="text-[12px] text-muted-foreground">{poolName} · Solana Devnet</p>
+        </div>
+        {live ? (
+          <a
+            href={live.explorer.state}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-0.5 text-[11.5px] font-medium text-muted-foreground hover:text-wake"
+          >
+            온체인 계좌
+            <ArrowUpRight className="size-3" />
+          </a>
+        ) : null}
+      </div>
+
       {live ? (
-        <div className="mt-3 space-y-1 text-[12px] leading-5 text-muted-foreground">
-          <p>지금까지 모인 돈 {coins(live.state.deposits)}달러 코인 · 나간 증서 {coins(live.state.sharesMinted)} {token}</p>
-          <p>수수료 0.30%를 떼고, 남은 돈 1달러 코인당 증서 1개입니다.</p>
-          <p>내 증서 {held === null ? "—" : `${coins(held)} ${token}`}</p>
-          {verified ? (
-            <p>이번 달 감축 확인은 끝났습니다. 나눔을 열 수 있습니다.</p>
-          ) : (
-            <p>이번 보고는 보류라 나눔은 열리지 않습니다. 증서는 살 수 있습니다.</p>
-          )}
+        <div className="mt-3.5 space-y-2.5">
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-border/80 bg-muted/35 p-2.5 text-[12px]">
+            <div>
+              <p className="text-[10.5px] text-muted-foreground">누적 예치금</p>
+              <p className="mt-0.5 font-mono font-semibold tabular-nums">{coins(live.state.deposits)} USDC</p>
+            </div>
+            <div>
+              <p className="text-[10.5px] text-muted-foreground">발행 증서</p>
+              <p className="mt-0.5 font-mono font-semibold tabular-nums">{coins(live.state.sharesMinted)} {token}</p>
+            </div>
+            <div>
+              <p className="text-[10.5px] text-muted-foreground">내 보유 증서</p>
+              <p className="mt-0.5 font-mono font-semibold tabular-nums">
+                {held === null ? "—" : `${coins(held)} ${token}`}
+              </p>
+            </div>
+            <div>
+              <p className="text-[10.5px] text-muted-foreground">수익 배분 상태</p>
+              <p className={verified ? "mt-0.5 font-medium text-ok" : "mt-0.5 font-medium text-hold"}>
+                {verified ? "검증 완료 · 배분 가능" : "검증 보류 · 배분 정지"}
+              </p>
+            </div>
+          </div>
+
           {funded && live.month ? (
-            <p>넣어 둔 나눔 {coins(live.month.total)}달러 코인 · 이미 받아 간 {coins(live.month.claimed)}</p>
+            <p className="rounded-lg bg-ok-soft px-3 py-2 text-[12px] text-ok">
+              예치된 배분금 <span className="font-mono font-semibold">{coins(live.month.total)} USDC</span> · 수령 완료{" "}
+              <span className="font-mono font-semibold">{coins(live.month.claimed)} USDC</span>
+            </p>
           ) : null}
-          <p><a className="underline underline-offset-2" href={live.explorer.state}>자세히 보기</a></p>
         </div>
       ) : (
-        <p className="mt-3 text-[12px] text-muted-foreground">{chain.error || "테스트용 네트워크를 읽는 중"}</p>
+        <div className="mt-3.5 h-24 animate-pulse rounded-xl bg-muted/60" />
       )}
-      <label className="mt-4 block rounded-lg bg-muted/70 px-3 py-3">
+
+      <label className="mt-4 block rounded-xl border border-border bg-muted/40 px-3.5 py-3">
         <span className="flex items-center justify-between text-[12px] text-muted-foreground">
-          내는 금액
-          <span className="inline-flex items-center gap-1.5 text-foreground"><UsdcMark /> 달러 코인</span>
+          <span>투자 금액</span>
+          <span className="inline-flex items-center gap-1.5 font-mono font-medium text-foreground">
+            <UsdcMark /> USDC
+          </span>
         </span>
         <Input
           inputMode="decimal"
           value={pay}
           placeholder="0.00"
           onChange={(event) => setPay(event.target.value.replace(/[^0-9.]/g, ""))}
-          className="mt-1 h-9 border-0 bg-transparent p-0 text-[22px] font-medium shadow-none focus-visible:ring-0"
-          aria-label="내는 달러 코인"
+          className="mt-1 h-9 border-0 bg-transparent p-0 font-mono text-[22px] font-semibold shadow-none focus-visible:ring-0"
+          aria-label="투자 금액 (USDC)"
         />
       </label>
-      <p className="mt-2 text-[12px] text-muted-foreground">받는 증서 {coins(shares)} {token}. 시장 가격이 아닙니다.</p>
+
+      <div className="mt-2.5 flex items-center justify-between rounded-xl border border-border/70 bg-background/70 px-3.5 py-2.5 text-[12.5px]">
+        <span className="text-muted-foreground">예상 수령 증서</span>
+        <span className="font-mono font-semibold tabular-nums">
+          {coins(shares)} {token}
+        </span>
+      </div>
+      <p className="mt-1.5 text-[11px] leading-4 text-muted-foreground">
+        매입 수수료 0.30% 차감 후 액면 1 USDC당 1 {token}이 발행됩니다. (유통 시장가 아님)
+      </p>
+
       {!wallet ? (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Button className="h-11 rounded-md" onClick={() => void connect("phantom")}>팬텀 지갑</Button>
-          <Button variant="outline" className="h-11 rounded-md" onClick={() => void connect("solflare")}>솔플레어 지갑</Button>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <Button className="h-10 rounded-lg bg-wake text-white hover:bg-wake/90" onClick={() => void connect("phantom")}>
+            Phantom 연결
+          </Button>
+          <Button variant="outline" className="h-10 rounded-lg" onClick={() => void connect("solflare")}>
+            Solflare 연결
+          </Button>
         </div>
       ) : (
-        <div className="mt-3 space-y-2">
-          <p className="truncate text-[12px] text-muted-foreground">{wallet}</p>
-          <Button variant="outline" className="h-10 w-full rounded-md" disabled={busy} onClick={() => void faucet()}>
-            데모 본인 확인 후 시험용 달러 코인 받기
-          </Button>
-          <Button className="h-11 w-full rounded-md" disabled={busy || !live || base <= ZERO} onClick={() => void invest()}>
-            이 금액으로 투자
-          </Button>
-          <label className="block text-[12px] text-muted-foreground">
-            확인된 지갑으로 보내기
-            <Input value={sendTo} onChange={(event) => setSendTo(event.target.value)} placeholder="받는 지갑" className="mt-1 h-9" aria-label="받는 지갑" />
-          </label>
-          <div className="flex gap-2">
-            <Input value={sendAmount} onChange={(event) => setSendAmount(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="증서 수" className="h-9" aria-label="보내는 증서 수" />
-            <Button variant="outline" className="h-9 rounded-md" disabled={busy} onClick={() => void transferShares()}>보내기</Button>
+        <div className="mt-4 space-y-2.5">
+          <div className="flex items-center justify-between rounded-lg bg-muted/50 px-3 py-1.5 text-[11.5px]">
+            <span className="text-muted-foreground">연결 지갑</span>
+            <span className="font-mono font-medium">{truncateAddress(wallet)}</span>
           </div>
+          <Button variant="outline" className="h-9 w-full rounded-lg text-[12.5px]" disabled={busy} onClick={() => void faucet()}>
+            체험 KYC 인증 · 테스트 USDC 받기
+          </Button>
+          <Button className="h-10 w-full rounded-lg bg-wake text-white hover:bg-wake/90" disabled={busy || !live || base <= ZERO} onClick={() => void invest()}>
+            증서 매입하기
+          </Button>
+
+          <div className="border-t border-border pt-3">
+            <p className="mb-1.5 text-[11.5px] font-medium text-muted-foreground">KYC 허용 지갑으로 증서 전송</p>
+            <Input
+              value={sendTo}
+              onChange={(event) => setSendTo(event.target.value)}
+              placeholder="수신 Solana 지갑 주소"
+              className="h-9 font-mono text-[12px]"
+              aria-label="수신 지갑 주소"
+            />
+            <div className="mt-1.5 flex gap-2">
+              <Input
+                value={sendAmount}
+                onChange={(event) => setSendAmount(event.target.value.replace(/[^0-9.]/g, ""))}
+                placeholder="전송 수량"
+                className="h-9 font-mono text-[12.5px]"
+                aria-label="전송 수량"
+              />
+              <Button variant="outline" className="h-9 rounded-lg px-4" disabled={busy} onClick={() => void transferShares()}>
+                전송
+              </Button>
+            </div>
+          </div>
+
           {verified && !funded ? (
-            <Button variant="outline" className="h-10 w-full rounded-md" disabled={busy} onClick={() => void fundMonth()}>
-              가정한 리스료 입금
+            <Button variant="outline" className="h-9 w-full rounded-lg text-[12.5px]" disabled={busy} onClick={() => void fundMonth()}>
+              월 배분금 예치 (시뮬레이션)
             </Button>
           ) : null}
           {funded ? (
-            <Button className="h-10 w-full rounded-md" disabled={busy || !held || held <= ZERO} onClick={() => void claim()}>
-              내 몫 받기
+            <Button className="h-10 w-full rounded-lg" disabled={busy || !held || held <= ZERO} onClick={() => void claim()}>
+              내 배분금 청구하기
             </Button>
           ) : null}
         </div>
       )}
-      <p className="mt-2 text-[12px] text-muted-foreground">지갑 앱을 테스트용 네트워크로 두세요. 받는 코인은 이 풀을 시험하려고 만든 달러 코인입니다.</p>
-      {note ? <p className="mt-2 text-[12px] text-wake">{note}</p> : null}
-      {txLink ? <p className="mt-1 text-[12px]"><a className="underline underline-offset-2" href={txLink}>거래 기록 보기</a></p> : null}
-      {error ? <p className="mt-2 text-[12px] text-hold">{error}</p> : null}
+
+      <p className="mt-3 text-[11px] leading-4 text-muted-foreground">
+        지갑 네트워크를 Solana Devnet으로 설정해 주세요. 체험용 테스트 USDC로 매입·전송·배분 전 과정을 테스트할 수 있습니다.
+      </p>
+      {note ? <p className="mt-2 rounded-lg bg-wake-soft px-2.5 py-1.5 text-[12px] text-wake">{note}</p> : null}
+      {txLink ? (
+        <p className="mt-1.5 text-[12px]">
+          <a className="inline-flex items-center gap-0.5 underline underline-offset-2 hover:text-wake" href={txLink} target="_blank" rel="noreferrer">
+            Solana Explorer에서 거래 확인
+            <ArrowUpRight className="size-3" />
+          </a>
+        </p>
+      ) : null}
+      {error ? <p className="mt-2 rounded-lg bg-hold-soft px-2.5 py-1.5 text-[12px] text-hold">{error}</p> : null}
     </div>
   );
 }
