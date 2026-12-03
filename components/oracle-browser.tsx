@@ -124,7 +124,7 @@ export function OracleBrowser() {
             <Link
               key={report.id}
               href={`/oracle/${report.id}`}
-              className="rounded-xl border border-border p-4 hover:bg-muted/40"
+              className="surface-card rounded-2xl p-4 transition-all hover:-translate-y-0.5 hover:border-wake/45"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -146,7 +146,7 @@ export function OracleBrowser() {
           ))}
         </div>
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <div className="surface-card mt-4 overflow-x-auto rounded-2xl px-3 py-1">
           <div className="min-w-[720px]">
             <div className="grid grid-cols-[minmax(0,1.5fr)_0.85fr_1fr_0.45fr_0.7fr] gap-3 px-2 py-2 text-[12px] text-muted-foreground">
               <span>선박/풀</span>

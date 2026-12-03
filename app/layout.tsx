@@ -7,11 +7,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Clearwake",
+    default: "Clearwake — 해양 탈탄소 설비 RWA & MRV 오라클",
     template: "%s — Clearwake",
   },
   description:
-    "2025년 EU MRV 선박의 공개 배출량과 공개 감축률로 리스 풀을 보여주는 데모. 부산 블록체인 해커톤 2026, Busan RWA.",
+    "선박 탄소감축 설비(로터세일·윈드윙·부산항 육상전원 AMP)의 리스 현금흐름과 4-출처 공개 데이터(THETIS·GFW·ERA5) 역산 MRV 오라클을 Solana Token-2022로 연결하는 해양 RWA 플랫폼.",
 };
 
 const themeScript = `try{if(localStorage.getItem("clearwake-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;
@@ -22,15 +22,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        {/* Full KR families. next/font only lists latin subsets for these faces, which drops Hangul. */}
+        {/* Full KR families + JetBrains Mono for institutional telemetry/financial metrics */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;600&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@500;600&display=swap"
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="flex min-h-full flex-col bg-background text-foreground">
+      <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-wake/20 selection:text-foreground">
         <TooltipProvider>
           <Suspense fallback={<div className="h-16 border-b border-border" />}>
             <SiteHeader />

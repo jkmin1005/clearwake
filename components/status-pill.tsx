@@ -2,9 +2,9 @@ import type { OracleStatus } from "@/lib/oracle";
 import { cn } from "cn";
 
 const copy: Record<OracleStatus, string> = {
-  verified: "검증 완료 ✓",
-  hold: "보류 ⏸",
-  pending: "아직 모이는 중",
+  verified: "검증 완료",
+  hold: "보류 · 지급 잠김",
+  pending: "집계 중",
 };
 
 export function StatusPill({
@@ -17,13 +17,22 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-2 py-0.5 text-[12px] font-medium whitespace-nowrap transition-colors duration-500",
-        status === "verified" && "border-ok/20 bg-ok-soft text-ok",
-        status === "hold" && "border-hold/20 bg-hold-soft text-hold",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap transition-colors duration-300",
+        status === "verified" && "border-ok/25 bg-ok-soft text-ok",
+        status === "hold" && "border-hold/25 bg-hold-soft text-hold",
         status === "pending" && "border-border bg-muted text-muted-foreground",
         className,
       )}
     >
+      <span
+        className={cn(
+          "size-1.5 rounded-full",
+          status === "verified" && "bg-ok",
+          status === "hold" && "bg-hold",
+          status === "pending" && "bg-muted-foreground",
+        )}
+        aria-hidden
+      />
       {copy[status]}
     </span>
   );

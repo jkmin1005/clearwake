@@ -116,7 +116,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
           </h1>
           <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-muted-foreground">{report.note}</p>
         </div>
-        <aside className="rounded-xl border border-border p-4">
+        <aside className="surface-card rounded-2xl p-4">
           <p className="text-[13px] font-medium">이 보고는 읽기만 됩니다.</p>
           <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
             {synthesis
@@ -150,7 +150,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
         </aside>
       </div>
 
-      <section className="mt-6 rounded-xl border border-border p-4 sm:p-5">
+      <section className="surface-card mt-6 rounded-2xl p-4 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">

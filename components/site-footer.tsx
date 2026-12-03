@@ -1,87 +1,108 @@
 "use client";
 
-import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { LogoMark } from "@/components/marks";
 import { useChain } from "@/components/use-chain";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 const columns = [
   {
-    title: "상품",
+    title: "프로토콜",
     links: [
-      { href: "/pools", label: "풀" },
-      { href: "/oracle", label: "감축 확인" },
-      { href: "/portfolio", label: "포트폴리오" },
+      { href: "/pools", label: "설비 풀 전체" },
+      { href: "/pools/busan-amp", label: "부산항 AMP (HMM NURI)" },
+      { href: "/oracle", label: "MRV 오라클" },
+      { href: "/portfolio", label: "포트폴리오 · Devnet" },
     ],
   },
   {
-    title: "자료",
+    title: "검증 · API",
     links: [
-      { href: "/pools/sc-connector?tab=label", label: "보유물 라벨" },
-      { href: "/oracle/sc-2025", label: "확인 규칙" },
-      { href: "/investors", label: "가격 노출" },
+      { href: "/oracle/sc-2026", label: "온체인 오라클 시연" },
+      { href: "/api/mrv", label: "MRV 역산 JSON API", external: true },
+      { href: "/api/market", label: "실시간 시세·AIS API", external: true },
+      { href: "/pools/sc-connector?tab=basis", label: "금리·설치비 산출 근거" },
     ],
   },
   {
-    title: "안내",
+    title: "구조 안내",
     links: [
-      { href: "/owners", label: "선사" },
-      { href: "/investors", label: "투자자" },
-      { href: "/pools/scrubber", label: "스크러버 비교" },
+      { href: "/owners", label: "선사 안내" },
+      { href: "/investors", label: "투자자·보유물 라벨" },
+      { href: "/pools/scrubber", label: "스크러버 비교 풀" },
     ],
   },
 ];
 
 export function SiteFooter() {
-  const [note, setNote] = useState("");
   const chain = useChain("sc-connector");
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setNote("주소는 저장하지 않습니다. 메일도 보내지 않습니다.");
-  }
-
   return (
-    <footer className="mt-8 border-t border-border">
-      <div className="shell grid gap-10 py-12 md:grid-cols-[1.3fr_1fr_1fr_1fr]">
+    <footer className="mt-16 border-t border-border bg-card/60">
+      <div className="shell grid gap-10 py-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div>
-          <LogoMark />
-          <form onSubmit={onSubmit} className="mt-5 flex max-w-xs gap-2">
-            <Input type="email" required placeholder="Email Address" aria-label="이메일" className="h-10" />
-            <Button type="submit" size="icon" className="size-10" aria-label="주소만 확인">
-              <ArrowRight />
-            </Button>
-          </form>
-          <p className="mt-2 max-w-xs text-[13px] text-muted-foreground">
-            풀과 감축 소식을 받는 칸입니다. 메일은 보내지 않습니다.
+          <div className="flex items-center gap-2.5">
+            <LogoMark className="size-7" />
+            <span className="text-[15px] font-semibold tracking-tight">Clearwake</span>
+          </div>
+          <p className="mt-3 max-w-sm text-[13px] leading-relaxed text-muted-foreground">
+            선박 탈탄소 설비 리스 현금흐름과 4-출처 공개 데이터(EMSA THETIS · GFW AIS · Open-Meteo ERA5 · GIR) 기반 MRV 오라클을 Solana Token-2022로 연결합니다.
           </p>
-          {note ? <p className="mt-2 max-w-xs text-[13px] text-wake">{note}</p> : null}
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1">
+              <span className="size-1.5 rounded-full bg-ok" />
+              Solana Devnet · Token-2022 KYC
+            </span>
+            {chain.data ? (
+              <a
+                href={chain.data.explorer.program}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 hover:border-wake/40 hover:text-foreground"
+              >
+                {chain.data.programId.slice(0, 6)}…{chain.data.programId.slice(-4)}
+                <ArrowUpRight className="size-3" />
+              </a>
+            ) : null}
+          </div>
         </div>
         {columns.map((column) => (
           <div key={column.title}>
-            <h2 className="text-[13px] font-medium">{column.title}</h2>
-            <ul className="mt-3 space-y-2">
+            <h2 className="text-[12px] font-mono font-semibold uppercase tracking-wider text-muted-foreground">
+              {column.title}
+            </h2>
+            <ul className="mt-3.5 space-y-2.5">
               {column.links.map((link) => (
                 <li key={link.href + link.label}>
-                  <Link href={link.href} className="text-[14px] text-muted-foreground hover:text-foreground">
-                    {link.label}
-                  </Link>
+                  {"external" in link && link.external ? (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[13.5px] text-foreground/80 transition-colors hover:text-wake"
+                    >
+                      {link.label}
+                      <ArrowUpRight className="size-3 text-muted-foreground" />
+                    </a>
+                  ) : (
+                    <Link
+                      href={link.href}
+                      className="text-[13.5px] text-foreground/80 transition-colors hover:text-wake"
+                    >
+                      {link.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
           </div>
         ))}
       </div>
-      <div className="shell border-t border-border py-4 text-[12px] text-muted-foreground">
-        {chain.data ? (
-          <p className="mb-2">
-            <a className="underline underline-offset-2" href={chain.data.explorer.program}>테스트용 네트워크에서 기록 보기</a>
-          </p>
-        ) : null}
-        © 2026 Clearwake. 부산 블록체인 해커톤 2026 · Busan RWA. 리스 조건은 가정이며 투자 권유가 아닙니다.
+      <div className="border-t border-border">
+        <div className="shell flex flex-wrap items-center justify-between gap-2 py-4 text-[12px] text-muted-foreground">
+          <span>© 2026 Clearwake · Busan Blockchain Hackathon 2026 (Busan RWA)</span>
+          <span>리스 계약 조건은 공개 시장금리 기반 시뮬레이션이며 투자 권유가 아닙니다.</span>
+        </div>
       </div>
     </footer>
   );

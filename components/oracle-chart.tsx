@@ -10,6 +10,13 @@ import { cn } from "cn";
 
 const ORDER: PublisherId[] = ["onboard", "ais", "verifier", "shipdata"];
 
+const SERIES_COLOR: Record<PublisherId, string> = {
+  onboard: "var(--chart-1)",
+  ais: "var(--chart-2)",
+  verifier: "var(--chart-4)",
+  shipdata: "var(--chart-3)",
+};
+
 interface DrawnRow {
   publisher: PublisherId;
   outlier: boolean;
@@ -52,6 +59,8 @@ export function OracleChart({
     ? monthlySeries!.map((point) => point.label)
     : monthTicks(period, count);
 
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
   const series = ORDER.map((publisher) => {
     const base = baseline.find((row) => row.publisher === publisher)?.value;
     const finalValue = shown.find((row) => row.publisher === publisher)?.value;
@@ -61,7 +70,6 @@ export function OracleChart({
     if (hasRealSeries) {
       points = monthlySeries!.map((point) => point.cumulative[publisher]);
       const lastIdx = points.length - 1;
-      // Reflect live on-chain revision or injected outlier smoothly at the final period
       if (Math.abs(finalValue - points[lastIdx]) > 0.05) {
         const prev = points[Math.max(0, lastIdx - 1)] ?? base;
         if (lastIdx >= 2) {
@@ -97,7 +105,7 @@ export function OracleChart({
     const from = drawnRef.current;
     const to = target;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ms = reduce ? 0 : 860;
+    const ms = reduce ? 0 : 720;
     const started = performance.now();
     let frame = 0;
     const step = (now: number) => {
@@ -126,13 +134,12 @@ export function OracleChart({
     };
     frame = window.requestAnimationFrame(step);
     return () => window.cancelAnimationFrame(frame);
-    // signature가 바뀔 때만 이전 프레임에서 새 값으로 잇는다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature]);
 
-  const width = 720;
-  const height = 280;
-  const pad = { l: 8, r: 68, t: 16, b: 28 };
+  const width = 760;
+  const height = 290;
+  const pad = { l: 10, r: 68, t: 16, b: 28 };
   const plotW = width - pad.l - pad.r;
   const plotH = height - pad.t - pad.b;
   const values = drawn.rows.flatMap((row) => row.points);
@@ -167,13 +174,58 @@ export function OracleChart({
   const bandTop = y(drawn.high);
   const bandHeight = Math.max(y(drawn.low) - bandTop, 1);
 
+  const activeIdx = hoverIdx !== null && hoverIdx >= 0 && hoverIdx < count ? hoverIdx : null;
+  const activeMonth = activeIdx !== null && hasRealSeries ? monthlySeries![activeIdx] : null;
+
+  function handlePointerMove(event: React.MouseEvent<SVGSVGElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const relX = ((event.clientX - rect.left) / rect.width) * width;
+    const norm = Math.max(0, Math.min(1, (relX - pad.l) / plotW));
+    setHoverIdx(Math.round(norm * (count - 1)));
+  }
+
   return (
     <figure>
+      {/* Interactive Crosshair Readout Strip */}
+      <div className="mb-2 flex min-h-7 flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/45 px-3 py-1.5 text-[11.5px]">
+        {activeIdx !== null ? (
+          <>
+            <span className="font-mono font-semibold text-foreground">
+              {activeMonth ? activeMonth.month : ticks[activeIdx]}
+              {activeMonth
+                ? activeMonth.berthHrs !== undefined
+                  ? ` · 정박 ${activeMonth.berthHrs}h · 부산 ${activeMonth.meanTempC ?? activeMonth.meanWindMs}°C`
+                  : ` · 운항 ${activeMonth.seaDays}일 · ERA5 ${activeMonth.meanWindMs} m/s`
+                : ""}
+            </span>
+            <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums">
+              {drawn.rows.map((row) => (
+                <span key={row.publisher} className="inline-flex items-center gap-1">
+                  <span
+                    className="size-2 rounded-full"
+                    style={{ backgroundColor: row.outlier ? "var(--hold)" : SERIES_COLOR[row.publisher] }}
+                  />
+                  <span className={row.outlier ? "font-semibold text-hold" : "text-foreground/90"}>
+                    {tonnes(row.points[activeIdx] ?? 0)} t
+                  </span>
+                </span>
+              ))}
+            </div>
+          </>
+        ) : (
+          <span className="text-muted-foreground">
+            차트 위에 마우스를 올리면 월별 4개 출처 누적 감축량과 기상·항차 텔레메트리를 확인할 수 있습니다.
+          </span>
+        )}
+      </div>
+
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-auto w-full"
+        className="h-auto w-full cursor-crosshair select-none"
         role="img"
         aria-label="네 곳의 월별 누적 역산 추이, 중간값, 예상 범위"
+        onMouseMove={handlePointerMove}
+        onMouseLeave={() => setHoverIdx(null)}
       >
         {grid.map((tick) => (
           <g key={tick.key}>
@@ -189,8 +241,8 @@ export function OracleChart({
               x={width - 4}
               y={y(tick.value) + 4}
               textAnchor="end"
-              className="fill-muted-foreground"
-              fontSize="11"
+              className="fill-muted-foreground font-mono"
+              fontSize="10.5"
             >
               {tonnes(tick.value, 0)}
             </text>
@@ -203,7 +255,7 @@ export function OracleChart({
             width={plotW}
             height={bandHeight}
             className="fill-wake"
-            opacity="0.14"
+            opacity="0.12"
           />
         ) : null}
         {drawn.status !== "pending" ? (
@@ -213,7 +265,8 @@ export function OracleChart({
             y1={y(drawn.median)}
             y2={y(drawn.median)}
             className="stroke-wake"
-            strokeWidth="1.6"
+            strokeWidth="1.4"
+            strokeDasharray="5 4"
           />
         ) : null}
         {drawn.rows.map((row) => (
@@ -221,17 +274,45 @@ export function OracleChart({
             key={row.publisher}
             d={linePath(row.points)}
             fill="none"
-            stroke={row.outlier ? "var(--hold)" : "var(--foreground)"}
-            strokeWidth={row.outlier ? 2.2 : 1.45}
-            strokeDasharray={
-              row.publisher === "ais" ? "4 3" : row.publisher === "shipdata" ? "1.5 3" : undefined
-            }
-            opacity={row.publisher === "verifier" && !row.outlier ? 0.55 : 0.9}
+            stroke={row.outlier ? "var(--hold)" : SERIES_COLOR[row.publisher]}
+            strokeWidth={row.outlier ? 2.4 : 1.8}
+            strokeDasharray={row.publisher === "ais" ? "5 3" : row.publisher === "shipdata" ? "2 3" : undefined}
+            opacity={row.outlier ? 1 : 0.92}
           />
         ))}
+
+        {activeIdx !== null ? (
+          <g>
+            <line
+              x1={x(activeIdx)}
+              x2={x(activeIdx)}
+              y1={pad.t}
+              y2={pad.t + plotH}
+              className="stroke-foreground/40"
+              strokeWidth="1"
+              strokeDasharray="3 3"
+            />
+            {drawn.rows.map((row) => {
+              const val = row.points[activeIdx];
+              if (val === undefined) return null;
+              return (
+                <circle
+                  key={row.publisher}
+                  cx={x(activeIdx)}
+                  cy={y(val)}
+                  r="4"
+                  fill={row.outlier ? "var(--hold)" : SERIES_COLOR[row.publisher]}
+                  stroke="var(--card)"
+                  strokeWidth="1.8"
+                />
+              );
+            })}
+          </g>
+        ) : null}
+
         {ticks.map((label, index) => {
           const show = hasRealSeries
-            ? index === 0 || index === count - 1 || index % 3 === 0
+            ? index === 0 || index === count - 1 || index % 2 === 0
             : index % 5 === 0;
           if (!show) return null;
           return (
@@ -240,28 +321,32 @@ export function OracleChart({
               x={x(index)}
               y={height - 6}
               textAnchor={index === count - 1 ? "end" : index === 0 ? "start" : "middle"}
-              className="fill-muted-foreground"
-              fontSize="11"
+              className="fill-muted-foreground font-mono"
+              fontSize="10.5"
             >
               {label}
             </text>
           );
         })}
       </svg>
-      <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-muted-foreground">
+
+      <figcaption className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-muted-foreground">
         {drawn.rows.map((row) => (
           <span key={row.publisher} className="inline-flex items-center gap-1.5">
             <span
-              className={cn("inline-block h-0.5 w-4", row.outlier ? "bg-hold" : "bg-foreground")}
+              className="inline-block h-1 w-4 rounded-full"
+              style={{ backgroundColor: row.outlier ? "var(--hold)" : SERIES_COLOR[row.publisher] }}
             />
-            {labels?.[row.publisher] ?? PUBLISHER_LABEL[row.publisher]}
-            {row.outlier ? " · 이상값" : ""}
+            <span className={cn(row.outlier && "font-medium text-hold")}>
+              {labels?.[row.publisher] ?? PUBLISHER_LABEL[row.publisher]}
+              {row.outlier ? " · 이상값" : ""}
+            </span>
           </span>
         ))}
         {drawn.status !== "pending" ? (
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2 w-4 rounded-sm bg-wake/30" />
-            중간값 {tonnes(drawn.median)} · 95% 신뢰구간
+            <span className="inline-block h-2.5 w-4 rounded-sm bg-wake/25" />
+            중간값 {tonnes(drawn.median)} t · 95% 신뢰구간
           </span>
         ) : null}
       </figcaption>

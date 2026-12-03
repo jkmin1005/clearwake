@@ -89,8 +89,38 @@ export function AbstractBanner({
 
 export function AbstractPlayer({ pool }: { pool: Pool }) {
   return (
-    <div className="overflow-hidden rounded-xl bg-black" aria-hidden>
-      <AbstractBanner tone={pool.tone} seed={`${pool.id}-stage`} className="aspect-[16/9]" />
+    <div className="surface-card relative overflow-hidden rounded-2xl bg-black text-white">
+      <AbstractBanner tone={pool.tone} seed={`${pool.id}-stage`} scrim className="aspect-[16/8.2]" />
+      <div className="absolute inset-x-4 top-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-black/50 px-3 py-1 text-[11.5px] font-medium backdrop-blur-md">
+            {pool.equipmentLabel}
+          </span>
+          <span className="rounded-full bg-black/50 px-3 py-1 font-mono text-[11.5px] text-white/90 backdrop-blur-md">
+            ${pool.token}
+          </span>
+          {pool.regime ? (
+            <span className="rounded-full bg-wake/80 px-3 py-1 font-mono text-[11px] font-semibold text-white backdrop-blur-md">
+              {pool.regime}
+            </span>
+          ) : null}
+        </div>
+        {pool.imo ? (
+          <span className="rounded-full bg-black/50 px-3 py-1 font-mono text-[11.5px] text-white/90 backdrop-blur-md">
+            IMO {pool.imo}
+          </span>
+        ) : null}
+      </div>
+      <div className="absolute inset-x-4 bottom-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-[12px] text-white/75">{pool.route}</p>
+          <p className="mt-0.5 font-serif text-[22px] font-medium leading-tight sm:text-[26px]">{pool.name}</p>
+        </div>
+        <div className="rounded-lg bg-black/45 px-3 py-1.5 text-right backdrop-blur-md">
+          <p className="text-[10.5px] text-white/70">검증 기준 감축</p>
+          <p className="font-mono text-[14px] font-semibold tabular-nums">{pool.reductionLabel}</p>
+        </div>
+      </div>
     </div>
   );
 }

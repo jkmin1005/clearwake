@@ -217,9 +217,9 @@ export function PortfolioView() {
 
       <h2 className="mt-10 text-[20px] font-medium">온체인 풀 보유 및 상태</h2>
       {loading ? (
-        <p className="mt-3 text-[14px] text-muted-foreground">Solana Devnet 온체인 계좌를 읽는 중...</p>
+        <div className="mt-4 space-y-2.5">{[0, 1, 2].map((i) => (<div key={i} className="h-16 animate-pulse rounded-xl bg-muted/60" />))}</div>
       ) : (
-        <div className="mt-4 overflow-x-auto">
+        <div className="surface-card mt-4 overflow-x-auto rounded-2xl px-4 py-1">
           <table className="w-full min-w-[760px] text-left text-[14px]">
             <thead className="text-[12px] text-muted-foreground">
               <tr>
@@ -307,7 +307,7 @@ export function PortfolioView() {
 
 function Summary({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="rounded-xl border border-border p-4">
+    <div className="surface-card rounded-xl p-4">
       <p className="text-[12px] text-muted-foreground">{label}</p>
       <p className="mt-1 text-[22px] font-medium tracking-tight tabular-nums">{value}</p>
       <p className="mt-0.5 text-[12px] text-muted-foreground">{sub}</p>

@@ -2,33 +2,41 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import { AbstractBanner } from "@/components/art";
-import { PoolMark, SamplePill } from "@/components/marks";
+import { PoolMark } from "@/components/marks";
+import { StatusPill } from "@/components/status-pill";
 import { Input } from "@/components/ui/input";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
   equipmentFilters,
   modeFilters,
   pools,
+  reports,
   type CarbonMode,
   type Equipment,
 } from "@/lib/data";
 import { percent, usdWhole } from "@/lib/format";
+import { aggregate } from "@/lib/oracle";
 import { cn } from "cn";
 
-const pageSize = 6;
+function poolStatus(poolId: string) {
+  const list = reports.filter((r) => r.poolId === poolId);
+  const best =
+    list.find((r) => r.period === "2026" && aggregate(r.observations).status === "verified") ??
+    list.find((r) => aggregate(r.observations).status === "verified") ??
+    list[0];
+  return best ? aggregate(best.observations).status : null;
+}
 
 export function PoolsBrowser() {
   const [query, setQuery] = useState("");
   const [equipment, setEquipment] = useState<Equipment | "all">("all");
   const [mode, setMode] = useState<CarbonMode | "all">("all");
-  const [page, setPage] = useState(0);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return pools.filter((pool) => {
-      const hay = `${pool.name} ${pool.token} ${pool.equipmentLabel} ${pool.route}`.toLowerCase();
+      const hay = `${pool.name} ${pool.token} ${pool.equipmentLabel} ${pool.route} ${pool.imo ?? ""}`.toLowerCase();
       if (needle && !hay.includes(needle)) return false;
       if (equipment !== "all" && pool.equipment !== equipment) return false;
       if (mode !== "all" && pool.carbonMode !== mode) return false;
@@ -36,199 +44,165 @@ export function PoolsBrowser() {
     });
   }, [query, equipment, mode]);
 
-  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const safePage = Math.min(page, pages - 1);
-  const visible = filtered.slice(safePage * pageSize, safePage * pageSize + pageSize);
-  const activeFilters = Number(equipment !== "all") + Number(mode !== "all");
-
-  function update<T>(setter: (value: T) => void, value: T) {
-    setter(value);
-    setPage(0);
-  }
+  const hasFilter = query.trim().length > 0 || equipment !== "all" || mode !== "all";
 
   return (
     <div className="shell pb-16 pt-8">
-      <h1 className="text-[34px] font-medium tracking-tight">풀</h1>
-      <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
-        탄소를 줄이는 설비를 부산 선사에 리스하고, 그 리스료를 나눕니다.
-      </p>
-      <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-        <SamplePill />
-        배출과 절감 톤수는 2025년 공개 보고와 공개 감축률입니다. 리스료와 모집액의 계산은 각 배의 근거 탭에 있습니다.
-      </p>
-
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={query}
-            onChange={(event) => update(setQuery, event.target.value)}
-            placeholder="풀 검색"
-            className="h-10 pl-9"
-            aria-label="풀 검색"
-          />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-wake">
+            MARITIME DECARBONIZATION POOLS
+          </p>
+          <h1 className="mt-1 text-[32px] font-semibold tracking-tight sm:text-[36px]">설비 풀</h1>
+          <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
+            로터세일·윈드윙·부산항 육상전원(AMP) 등 실제 운항 선박의 감축 설비 풀을 탐색합니다. 각 풀은 절감 배분·조건부 크레딧·리스 비교 중 하나의 구조만 가집니다.
+          </p>
         </div>
-        <Popover>
-          <PopoverTrigger
-            className="inline-flex h-10 items-center gap-2 rounded-md border border-border px-3 text-[14px] hover:bg-muted"
-          >
-            <SlidersHorizontal className="size-4" />
-            필터{activeFilters > 0 ? ` ${activeFilters}` : ""}
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-72">
-            <FilterGroup
-              label="설비"
-              value={equipment}
-              options={equipmentFilters}
-              onChange={(value) => update(setEquipment, value)}
-            />
-            <FilterGroup
-              label="탄소 구조"
-              value={mode}
-              options={modeFilters}
-              onChange={(value) => update(setMode, value)}
-            />
-            <button
-              type="button"
-              className="mt-2 text-[13px] text-muted-foreground underline-offset-2 hover:underline"
-              onClick={() => {
-                setEquipment("all");
-                setMode("all");
-                setPage(0);
-              }}
-            >
-              필터 지우기
-            </button>
-          </PopoverContent>
-        </Popover>
+        <span className="font-mono text-[12px] text-muted-foreground">
+          {filtered.length} / {pools.length}개 풀 표시
+        </span>
       </div>
 
-      {visible.length === 0 ? (
-        <div className="mt-16 rounded-xl border border-dashed border-border px-6 py-16 text-center">
+      {/* Inline Institutional Filter Bar */}
+      <div className="surface-card mt-6 rounded-xl p-3.5 sm:p-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative min-w-0 flex-1 lg:max-w-sm">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="선박명, IMO, 토큰, 항로 검색..."
+              className="h-9 bg-background pl-9 text-[13.5px]"
+              aria-label="풀 검색"
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="설비 필터">
+              {equipmentFilters.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setEquipment(opt.id)}
+                  className={cn(
+                    "rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors",
+                    equipment === opt.id
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-muted-foreground hover:border-wake/40 hover:text-foreground",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <span className="hidden h-5 w-px bg-border sm:inline-block" aria-hidden />
+            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="탄소 구조 필터">
+              {modeFilters.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setMode(opt.id)}
+                  className={cn(
+                    "rounded-lg border px-2.5 py-1 text-[12px] font-medium transition-colors",
+                    mode === opt.id
+                      ? "border-wake bg-wake text-white"
+                      : "border-border bg-background text-muted-foreground hover:border-wake/40 hover:text-foreground",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            {hasFilter ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setEquipment("all");
+                  setMode("all");
+                }}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <X className="size-3.5" />
+                초기화
+              </button>
+            ) : null}
+          </div>
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <div className="surface-card mt-10 rounded-2xl border-dashed px-6 py-16 text-center">
           <p className="text-[16px] font-medium">조건에 맞는 풀이 없습니다.</p>
-          <p className="mt-1 text-[14px] text-muted-foreground">검색어나 필터를 비우면 여섯 풀이 다시 보입니다.</p>
+          <p className="mt-1 text-[13.5px] text-muted-foreground">
+            검색어나 필터를 초기화하면 전체 {pools.length}개 풀이 다시 보입니다.
+          </p>
         </div>
       ) : (
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {visible.map((pool) => (
-            <Link
-              key={pool.id}
-              href={`/pools/${pool.id}`}
-              className="flex flex-col rounded-xl border border-border p-2.5 transition-colors hover:bg-muted/40"
-            >
-              <div className="overflow-hidden rounded-lg">
-                <AbstractBanner tone={pool.tone} seed={pool.id} className="aspect-[16/8]" />
-              </div>
-              <div className="flex items-center gap-2 px-1.5 pt-3">
-                <PoolMark equipment={pool.equipment} className="size-7" />
-                <h2 className="truncate text-[15px] font-medium">{pool.name}</h2>
-              </div>
-              <p className="line-clamp-2 px-1.5 pt-1 text-[13px] text-muted-foreground">{pool.summary}</p>
-              <div className="mt-3 grid grid-cols-3 divide-x divide-border overflow-hidden rounded-lg border border-border">
-                <Cell label="연 리스료" value={pool.leaseApr === null ? "—" : percent(pool.leaseApr, 2)} />
-                <Cell label="모집액" value={pool.raisedUsd === null ? "—" : usdWhole(pool.raisedUsd)} />
-                <Cell label="검증 감축량" value={pool.reductionLabel} />
-              </div>
-            </Link>
-          ))}
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((pool) => {
+            const status = poolStatus(pool.id);
+            const onDevnet = pool.id === "sc-connector" || pool.id === "estraden" || pool.id === "pyxis-ocean";
+            return (
+              <Link
+                key={pool.id}
+                href={`/pools/${pool.id}`}
+                className="surface-card group flex flex-col overflow-hidden rounded-2xl transition-all duration-200 hover:-translate-y-0.5 hover:border-wake/45"
+              >
+                <div className="relative overflow-hidden">
+                  <AbstractBanner tone={pool.tone} seed={pool.id} scrim className="aspect-[16/8.2]" />
+                  <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-black/50 px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-white backdrop-blur-md">
+                      ${pool.token}{onDevnet ? " · DEVNET" : ""}
+                    </span>
+                    {status ? (
+                      <StatusPill status={status} className="border-white/20 bg-black/50 text-white backdrop-blur-md" />
+                    ) : (
+                      <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] text-white/85 backdrop-blur-md">
+                        비교 풀
+                      </span>
+                    )}
+                  </div>
+                  <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 text-white">
+                    <span className="truncate text-[11.5px] text-white/85">{pool.route}</span>
+                    <ArrowUpRight className="size-4 shrink-0 opacity-70 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="flex items-center gap-2.5">
+                    <PoolMark equipment={pool.equipment} className="size-8" />
+                    <div className="min-w-0">
+                      <h2 className="truncate text-[15.5px] font-semibold tracking-tight group-hover:text-wake transition-colors">
+                        {pool.name}
+                      </h2>
+                      <p className="truncate font-mono text-[11px] text-muted-foreground">
+                        {pool.equipmentLabel} · IMO {pool.imo ?? "—"}
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-2.5 line-clamp-2 flex-1 text-[13px] leading-relaxed text-muted-foreground">
+                    {pool.summary}
+                  </p>
+                  <div className="mt-4 grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-muted/30">
+                    <Cell label="연 리스료" value={pool.leaseApr === null ? "—" : percent(pool.leaseApr, 2)} />
+                    <Cell label="모집액" value={pool.raisedUsd === null ? "—" : usdWhole(pool.raisedUsd)} />
+                    <Cell label="감축량" value={pool.reductionLabel} />
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       )}
-
-      <div className="mt-8 flex items-center justify-center gap-2">
-        <PagerButton label="이전" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
-          <ChevronLeft className="size-4" />
-        </PagerButton>
-        {Array.from({ length: pages }, (_, item) => (
-          <button
-            key={item}
-            type="button"
-            aria-label={`${item + 1}페이지`}
-            aria-current={item === safePage ? "page" : undefined}
-            onClick={() => setPage(item)}
-            className={cn(
-              "inline-flex size-7 items-center justify-center rounded-[4px] border text-[13px]",
-              item === safePage
-                ? "border-wake bg-wake text-white"
-                : "border-border bg-background hover:bg-muted",
-            )}
-          >
-            {item + 1}
-          </button>
-        ))}
-        <PagerButton
-          label="다음"
-          disabled={safePage >= pages - 1}
-          onClick={() => setPage(safePage + 1)}
-        >
-          <ChevronRight className="size-4" />
-        </PagerButton>
-      </div>
     </div>
   );
 }
 
 function Cell({ label, value }: { label: string; value: string }) {
   return (
-    <div className="px-2 py-2">
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className="truncate text-[13px] font-medium">{value}</p>
+    <div className="px-2.5 py-2">
+      <p className="text-[10.5px] text-muted-foreground">{label}</p>
+      <p className="mt-0.5 truncate font-mono text-[12.5px] font-semibold tabular-nums">{value}</p>
     </div>
-  );
-}
-
-function FilterGroup<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: { id: T; label: string }[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <fieldset className="mb-3">
-      <legend className="mb-1.5 text-[12px] text-muted-foreground">{label}</legend>
-      <div className="flex flex-wrap gap-1.5">
-        {options.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            onClick={() => onChange(option.id)}
-            className={cn(
-              "rounded-md border px-2 py-1 text-[12px]",
-              value === option.id ? "border-foreground bg-foreground text-background" : "border-border",
-            )}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
-function PagerButton({
-  children,
-  label,
-  disabled,
-  onClick,
-}: {
-  children: React.ReactNode;
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className="inline-flex size-8 items-center justify-center rounded-md border border-border disabled:opacity-40"
-    >
-      {children}
-    </button>
   );
 }
