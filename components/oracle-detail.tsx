@@ -18,6 +18,7 @@ import { tonnes } from "@/lib/format";
 import { PUBLISHER_LABEL, reportCaption } from "@/lib/labels";
 import { getMrvSynthesis } from "@/lib/mrv/load";
 import { PUBLISHERS, type OracleStatus, type PublisherId } from "@/lib/oracle";
+import { shownReport } from "@/lib/display";
 import { resolveReport } from "@/lib/resolve";
 import { cn } from "cn";
 
@@ -56,9 +57,17 @@ export function OracleDetail({ reportId }: { reportId: string }) {
   if (!report || !pool || !resolved) return null;
 
   const { observations, result } = resolved;
-  const displayStatus: OracleStatus = live
-    ? (["pending", "verified", "hold"] as const)[live.report.status] ?? result.status
-    : result.status;
+  const catalog = shownReport(report);
+  let displayStatus: OracleStatus = catalog.pill;
+  let statusLabel = catalog.statusLabel;
+  if (live) {
+    displayStatus = (["pending", "verified", "hold"] as const)[live.report.status] ?? catalog.pill;
+    statusLabel = displayStatus === "verified" ? "검증 완료" : displayStatus === "hold" ? "보류" : "아직 모이는 중";
+  }
+  if (injected) {
+    displayStatus = "hold";
+    statusLabel = "보류";
+  }
   const canInject =
     report.observations.length >= 3 &&
     report.observations.some((row) => row.publisher === "onboard");
@@ -107,7 +116,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
             </span>
             {synthesis ? (
               <span className="rounded-md bg-wake/15 px-1.5 py-0.5 text-[12px] text-foreground">
-                4개 독립 데이터 교차 검증
+                데모용 추정치
               </span>
             ) : null}
           </div>
@@ -120,7 +129,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
           <p className="text-[13px] font-semibold">검증 보고 요약</p>
           <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
             {synthesis
-              ? "배출 공식 보고·위성 항적·해상 기상·동종 선박 4개 공개 데이터를 교차 검증해 집계했습니다."
+              ? "공개 데이터로 계산한 데모용 추정치입니다. 데모용 키로 서명했습니다."
               : "지갑 없이도 모든 검증 내역과 산출 근거를 열람할 수 있습니다."}
           </p>
           <Button
@@ -154,7 +163,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="inline-flex items-center gap-1 text-[13px] text-muted-foreground">
-              검증 중앙값 · 95% 신뢰구간 {synthesis ? `· ${synthesis.targetUnitLabel}` : ""}
+              중간값과 예상 범위 {synthesis ? `· ${synthesis.targetUnitLabel}` : ""}
               <Info className="size-3.5" aria-hidden />
             </p>
             <p className="mt-1 text-[28px] font-medium tracking-tight tabular-nums">
@@ -166,7 +175,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
                 : `${tonnes(shownLow)} – ${tonnes(shownHigh)} · ± ${tonnes(half)}`}
             </p>
           </div>
-          <StatusPill status={displayStatus} className="px-2.5 py-1 text-[13px]" />
+          <StatusPill status={displayStatus} label={statusLabel} className="px-2.5 py-1 text-[13px]" />
         </div>
         <div
           className={cn(
@@ -234,7 +243,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
 
         {live ? (
           <p className="mt-3 text-[13px] leading-6 text-muted-foreground">
-            4개 독립 출처의 검증 결과가 Solana Devnet 온체인 계좌에 기록되어 있습니다.
+            데모용 추정치가 테스트망 기록에 올라가 있습니다.
             {" "}
             <a className="underline underline-offset-2" href={live.explorer.report} target="_blank" rel="noreferrer">온체인 보고 보기</a>
             {live.signatures[0] ? (
@@ -341,10 +350,10 @@ export function OracleDetail({ reportId }: { reportId: string }) {
         <TabsContent value="rules" className="max-w-2xl space-y-3 pt-5 text-[14px] leading-7 text-muted-foreground">
           <p>제출된 독립 출처가 3곳 미만이면 검증 대기 상태로 분류되며, 해당 회차 배분은 보류됩니다.</p>
           <p>
-            4개 출처의 중앙값을 기준으로 통계적 이상치(중앙값 대비 3 × 1.4826 × MAD 초과)를 자동 제외하고, 남은 유효 값으로 최종 중앙값과 95% 신뢰구간을 산출합니다.
+            네 계산의 중간값을 기준으로, 너무 먼 값은 빼고 남은 값으로 중간값과 예상 범위를 다시 잡습니다. 계산식은 근거에 있습니다.
           </p>
           <p>
-            이상치가 감지되거나 유효 출처가 3곳 미만인 경우, 감축량이 0 이하이거나 95% 신뢰구간 오차 범위가 중앙값의 ±15%를 초과하면 배분이 자동으로 정지됩니다.
+            값이 서로 너무 멀거나, 계산이 세 곳보다 적거나, 감축량이 0 이하면 그 회차 나눔이 멈춥니다.
           </p>
         </TabsContent>
         <TabsContent value="cash" className="max-w-2xl pt-5 text-[14px] leading-7">
@@ -353,7 +362,7 @@ export function OracleDetail({ reportId }: { reportId: string }) {
           ) : result.status === "pending" ? (
             <p>유효 출처가 3곳 이상 확보되기 전까지 해당 회차 배분은 열리지 않습니다.</p>
           ) : (
-            <p>검증이 완료되면 보유 지분 비율에 따라 해당 회차 리스료와 탄소 절감 배분액이 정산됩니다. (Devnet 테스트 환경 기준)</p>
+            <p>확인이 끝나면 가진 증서 비율만큼 그 회차 리스료와 감축 몫을 나눕니다. 리스 조건은 가정입니다.</p>
           )}
           {pool.allowanceSavingsT === 0 && pool.carbonMode === "allowance" ? (
             <p className="mt-3 text-muted-foreground">

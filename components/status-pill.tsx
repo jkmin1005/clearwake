@@ -9,9 +9,11 @@ const copy: Record<OracleStatus, string> = {
 
 export function StatusPill({
   status,
+  label,
   className,
 }: {
   status: OracleStatus;
+  label?: string;
   className?: string;
 }) {
   return (
@@ -33,7 +35,7 @@ export function StatusPill({
         )}
         aria-hidden
       />
-      {copy[status]}
+      {label ?? copy[status]}
     </span>
   );
 }

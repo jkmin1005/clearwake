@@ -18,6 +18,7 @@ export async function GET(request: Request) {
     return Response.json({
       version: dataset.version,
       generatedAt: dataset.generatedAt,
+      note: "공개 데이터로 계산한 데모용 추정치입니다. 데모용 키로 서명했습니다.",
       sources: dataset.sources,
       report: enrich(hit),
     });
@@ -27,6 +28,7 @@ export async function GET(request: Request) {
   return Response.json({
     version: dataset.version,
     generatedAt: dataset.generatedAt,
+    note: "공개 데이터로 계산한 데모용 추정치입니다. 데모용 키로 서명했습니다.",
     sources: dataset.sources,
     reports: list.map(enrich),
   });

@@ -75,7 +75,7 @@ pub mod clearwake {
         price_usdc_per_share: u64,
         raise_usdc: u64,
     ) -> Result<()> {
-        require!(id < 3, ClearwakeError::BadPublisher);
+        require!(id < 8, ClearwakeError::BadPublisher);
         require!(price_usdc_per_share > 0, ClearwakeError::Empty);
         require!(raise_usdc > 0, ClearwakeError::Empty);
         let state = &mut ctx.accounts.state;

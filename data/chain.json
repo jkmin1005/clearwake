@@ -104,6 +104,36 @@
           ]
         }
       }
+    },
+    "busan-amp": {
+      "id": 3,
+      "state": "4kfqQJrDGZszUnbczcmRWvEXqTNWyLb1zfSb671KMaNt",
+      "shareMint": "Edc5gBPbv9s7sAe3iZsPnQLejogvJQKvv6t6A1R58RFN",
+      "vault": "GLPM77bhz8BrDyEWazBs2TDchYbrEz59Svv5JBzsNtAH",
+      "distVault": "4DDnBKreHuSwUrbNEnF6sxhG8MVhuhVpivLwn3Jj3FeH",
+      "extraMetas": "FeEyo9NjrVxiAznksqXK6rryxiLsiLua4eLVZXt8m5HJ",
+      "payoutPeriod": 2026,
+      "raiseUsd": 1080100,
+      "reports": {
+        "2025": {
+          "address": "6iFcp1QoPZmHUJWVZFeX8uYfW3zZbDs7D2U2tHtcXNdi",
+          "baseline": [
+            65.9,
+            63.6,
+            66.7,
+            65.4
+          ]
+        },
+        "2026": {
+          "address": "76RQPRWUJt4n6fEtbJuM3NWsPXmN1DaL4Q1zjsdyF1WZ",
+          "baseline": [
+            320.8,
+            309.6,
+            324.5,
+            318.6
+          ]
+        }
+      }
     }
   }
 }

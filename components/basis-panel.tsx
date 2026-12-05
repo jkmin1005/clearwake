@@ -18,7 +18,7 @@ export function BasisPanel({ poolId, euaEur, eurUsd }: { poolId: string; euaEur:
       <article className="space-y-2">
         <h3 className="font-semibold">연 리스료 {percent(LEASE_APR, 2)}</h3>
         <p>
-          {percent(EURIBOR_3M, 3)} ({EURIBOR_AS_OF} 기준 3개월 유리보) + {percent(SHIP_SPREAD, 2)} (상위 선사
+          {percent(EURIBOR_3M, 3)} ({EURIBOR_AS_OF} 유럽 은행 간 3개월 금리) + {percent(SHIP_SPREAD, 2)} (상위 선사
           가산금리 1.00–1.50%p 구간 중간값) = {percent(LEASE_APR, 2)}.
         </p>
         <p className="text-muted-foreground">

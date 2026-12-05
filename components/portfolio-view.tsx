@@ -134,12 +134,12 @@ export function PortfolioView() {
     {
       id: "claim-b",
       title: `지갑 B (${truncateAddress(cycleRaw.wallets.b)}) 분배금 청구 완료`,
-      detail: `KYC 본인 확인 검증 통과 후 보유 증서 비율에 따라 수령`,
+      detail: "본인확인을 마친 뒤 가진 증서 비율만큼 받습니다.",
       sig: cycleRaw.log["claim-b"],
     },
     {
       id: "transfer-sc",
-      title: "SC CONNECTOR 증서 KYC 허용 지갑 간 이전 완료",
+      title: "SC CONNECTOR 증서를 확인된 지갑으로 보냄",
       detail: "미인증 지갑 전송은 온체인 훅에서 자동 차단되고, 허용된 지갑만 이전 완료",
       sig: cycleRaw.log["transfer-sc-connector"],
     },
@@ -149,7 +149,7 @@ export function PortfolioView() {
     <div className="shell pb-16 pt-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-[34px] font-medium tracking-tight">포트폴리오 · Devnet 현황</h1>
+          <h1 className="text-[34px] font-medium tracking-tight">포트폴리오</h1>
           <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
             온체인 풀 예치 현황과 연결한 지갑의 실제 보유 증서 잔액을 조회합니다.
           </p>
@@ -172,7 +172,7 @@ export function PortfolioView() {
           ) : (
             <>
               <Button size="sm" className="bg-wake text-white hover:bg-wake/90" disabled={!wallet.ready} onClick={() => wallet.login()}>
-                Privy 로그인 · 내 잔액 보기
+                지갑 연결 · 내 잔액 보기
               </Button>
               <Button size="sm" variant="outline" disabled={!wallet.ready} onClick={() => wallet.connectExternal()}>
                 외부 지갑 연결
@@ -184,12 +184,12 @@ export function PortfolioView() {
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Summary
-          label={wallet.connected ? "내 Devnet 보유 평가액" : "Devnet 전체 예치금 (TVL)"}
+          label={wallet.connected ? "내 증서 평가액" : "테스트망에 모인 금액"}
           value={usd(wallet.connected ? userTotalUsd : protocolTvlUsd, 2)}
           sub={wallet.connected ? "액면 1 USDC 기준" : `발행 증서 ${protocolShares.toLocaleString("en-US", { maximumFractionDigits: 2 })}개`}
         />
         <Summary
-          label="Devnet 온체인 풀"
+          label="테스트망 풀"
           value={`${chains.length} / 3`}
           sub="SCC · EST · PYX 온체인 풀"
         />
@@ -199,7 +199,7 @@ export function PortfolioView() {
           sub={`리스 ${usdCompact(fundedLeaseUsd)} + 탄소 ${usdCompact(fundedCarbonUsd)}`}
         />
         <Summary
-          label="KYC 전송 제한"
+          label="본인확인 후 전송"
           value="활성"
           sub="허용 지갑 간에만 증서 이전"
         />
@@ -214,7 +214,7 @@ export function PortfolioView() {
             <thead className="text-[12px] text-muted-foreground">
               <tr>
                 <th className="py-2 font-medium">풀</th>
-                <th className="py-2 font-medium">{wallet.connected ? "내 보유 증서" : "풀 총 예치 (Devnet)"}</th>
+                <th className="py-2 font-medium">{wallet.connected ? "내 보유 증서" : "풀에 모인 금액"}</th>
                 <th className="py-2 font-medium">월 리스 기준</th>
                 <th className="py-2 font-medium">라벨</th>
                 <th className="py-2 font-medium">감축 검증 ({chains[0] ? "최근 회차" : ""})</th>
@@ -269,9 +269,9 @@ export function PortfolioView() {
         </div>
       )}
 
-      <h2 className="mt-10 text-[20px] font-medium">검증된 Devnet 분배·전송 기록</h2>
+      <h2 className="mt-10 text-[20px] font-medium">테스트망 나눔·전송 기록</h2>
       <p className="mt-1 text-[13px] text-muted-foreground">
-        온체인에서 실제 실행된 배분금 예치, 투자자 청구, KYC 전송 검증 거래 기록입니다.
+        테스트망에서 실행된 나눔 입금, 받기, 증서 보내기 기록입니다.
       </p>
       <ul className="mt-3 divide-y divide-border border-y border-border">
         {cycleEvents.map((ev) => (

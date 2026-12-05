@@ -46,6 +46,11 @@ function encodeBase58(bytes: Uint8Array): string {
   return out;
 }
 
+export interface ListedWallet {
+  address: string;
+  name: string;
+}
+
 export interface ClearwakeWalletState {
   ready: boolean;
   authenticated: boolean;
@@ -55,17 +60,18 @@ export interface ClearwakeWalletState {
   userLabel: string | null;
   isEmbedded: boolean;
   creatingWallet: boolean;
-  wallets: ConnectedStandardSolanaWallet[];
-  activeWallet: ConnectedStandardSolanaWallet | null;
+  privyEnabled: boolean;
+  wallets: ListedWallet[];
   selectWallet: (address: string) => void;
   login: () => void;
   connectExternal: () => void;
+  connectNamed: (name: "phantom" | "solflare" | "backpack") => Promise<void>;
   createEmbeddedWallet: () => Promise<string | null>;
   disconnect: () => Promise<void>;
   signAndSend: (tx: Transaction, connection: Connection) => Promise<string>;
 }
 
-const WalletContext = createContext<ClearwakeWalletState | null>(null);
+export const WalletContext = createContext<ClearwakeWalletState | null>(null);
 
 export function ClearwakeWalletProvider({ children }: { children: ReactNode }) {
   const { ready: privyReady, authenticated, user, login: privyLogin, logout, connectWallet } = usePrivy();
@@ -103,6 +109,10 @@ export function ClearwakeWalletProvider({ children }: { children: ReactNode }) {
   }, [privyLogin]);
 
   const connectExternal = useCallback(() => {
+    connectWallet({ walletChainType: "solana-only" });
+  }, [connectWallet]);
+
+  const connectNamed = useCallback(async () => {
     connectWallet({ walletChainType: "solana-only" });
   }, [connectWallet]);
 
@@ -187,11 +197,15 @@ export function ClearwakeWalletProvider({ children }: { children: ReactNode }) {
       userLabel,
       isEmbedded,
       creatingWallet,
-      wallets,
-      activeWallet,
+      privyEnabled: true,
+      wallets: wallets.map((item) => ({
+        address: item.address,
+        name: item.standardWallet.name === "Privy" ? "내장 지갑" : item.standardWallet.name,
+      })),
       selectWallet: setSelectedAddress,
       login,
       connectExternal,
+      connectNamed,
       createEmbeddedWallet,
       disconnect,
       signAndSend,
@@ -208,6 +222,7 @@ export function ClearwakeWalletProvider({ children }: { children: ReactNode }) {
       wallets,
       login,
       connectExternal,
+      connectNamed,
       createEmbeddedWallet,
       disconnect,
       signAndSend,

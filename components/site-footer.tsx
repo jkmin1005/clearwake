@@ -12,7 +12,7 @@ const columns = [
       { href: "/pools", label: "설비 풀 전체" },
       { href: "/pools/busan-amp", label: "부산항 AMP (HMM NURI)" },
       { href: "/oracle", label: "감축 검증" },
-      { href: "/portfolio", label: "포트폴리오 · Devnet" },
+      { href: "/portfolio", label: "포트폴리오" },
     ],
   },
   {
@@ -51,7 +51,7 @@ export function SiteFooter() {
           <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1">
               <span className="size-1.5 rounded-full bg-ok" />
-              Solana Devnet · KYC 인증 전송
+              테스트망 · 본인확인 후 전송
             </span>
             {chain.data ? (
               <a

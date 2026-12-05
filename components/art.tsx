@@ -107,7 +107,7 @@ export function AbstractPlayer({ pool }: { pool: Pool }) {
         </div>
         {pool.imo ? (
           <span className="rounded-full bg-black/50 px-3 py-1 font-mono text-[11.5px] text-white/90 backdrop-blur-md">
-            IMO {pool.imo}
+            선박 번호 {pool.imo}
           </span>
         ) : null}
       </div>

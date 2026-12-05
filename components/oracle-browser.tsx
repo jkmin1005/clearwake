@@ -6,11 +6,9 @@ import { LayoutGrid, List, Search } from "lucide-react";
 import { PoolMark } from "@/components/marks";
 import { StatusPill } from "@/components/status-pill";
 import { Input } from "@/components/ui/input";
-import { getPool, reports } from "@/lib/data";
+import { publicReports, shownReport, type ShownStatus } from "@/lib/display";
+import { getPool } from "@/lib/data";
 import { useDemo } from "@/lib/demo-state";
-import { tonnes } from "@/lib/format";
-import { resolveReport } from "@/lib/resolve";
-import type { OracleStatus } from "@/lib/oracle";
 import { cn } from "cn";
 
 type Scope = "all" | "live" | "resolved";
@@ -21,10 +19,10 @@ const scopes: { id: Scope; label: string }[] = [
   { id: "resolved", label: "검증 완료" },
 ];
 
-function inScope(status: OracleStatus, scope: Scope) {
+function inScope(status: ShownStatus, scope: Scope) {
   if (scope === "all") return true;
   if (scope === "resolved") return status === "verified";
-  return status === "pending" || status === "hold";
+  return status !== "verified";
 }
 
 export function OracleBrowser() {
@@ -35,14 +33,15 @@ export function OracleBrowser() {
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return reports
+    return publicReports()
       .map((report) => {
         const pool = getPool(report.poolId);
-        const { result } = resolveReport(report, demo.isInjected(report.id));
-        return { report, pool, result };
+        const shown = shownReport(report);
+        const injected = demo.isInjected(report.id);
+        return { report, pool, shown, injected };
       })
       .filter((row) => {
-        if (!inScope(row.result.status, scope)) return false;
+        if (!inScope(row.injected ? "hold" : row.shown.status, scope)) return false;
         const hay = `${row.pool?.name ?? ""} ${row.report.periodLabel} ${row.pool?.equipmentLabel ?? ""}`.toLowerCase();
         return needle.length === 0 || hay.includes(needle);
       });
@@ -52,7 +51,7 @@ export function OracleBrowser() {
     <div className="shell pb-16 pt-8">
       <h1 className="text-[32px] font-semibold tracking-tight sm:text-[36px]">감축 검증</h1>
       <p className="mt-2 max-w-2xl text-[15px] text-muted-foreground">
-        배출 공식 보고, 위성 입출항 항적, 해상 기상 관측, 동종 선박 효율 기준 등 4개 독립 공개 데이터로 감축량을 교차 검증하고, 통계적 신뢰구간을 통과한 회차만 수익 배분을 엽니다.
+        공개된 배출 보고, 위성 기항, 해상 바람, 비슷한 배의 효율로 계산한 데모용 추정치입니다. 데모용 키로 서명합니다. 테스트망 보고가 보류면 그 회차 나눔은 열리지 않습니다.
       </p>
       <p className="mt-3 flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
         <span>실제 풍속 저하나 항로·속력 변화로 출처 간 편차가 ±15%를 넘으면 자동으로 보류됩니다.</span>
@@ -120,7 +119,7 @@ export function OracleBrowser() {
         </div>
       ) : grid ? (
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {rows.map(({ report, pool, result }) => (
+          {rows.map(({ report, pool, shown, injected }) => (
             <Link
               key={report.id}
               href={`/oracle/${report.id}`}
@@ -134,13 +133,13 @@ export function OracleBrowser() {
                     <p className="text-[12px] text-muted-foreground">{report.periodLabel}</p>
                   </div>
                 </div>
-                <StatusPill status={result.status} />
+                <StatusPill status={injected ? "hold" : shown.pill} label={injected ? "보류" : shown.statusLabel} />
               </div>
               <p className="mt-4 text-[18px] font-medium">
-                {result.status === "pending" ? "아직 모이는 중" : `${tonnes(result.median)} tCO2`}
+                {shown.tonnesLabel}
               </p>
               <p className="text-[12px] text-muted-foreground">
-                독립 출처 {result.publisherCount}곳 검증
+                공개 데이터로 계산한 데모용 추정치
               </p>
             </Link>
           ))}
@@ -151,13 +150,12 @@ export function OracleBrowser() {
             <div className="grid grid-cols-[minmax(0,1.5fr)_0.85fr_1fr_0.45fr_0.7fr] gap-3 px-2 py-2 text-[12px] text-muted-foreground">
               <span>선박/풀</span>
               <span>기간</span>
-              <span>감축량 ± 신뢰구간</span>
+              <span>감축 추정치</span>
               <span>출처 수</span>
               <span>상태</span>
             </div>
             <ul>
-              {rows.map(({ report, pool, result }) => {
-                const half = (result.ci95.high - result.ci95.low) / 2;
+              {rows.map(({ report, pool, shown, injected }) => {
                 return (
                   <li key={report.id} className="border-t border-border">
                     <Link
@@ -175,13 +173,11 @@ export function OracleBrowser() {
                       </span>
                       <span className="text-[14px]">{report.periodLabel}</span>
                       <span className="text-[14px] tabular-nums">
-                        {result.status === "pending"
-                          ? "—"
-                          : `${tonnes(result.median)} ± ${tonnes(half)} t`}
+                        {shown.tonnesLabel}
                       </span>
-                      <span className="text-[14px]">{result.publisherCount}</span>
+                      <span className="text-[14px]">데모</span>
                       <span>
-                        <StatusPill status={result.status} />
+                        <StatusPill status={injected ? "hold" : shown.pill} label={injected ? "보류" : shown.statusLabel} />
                       </span>
                     </Link>
                   </li>

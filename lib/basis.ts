@@ -13,11 +13,11 @@ export const PLATFORM_FEE = 0.003;
 
 export const rateSources = [
   {
-    label: "3개월 유리보 2.783% (2026-12-01)",
+    label: "유럽 은행 간 3개월 금리 2.783% (2026-12-01)",
     href: "https://www.euribor-rates.eu/en/current-euribor-rates/2/euribor-rate-3-months/",
   },
   {
-    label: "같은 날 2.783%, 유럽중앙은행 통계를 옮긴 유리보 게시판",
+    label: "같은 날 2.783%, 유럽중앙은행 통계를 옮긴 금리 게시판",
     href: "https://euribor-rates.info/it/tasso-euribor/euribor-3-mesi/",
   },
   {

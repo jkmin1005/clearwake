@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s — Clearwake",
   },
   description:
-    "선박 탈탄소 설비(로터세일·윈드윙·부산항 육상전원)의 리스 수익과 4개 독립 공공 데이터 기반 탄소 감축 검증을 온체인으로 연결하는 해양 RWA 플랫폼.",
+    "선박 감축 설비의 리스료를 나누고, 공개 자료로 계산한 데모용 감축 추정치를 보여 줍니다.",
 };
 
 const themeScript = `try{if(localStorage.getItem("clearwake-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`;

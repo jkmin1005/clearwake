@@ -192,8 +192,8 @@ export function legalParagraphs(pool: Pool): { heading: string; body: string }[]
       body: "4개 독립 출처 간 편차가 기준(±15%)을 초과하거나 이상값이 감지되면 해당 회차의 리스료와 탄소 몫 배분이 함께 자동 보류됩니다. 증서의 기본 권리는 소멸하지 않습니다.",
     },
     {
-      heading: "증서 이전 제한 (KYC 인증)",
-      body: "온체인 KYC 전송 제한 기능을 통해 본인 확인이 완료된 지갑 간에만 증서 이전이 가능하도록 제어합니다.",
+      heading: "증서는 확인된 지갑만",
+      body: "본인확인을 마친 지갑끼리만 증서를 보낼 수 있습니다.",
     },
   ];
 }
@@ -213,9 +213,9 @@ export function reportCaption(
     return "출처 1곳에서 이상값이 감지되어 중앙값을 나머지 출처 기준으로 재산출하고, 이번 회차 수익 배분을 자동 보류했습니다.";
   }
   if (result.status === "hold") {
-    return `${report.periodLabel} 중앙값 ${median} tCO₂ (95% 신뢰구간 ${low}–${high} t). 출처 간 편차가 허용 기준(±15%)을 초과해 이번 회차 배분을 자동 보류했습니다.`;
+    return `${report.periodLabel} 중간값 ${median} tCO₂, 예상 범위 ${low}–${high} t. 값이 서로 너무 멀어 이번 회차 나눔이 멈춥니다. 공개 데이터로 계산한 데모용 추정치입니다.`;
   }
-  return `${report.periodLabel} 중앙값 ${median} tCO₂ (95% 신뢰구간 ${low}–${high} t). 4개 독립 출처가 허용 오차 내에 수렴해 검증이 완료되었습니다.`;
+  return `${report.periodLabel} 중간값 ${median} tCO₂, 예상 범위 ${low}–${high} t. 공개 데이터로 계산한 데모용 추정치이고, 데모용 키로 서명했습니다.`;
 }
 
 export const PUBLISHER_LABEL = {

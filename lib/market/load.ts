@@ -69,7 +69,7 @@ export function allowanceQuotes(eu: EuEtsQuote): AllowanceQuote[] {
       return {
         poolId: pool.id,
         eur,
-        detail: `2025년 상쇄분 추정 ${pool.allowanceSavingsT.toLocaleString("en-US")} t × €${eu.eurPerTonne} = €${eur.toLocaleString("en-US")} (4개 공공 데이터 교차 검증 톤수 × 실시간 유럽 경매가)`,
+        detail: `2025년 유럽 상쇄분 추정 ${pool.allowanceSavingsT.toLocaleString("en-US")} t × €${eu.eurPerTonne} = €${eur.toLocaleString("en-US")}. 톤수는 공개 보고에 감축률을 되돌린 값이고, 단가는 경매가입니다.`,
       };
     }
     return {
@@ -82,7 +82,7 @@ export function allowanceQuotes(eu: EuEtsQuote): AllowanceQuote[] {
 
 async function loadFx(fetchedAt: string): Promise<FxQuote> {
   try {
-    const res = await fetch(FX_LATEST, { next: { revalidate: 21600 } });
+    const res = await fetch(FX_LATEST, { cache: "no-store" });
     if (!res.ok) return fallbackFx(fetchedAt, `ECB 환율 응답 ${res.status}, 기준값 사용`);
     const body = (await res.json()) as { date?: string; rates?: { USD?: number } };
     const rate = body.rates?.USD;
@@ -116,8 +116,8 @@ function fallbackFx(fetchedAt: string, detail: string): FxQuote {
 async function loadEu(fetchedAt: string): Promise<EuEtsQuote> {
   try {
     const [latestRes, monthlyRes] = await Promise.all([
-      fetch(EU_LATEST, { next: { revalidate: 3600 } }),
-      fetch(EU_MONTHLY, { next: { revalidate: 3600 } }),
+      fetch(EU_LATEST, { cache: "no-store" }),
+      fetch(EU_MONTHLY, { cache: "no-store" }),
     ]);
     if (!latestRes.ok) {
       return failedEu(fetchedAt, `경매가 응답 ${latestRes.status}`);

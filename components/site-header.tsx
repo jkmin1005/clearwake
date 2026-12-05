@@ -154,7 +154,7 @@ export function SiteHeader() {
         <div className="flex items-center justify-end gap-2">
           <span className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 text-[11px] font-mono text-muted-foreground xl:inline-flex">
             <span className="size-1.5 rounded-full bg-ok" />
-            Devnet
+            테스트망
           </span>
           <button
             type="button"
@@ -216,7 +216,7 @@ export function SiteHeader() {
                         onClick={() => wallet.selectWallet(w.address)}
                       >
                         <span className="flex w-full items-center justify-between gap-2 text-[12px]">
-                          <span>{w.standardWallet.name === "Privy" ? "Privy 지갑" : w.standardWallet.name}</span>
+                          <span>{w.name}</span>
                           <span className="font-mono text-muted-foreground">
                             {truncateAddress(w.address)}
                             {wallet.address === w.address ? " ✓" : ""}

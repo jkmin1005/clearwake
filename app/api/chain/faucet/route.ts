@@ -70,7 +70,7 @@ export async function POST(request: Request) {
       confirmed: true,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "체험 KYC 인증 및 테스트 USDC 지급에 실패했습니다.";
+    const message = error instanceof Error ? error.message : "데모 본인확인 또는 시험용 달러 코인 지급에 실패했습니다.";
     return Response.json({ error: message.slice(0, 400) }, { status: 500 });
   }
 }

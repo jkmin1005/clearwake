@@ -7,26 +7,16 @@ import { AbstractBanner } from "@/components/art";
 import { PoolMark } from "@/components/marks";
 import { StatusPill } from "@/components/status-pill";
 import { Input } from "@/components/ui/input";
+import { poolHeadline, shownRaise } from "@/lib/display";
 import {
   equipmentFilters,
   modeFilters,
   pools,
-  reports,
   type CarbonMode,
   type Equipment,
 } from "@/lib/data";
 import { percent, usdWhole } from "@/lib/format";
-import { aggregate } from "@/lib/oracle";
 import { cn } from "cn";
-
-function poolStatus(poolId: string) {
-  const list = reports.filter((r) => r.poolId === poolId);
-  const best =
-    list.find((r) => r.period === "2026" && aggregate(r.observations).status === "verified") ??
-    list.find((r) => aggregate(r.observations).status === "verified") ??
-    list[0];
-  return best ? aggregate(best.observations).status : null;
-}
 
 export function PoolsBrowser() {
   const [query, setQuery] = useState("");
@@ -140,8 +130,8 @@ export function PoolsBrowser() {
       ) : (
         <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((pool) => {
-            const status = poolStatus(pool.id);
-            const onDevnet = pool.id === "sc-connector" || pool.id === "estraden" || pool.id === "pyxis-ocean";
+            const shown = poolHeadline(pool.id);
+            const onDevnet = pool.id === "sc-connector" || pool.id === "estraden" || pool.id === "pyxis-ocean" || pool.id === "busan-amp";
             return (
               <Link
                 key={pool.id}
@@ -152,10 +142,10 @@ export function PoolsBrowser() {
                   <AbstractBanner tone={pool.tone} seed={pool.id} scrim className="aspect-[16/8.2]" />
                   <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
                     <span className="rounded-full bg-black/50 px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-white backdrop-blur-md">
-                      ${pool.token}{onDevnet ? " · DEVNET" : ""}
+                      ${pool.token}{onDevnet ? " · 테스트망" : ""}
                     </span>
-                    {status ? (
-                      <StatusPill status={status} className="border-white/20 bg-black/50 text-white backdrop-blur-md" />
+                    {shown ? (
+                      <StatusPill status={shown.pill} label={shown.statusLabel} className="border-white/20 bg-black/50 text-white backdrop-blur-md" />
                     ) : (
                       <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] text-white/85 backdrop-blur-md">
                         비교 풀
@@ -176,7 +166,7 @@ export function PoolsBrowser() {
                         {pool.name}
                       </h2>
                       <p className="truncate font-mono text-[11px] text-muted-foreground">
-                        {pool.equipmentLabel} · IMO {pool.imo ?? "—"}
+                        {pool.equipmentLabel} · 선박 번호 {pool.imo ?? "—"}
                       </p>
                     </div>
                   </div>
@@ -185,8 +175,8 @@ export function PoolsBrowser() {
                   </p>
                   <div className="mt-4 grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-muted/30">
                     <Cell label="연 리스료" value={pool.leaseApr === null ? "—" : percent(pool.leaseApr, 2)} />
-                    <Cell label="모집액" value={pool.raisedUsd === null ? "—" : usdWhole(pool.raisedUsd)} />
-                    <Cell label="감축량" value={pool.reductionLabel} />
+                    <Cell label="모집액" value={shownRaise(pool.id) === null ? "—" : usdWhole(shownRaise(pool.id) as number)} />
+                    <Cell label="감축 추정치" value={shown?.tonnesLabel ?? pool.reductionLabel} />
                   </div>
                 </div>
               </Link>

@@ -8,7 +8,7 @@ const rows = [
   ["제외 항목", "탄소배출권 현물 수탁, 탄소크레딧 현물 보유, 선물·옵션·스왑 등 파생상품 노출은 모두 제외됩니다."],
   ["가격 연동 범위", "탄소 절감 배분이 활성화된 풀만 해당 탄소 시세에 간접 연동되며, EU 비적용 항로나 비교 풀은 연동되지 않습니다."],
   ["SEA ZHOUSHAN", "연간 감축량은 공개 범위(2,550–3,400 t) 내에 수렴하지만 브라질–중국 항로라 유럽 배출권 절감 배분액은 0입니다."],
-  ["증서 이전 제한", "온체인 KYC 전송 제한 기능을 통해 본인 확인이 완료된 지갑 간에만 증서를 이전할 수 있습니다."],
+  ["증서 보내기", "본인확인을 마친 지갑끼리만 증서를 보낼 수 있습니다."],
 ];
 
 export default function InvestorsPage() {
@@ -29,7 +29,7 @@ export default function InvestorsPage() {
       </dl>
       <div className="mt-8 flex flex-wrap gap-5 text-[14px] font-medium">
         <Link href="/portfolio" className="text-wake underline underline-offset-4">
-          포트폴리오 · Devnet 현황 보기
+          포트폴리오 보기
         </Link>
         <Link href="/oracle/sc-2026" className="underline underline-offset-4 hover:text-wake">
           이상값 검증 시뮬레이션 체험

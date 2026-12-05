@@ -223,7 +223,7 @@ export function OracleChart({
         viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full cursor-crosshair select-none"
         role="img"
-        aria-label="4개 독립 출처의 월별 누적 감축량 추이와 95% 신뢰구간"
+        aria-label="데모용 추정치의 흐름과 예상 범위"
         onMouseMove={handlePointerMove}
         onMouseLeave={() => setHoverIdx(null)}
       >
@@ -346,7 +346,7 @@ export function OracleChart({
         {drawn.status !== "pending" ? (
           <span className="inline-flex items-center gap-1.5">
             <span className="inline-block h-2.5 w-4 rounded-sm bg-wake/25" />
-            중간값 {tonnes(drawn.median)} t · 95% 신뢰구간
+            중간값 {tonnes(drawn.median)} t · 예상 범위
           </span>
         ) : null}
       </figcaption>

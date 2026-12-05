@@ -6,6 +6,8 @@ export type ChainPool = {
   distVault: string;
   extraMetas: string;
   payoutPeriod: number;
+  /** Present only when the installation cost was supplied at registration. */
+  raiseUsd?: number;
   reports: Record<string, { address: string; baseline: number[] }>;
 };
 

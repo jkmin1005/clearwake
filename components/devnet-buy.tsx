@@ -89,8 +89,8 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
       if (!response.ok) throw new Error(body.error ?? "테스트 USDC 지급에 실패했습니다.");
       setNote(
         body.gasFunded
-          ? "체험 KYC 인증, 테스트 USDC 1,000개 및 가스비(0.02 SOL) 지급이 완료되었습니다."
-          : "체험 KYC 인증 및 테스트 USDC 1,000개 지급이 완료되었습니다.",
+          ? "데모 본인확인을 마쳤고, 시험용 달러 코인 1,000개와 수수료용 솔을 넣었습니다."
+          : "데모 본인확인을 마쳤고, 시험용 달러 코인 1,000개를 넣었습니다.",
       );
       setTxLink(body.explorer ?? "");
     } catch (reason) {
@@ -181,11 +181,11 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
         ),
       );
       await sendSigned(tx);
-      setNote("KYC 허용 지갑으로 증서 전송이 완료되었습니다.");
+      setNote("본인확인을 마친 지갑으로 증서를 보냈습니다.");
       chain.reload();
     } catch (reason) {
       const message = reason instanceof Error ? reason.message : "증서 전송에 실패했습니다.";
-      setError(message.includes("InvalidAccountData") ? "수신 지갑의 KYC 인증이 완료되지 않아 온체인에서 전송이 차단되었습니다." : message);
+      setError(message.includes("InvalidAccountData") ? "받는 쪽이 데모 본인확인을 아직 하지 않았습니다." : message);
     } finally {
       setBusy(false);
     }
@@ -255,7 +255,7 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-[15px] font-semibold tracking-tight">{token} 증서 매입</p>
-          <p className="text-[12px] text-muted-foreground">{poolName} · Solana Devnet</p>
+          <p className="text-[12px] text-muted-foreground">{poolName} · 테스트망</p>
         </div>
         {live ? (
           <a
@@ -335,33 +335,31 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
 
       {!wallet ? (
         <div className="mt-4 space-y-2">
-          {privyWallet.authenticated ? (
-            <Button
-              className="h-10 w-full rounded-lg bg-wake text-white hover:bg-wake/90"
-              disabled={privyWallet.creatingWallet}
-              onClick={() => void privyWallet.createEmbeddedWallet()}
-            >
-              <Wallet className="size-4" />
-              {privyWallet.creatingWallet ? "Solana 지갑 생성 중…" : "Solana 내장 지갑 생성하기"}
-            </Button>
-          ) : (
+          {privyWallet.privyEnabled && !privyWallet.authenticated ? (
             <Button
               className="h-10 w-full rounded-lg bg-wake text-white hover:bg-wake/90"
               disabled={!privyWallet.ready}
               onClick={() => privyWallet.login()}
             >
               <Wallet className="size-4" />
-              Privy 로그인 · 지갑 연결
+              이메일로 로그인
             </Button>
-          )}
-          <Button
-            variant="outline"
-            className="h-9 w-full rounded-lg text-[12.5px]"
-            disabled={!privyWallet.ready}
-            onClick={() => privyWallet.connectExternal()}
-          >
-            Phantom · Solflare 직접 연결
-          </Button>
+          ) : null}
+          {privyWallet.privyEnabled && privyWallet.authenticated && !privyWallet.address ? (
+            <Button
+              className="h-10 w-full rounded-lg bg-wake text-white hover:bg-wake/90"
+              disabled={privyWallet.creatingWallet}
+              onClick={() => void privyWallet.createEmbeddedWallet()}
+            >
+              <Wallet className="size-4" />
+              {privyWallet.creatingWallet ? "지갑 만드는 중" : "내장 지갑 만들기"}
+            </Button>
+          ) : null}
+          <div className="grid grid-cols-3 gap-2">
+            <Button variant="outline" className="h-9 rounded-lg text-[12px]" onClick={() => void privyWallet.connectNamed("phantom").catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "지갑을 열지 못했습니다."))}>팬텀</Button>
+            <Button variant="outline" className="h-9 rounded-lg text-[12px]" onClick={() => void privyWallet.connectNamed("solflare").catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "지갑을 열지 못했습니다."))}>솔플레어</Button>
+            <Button variant="outline" className="h-9 rounded-lg text-[12px]" onClick={() => void privyWallet.connectNamed("backpack").catch((reason: unknown) => setError(reason instanceof Error ? reason.message : "지갑을 열지 못했습니다."))}>백팩</Button>
+          </div>
         </div>
       ) : (
         <div className="mt-4 space-y-2.5">
@@ -377,14 +375,14 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
             </button>
           </div>
           <Button variant="outline" className="h-9 w-full rounded-lg text-[12.5px]" disabled={busy} onClick={() => void faucet()}>
-            체험 KYC 인증 · 테스트 USDC &amp; 가스비 받기
+            데모 본인확인 후 시험용 달러 코인 받기
           </Button>
           <Button className="h-10 w-full rounded-lg bg-wake text-white hover:bg-wake/90" disabled={busy || !live || base <= ZERO} onClick={() => void invest()}>
             증서 매입하기
           </Button>
 
           <div className="border-t border-border pt-3">
-            <p className="mb-1.5 text-[11.5px] font-medium text-muted-foreground">KYC 허용 지갑으로 증서 전송</p>
+            <p className="mb-1.5 text-[11.5px] font-medium text-muted-foreground">본인확인을 마친 지갑으로 보내기</p>
             <Input
               value={sendTo}
               onChange={(event) => setSendTo(event.target.value)}
@@ -420,7 +418,7 @@ export function DevnetBuy({ token, poolName, poolId }: { token: string; poolName
       )}
 
       <p className="mt-3 text-[11px] leading-4 text-muted-foreground">
-        Privy 이메일·소셜 로그인 시 Solana Devnet 내장 지갑이 자동 생성되며, Phantom·Solflare 외부 지갑도 바로 연결할 수 있습니다.
+        팬텀, 솔플레어, 백팩으로 테스트망에 바로 연결합니다. 이메일 로그인은 따로 켠 경우에만 보입니다.
       </p>
       {note ? <p className="mt-2 rounded-lg bg-wake-soft px-2.5 py-1.5 text-[12px] text-wake">{note}</p> : null}
       {txLink ? (

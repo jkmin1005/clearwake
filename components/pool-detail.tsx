@@ -13,7 +13,8 @@ import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { getPool, reportsForPool } from "@/lib/data";
+import { onChain, poolHeadline, publicReports, shownRaise } from "@/lib/display";
+import { getPool } from "@/lib/data";
 import { useDemo } from "@/lib/demo-state";
 import { useWallet } from "@/lib/wallet";
 import { PLATFORM_FEE } from "@/lib/basis";
@@ -57,13 +58,13 @@ export function PoolDetail({ poolId }: { poolId: string }) {
   const { market } = useMarket();
   const pausedReport = pool ? heldReport(pool.id, demo.injected) : undefined;
   const paused = Boolean(pausedReport);
-  const onDevnet = pool?.id === "sc-connector" || pool?.id === "estraden" || pool?.id === "pyxis-ocean";
+  const investable = pool ? onChain(pool.id) : false;
+  const shown = pool ? poolHeadline(pool.id) : null;
 
   if (!pool) return null;
 
-  const reports = reportsForPool(pool.id);
-  const savings =
-    pool.carbonMode === "allowance" ? `${tonnes(pool.allowanceSavingsT, 0)} t` : "—";
+  const reports = publicReports().filter((item) => item.poolId === pool.id);
+  const savings = shown?.tonnesLabel ?? (pool.carbonMode === "allowance" ? `${tonnes(pool.allowanceSavingsT, 0)} t` : "—");
 
   return (
     <div className="shell pb-16 pt-6">
@@ -98,25 +99,27 @@ export function PoolDetail({ poolId }: { poolId: string }) {
             <Metric
               label="연 리스료"
               value={pool.leaseApr === null ? "—" : percent(pool.leaseApr, 2)}
-              hint={pool.leaseApr === null ? "설치비 미공개" : "3개월 유리보 + 1.25%p"}
+              hint={pool.leaseApr === null ? "설치비 미공개" : "가정 · 근거 탭"}
             />
             <Metric
               label="모집액"
-              value={pool.raisedUsd === null ? "—" : usdWhole(pool.raisedUsd)}
-              hint={pool.raisedUsd === null ? "공개 설치비 없음" : "설비 설치비"}
+              value={shownRaise(pool.id) === null ? "—" : usdWhole(shownRaise(pool.id) as number)}
+              hint={shownRaise(pool.id) === null ? "공개 설치비 없음" : "가정 · 근거 탭"}
             />
             <Metric
               label={pool.carbonMode === "allowance" ? "배출권 절감" : "비교"}
               value={pool.carbonMode === "allowance" ? savings : pool.reductionLabel}
-              hint={pool.allowanceSavingsT === 0 ? "절감 배분 없음" : "4개 출처 교차 검증"}
+              hint={shown?.statusLabel ?? "데모용 추정치"}
             />
           </div>
 
           <div className="my-6 lg:hidden">
-            {pool.raisedUsd === null || pool.leaseApr === null ? (
-              <Unpriced poolName={pool.name} />
-            ) : onDevnet ? (
+            {investable ? (
               <DevnetBuy token={pool.token} poolName={pool.name} poolId={pool.id} />
+            ) : pool.id === "busan-amp" ? (
+              <Preparing />
+            ) : pool.raisedUsd === null || pool.leaseApr === null ? (
+              <Unpriced poolName={pool.name} />
             ) : (
             <BuyPanel
               poolName={pool.name}
@@ -236,10 +239,12 @@ export function PoolDetail({ poolId }: { poolId: string }) {
         </div>
 
         <aside className="sticky top-24 hidden lg:block">
-          {pool.raisedUsd === null || pool.leaseApr === null ? (
-            <Unpriced poolName={pool.name} />
-          ) : onDevnet ? (
+          {investable ? (
             <DevnetBuy token={pool.token} poolName={pool.name} poolId={pool.id} />
+          ) : pool.id === "busan-amp" ? (
+            <Preparing />
+          ) : pool.raisedUsd === null || pool.leaseApr === null ? (
+            <Unpriced poolName={pool.name} />
           ) : (
           <BuyPanel
             poolName={pool.name}
@@ -432,6 +437,15 @@ function BuyPanel({
       >
         {connected ? "매입 시뮬레이션" : "지갑 연결 후 투자"}
       </Button>
+    </div>
+  );
+}
+
+function Preparing() {
+  return (
+    <div className="rounded-xl border border-border bg-background p-4 text-[13px] leading-relaxed text-muted-foreground">
+      <p className="text-[14px] font-medium text-foreground">투자 준비 중</p>
+      <p className="mt-2">이 배의 테스트망 풀이 아직 등록되지 않았습니다. 등록되면 다른 배와 같이 여기서 살 수 있습니다.</p>
     </div>
   );
 }

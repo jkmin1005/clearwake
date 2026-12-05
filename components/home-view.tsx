@@ -9,10 +9,9 @@ import { PoolMark } from "@/components/marks";
 import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { programRaiseUsd, LEASE_APR } from "@/lib/basis";
-import { featuredPoolIds, feed, getPool, pools, reports, type FeedKind } from "@/lib/data";
+import { poolHeadline, public2025Total, publicReports, shownRaise } from "@/lib/display";
+import { featuredPoolIds, feed, getPool, pools, type FeedKind } from "@/lib/data";
 import { percent, usdCompact, usdWhole } from "@/lib/format";
-import { getMrvDataset } from "@/lib/mrv/load";
-import { aggregate } from "@/lib/oracle";
 import { cn } from "cn";
 
 const chips: { id: "all" | FeedKind; label: string }[] = [
@@ -32,31 +31,22 @@ const steps = [
   {
     num: "01",
     icon: Database,
-    title: "4개 독립 데이터 교차 검증",
-    body: "유럽 해사 배출 보고, 위성 입출항 항적, 해상 기상 관측, 동종 선박 효율 기준 등 4개 독립 공공 데이터에서 감축량을 교차 산출합니다.",
+    title: "공개 자료로 감축량 계산",
+    body: "유럽 배출 보고, 위성 기항, 해상 바람, 비슷한 배의 효율로 감축량을 계산합니다. 이 값은 데모용 추정치이고, 데모용 키로 서명합니다.",
   },
   {
     num: "02",
     icon: ShieldCheck,
-    title: "MAD · 95% 신뢰구간 온체인 게이트",
-    body: "4개 출처의 중앙값과 Student-t 95% 신뢰구간을 Solana 프로그램에서 계산합니다. 이상값이 감지되거나 구간 반폭이 15%를 넘으면 해당 회차 지급을 자동 정지합니다.",
+    title: "중간값과 예상 범위",
+    body: "네 계산의 중간값을 테스트망에 올립니다. 값이 서로 너무 멀면 그 회차 나눔이 멈춥니다. 계산식은 근거 탭에 있습니다.",
   },
   {
     num: "03",
     icon: Waves,
-    title: "KYC 인증 기반 리스·절감 배분",
-    body: "투자자는 배출권 현물을 보유하지 않고 설비 리스 청구권과 검증된 절감 몫만 배분받습니다. 증서는 온체인 KYC 검증을 통과한 지갑 간에만 이전됩니다.",
+    title: "본인확인 후 리스료 나눔",
+    body: "투자자는 배출권을 직접 갖지 않습니다. 설비 리스료와, 확인이 끝난 감축 몫만 받습니다. 증서는 본인확인을 마친 지갑끼리만 옮길 수 있습니다.",
   },
 ];
-
-function bestReportForPool(poolId: string) {
-  const poolReports = reports.filter((report) => report.poolId === poolId);
-  return (
-    poolReports.find((r) => r.period === "2026" && aggregate(r.observations).status === "verified") ??
-    poolReports.find((r) => aggregate(r.observations).status === "verified") ??
-    poolReports[0]
-  );
-}
 
 export function HomeView() {
   const slides = featuredPoolIds.map((id) => getPool(id)).filter((pool) => pool !== undefined);
@@ -64,20 +54,16 @@ export function HomeView() {
   const [chip, setChip] = useState<(typeof chips)[number]["id"]>("all");
   const items = feed.filter((item) => chip === "all" || item.kind === chip);
 
-  const mrv = getMrvDataset();
-  const verifiedReports = mrv.reports.filter(
-    (r) => aggregate(r.publishers.map((p) => ({ publisher: p.publisher, value: p.value }))).status === "verified",
-  );
-  const totalVerifiedTonnes2025 = mrv.reports
-    .filter((r) => r.period === "2025")
-    .reduce((sum, r) => {
-      const agg = aggregate(r.publishers.map((p) => ({ publisher: p.publisher, value: p.value })));
-      return sum + agg.median;
-    }, 0);
+  const listed = publicReports();
+  const readyCount = listed.filter((report) => {
+    const shown = poolHeadline(report.poolId);
+    return shown?.status === "verified" && shown.report.id === report.id;
+  }).length;
+  const total2025 = public2025Total();
 
   return (
     <div className="shell pb-12 pt-6 sm:pt-8">
-      <MarketTicker verifiedCount={verifiedReports.length} totalReports={mrv.reports.length} />
+      <MarketTicker verifiedCount={readyCount} totalReports={listed.length} />
 
       {/* Institutional Hero */}
       <section className="animate-rise-in motion-reduce:animate-none">
@@ -93,8 +79,8 @@ export function HomeView() {
               투자자에게 배분합니다.
             </h1>
             <p className="mt-3 max-w-2xl text-[15.5px] leading-relaxed text-muted-foreground">
-              로터세일·윈드윙·부산항 육상전원(AMP) 설비의 리스 현금흐름을 풀 토큰으로 나누고,
-              배출 공식 보고·위성 항적·해상 기상·동종 선박 4개 공개 데이터가 일치할 때만 수익 배분을 엽니다.
+              로터세일·윈드윙·부산항 육상전원 설비의 리스료를 증서로 나눕니다.
+              감축량은 공개 자료로 계산한 데모용 추정치이고, 테스트망 보고가 보류면 그 회차 나눔은 열리지 않습니다.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <Button
@@ -121,17 +107,17 @@ export function HomeView() {
             <KpiCard
               label="온체인 설비 모집 규모"
               value={usdCompact(programRaiseUsd())}
-              sub={`연 리스 ${percent(LEASE_APR, 2)} · 3개 Devnet 풀`}
+              sub={`연 리스 ${percent(LEASE_APR, 2)} · 가정 · 근거 탭`}
             />
             <KpiCard
-              label="2025 연간 검증 감축량"
-              value={`${Math.round(totalVerifiedTonnes2025).toLocaleString("en-US")} t`}
-              sub={`CO₂ · 6척 교차 검증 합계`}
+              label="2025년 데모 추정치 합계"
+              value={`${Math.round(total2025).toLocaleString("en-US")} t`}
+              sub="유럽 배출권 대상 배 · 풀 카드와 같은 값"
             />
             <KpiCard
-              label="감축 검증 통과율"
-              value={`${verifiedReports.length} / ${mrv.reports.length}`}
-              sub="이상값·폭 15% 초과 시 자동 보류"
+              label="나눔이 열린 보고"
+              value={`${readyCount} / ${listed.length}`}
+              sub="테스트망 2025년 보고는 보류"
             />
             <KpiCard
               label="실시간 추적 선대"
@@ -179,8 +165,8 @@ export function HomeView() {
               style={{ transform: `translateX(-${index * 100}%)` }}
             >
               {slides.map((item) => {
-                const best = bestReportForPool(item.id);
-                const status = best ? aggregate(best.observations).status : "pending";
+                const shown = poolHeadline(item.id);
+                const best = shown?.report;
                 return (
                   <article key={item.id} className="w-full shrink-0">
                     <div className="relative aspect-[16/10]">
@@ -194,7 +180,7 @@ export function HomeView() {
                             ${item.token}
                           </span>
                         </div>
-                        <StatusPill status={status} className="border-white/20 bg-black/50 text-white backdrop-blur-md" />
+                        <StatusPill status={shown?.pill ?? "pending"} label={shown?.statusLabel} className="border-white/20 bg-black/50 text-white backdrop-blur-md" />
                       </div>
                       <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
                         <p className="text-[12px] text-white/75">{item.route}</p>
@@ -207,9 +193,9 @@ export function HomeView() {
                         <div className="mt-5 flex flex-wrap items-end justify-between gap-4 rounded-xl bg-black/40 p-3.5 backdrop-blur-md">
                           <div className="flex gap-6">
                             <div>
-                              <p className="text-[11px] text-white/65">검증 감축량</p>
+                              <p className="text-[11px] text-white/65">감축 추정치</p>
                               <p className="mt-0.5 font-mono text-[17px] font-semibold tabular-nums">
-                                {item.reductionLabel}
+                                {shown?.tonnesLabel ?? item.reductionLabel}
                               </p>
                             </div>
                             <div>
@@ -375,8 +361,7 @@ export function HomeView() {
             </thead>
             <tbody className="divide-y divide-border">
               {pools.map((pool) => {
-                const best = bestReportForPool(pool.id);
-                const status = best ? aggregate(best.observations).status : null;
+                const shown = poolHeadline(pool.id);
                 return (
                   <tr key={pool.id} className="transition-colors hover:bg-muted/35">
                     <td className="px-4 py-3.5">
@@ -400,16 +385,16 @@ export function HomeView() {
                       </span>
                     </td>
                     <td className="px-4 py-3.5">
-                      {status ? <StatusPill status={status} /> : <span className="text-[12px] text-muted-foreground">비교 기준</span>}
+                      {shown ? <StatusPill status={shown.pill} label={shown.statusLabel} /> : <span className="text-[12px] text-muted-foreground">비교 기준</span>}
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono tabular-nums">
                       {pool.leaseApr === null ? "—" : percent(pool.leaseApr, 2)}
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono tabular-nums">
-                      {pool.raisedUsd === null ? "—" : usdWhole(pool.raisedUsd)}
+                      {shownRaise(pool.id) === null ? "—" : usdWhole(shownRaise(pool.id) as number)}
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono font-medium tabular-nums">
-                      {pool.reductionLabel}
+                      {shown?.tonnesLabel ?? pool.reductionLabel}
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <Button
