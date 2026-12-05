@@ -149,6 +149,23 @@ export const shipBasis: Record<string, ShipBasis> = {
   },
 };
 
+/** Ship-side shore-power retrofit for HMM NURI. Not part of shipBasis or programRaiseUsd. */
+export const AMP_CAPEX_EUR = 1_000_000;
+export const AMP_EUR_USD = 1.0801;
+export const AMP_EUR_USD_AS_OF = "2026-12-04";
+export const AMP_RAISE_USD = Math.round(AMP_CAPEX_EUR * AMP_EUR_USD);
+
+export const ampSources = [
+  {
+    label: "DNV, Shore Power in Shipping (2026). 15,000 TEU 아시아–유럽 컨테이너선 개조비 100만 유로",
+    href: "https://maritimecyprus.com/wp-content/uploads/2026/08/Shore_Power_White_Paper_c.pdf",
+  },
+  {
+    label: "유럽중앙은행 기준환율 1유로 = 1.0801달러 (2026-12-04, Frankfurter)",
+    href: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/eurofxref-graph-usd.en.html",
+  },
+] as const;
+
 export const financedIds = Object.keys(shipBasis);
 
 export function monthlyLeaseBase(raiseUsd: number): bigint {

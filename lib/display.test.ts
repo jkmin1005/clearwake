@@ -20,10 +20,11 @@ describe("one public reading of each pool", () => {
     }
   });
 
-  it("does not call Zhou verified and keeps Busan unregistered", () => {
+  it("does not call Zhou verified and reads Busan from the chain file", () => {
     expect(poolHeadline("zhou-shan")?.statusLabel).toContain("EU 비적용");
     expect(poolHeadline("zhou-shan")?.status).not.toBe("verified");
-    expect(poolHeadline("busan-amp")?.statusLabel).toBe("투자 준비 중");
+    expect(poolHeadline("busan-amp")?.statusLabel).not.toBe("투자 준비 중");
+    expect(poolHeadline("busan-amp")?.status).toBe("verified");
   });
 
   it("sums the same 2025 figures the cards show", () => {

@@ -1,4 +1,4 @@
-import { cover, EUR_USD, EURIBOR_3M, EURIBOR_AS_OF, feeSources, fuelSources, fxSources, LEASE_APR, PLATFORM_FEE, programRaiseUsd, rateSources, shipBasis, SHIP_SPREAD, TOKEN_FACE_USD, unitSources, VLSFO_AS_OF, VLSFO_USD_PER_T } from "@/lib/basis";
+import { AMP_CAPEX_EUR, AMP_EUR_USD, AMP_EUR_USD_AS_OF, AMP_RAISE_USD, ampSources, cover, EUR_USD, EURIBOR_3M, EURIBOR_AS_OF, feeSources, fuelSources, fxSources, LEASE_APR, PLATFORM_FEE, programRaiseUsd, rateSources, shipBasis, SHIP_SPREAD, TOKEN_FACE_USD, unitSources, VLSFO_AS_OF, VLSFO_USD_PER_T } from "@/lib/basis";
 import { percent, usdWhole } from "@/lib/format";
 
 export function BasisPanel({ poolId, euaEur, eurUsd }: { poolId: string; euaEur: number | null; eurUsd?: number | null }) {
@@ -40,6 +40,20 @@ export function BasisPanel({ poolId, euaEur, eurUsd }: { poolId: string; euaEur:
             </p>
             <Sources items={row.sources} />
             <Sources items={fxSources} />
+          </>
+        ) : poolId === "busan-amp" ? (
+          <>
+            <p>
+              선박 쪽 육상전원 개조비 {usdWhole(AMP_RAISE_USD)}.
+              <span className="ml-1.5 rounded-md bg-secondary px-1.5 py-0.5 text-[11.5px] font-medium">가정</span>
+            </p>
+            <p>
+              DNV 백서 Shore Power in Shipping(2026)은 15,000 TEU 아시아–유럽 컨테이너선의 개조비를 100만 유로로 둡니다. HMM NURI는 16,000 TEU라 그 금액을 그대로 썼습니다. {AMP_CAPEX_EUR.toLocaleString("ko-KR")}유로 × {AMP_EUR_USD} ({AMP_EUR_USD_AS_OF} 유럽중앙은행 환율) = {usdWhole(AMP_RAISE_USD)}.
+            </p>
+            <p className="text-muted-foreground">
+              이 배의 청구서는 없습니다. 한국 언론이 선박 쪽 육상전원 장비를 약 10억 원으로 적은 경우가 있으나, 그 금액은 쓰지 않았습니다. 바람 설비 세 척 합계 {usdWhole(programRaiseUsd())}에도 더하지 않았습니다. 절감 방식이 다릅니다.
+            </p>
+            <Sources items={ampSources} />
           </>
         ) : (
           <p>

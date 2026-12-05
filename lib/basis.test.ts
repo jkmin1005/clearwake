@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { carbonMonthBase, cover, EUR_USD, EURIBOR_3M, LEASE_APR, monthlyLeaseBase, programRaiseUsd, shipBasis, SHIP_SPREAD } from "./basis";
+import { AMP_RAISE_USD, carbonMonthBase, cover, EUR_USD, EURIBOR_3M, financedIds, LEASE_APR, monthlyLeaseBase, programRaiseUsd, shipBasis, SHIP_SPREAD } from "./basis";
 
 describe("researched terms", () => {
   it("builds the lease rate from euribor plus the midpoint spread", () => {
@@ -14,6 +14,8 @@ describe("researched terms", () => {
     expect(programRaiseUsd()).toBe(
       shipBasis.estraden.capexUsd + shipBasis["sc-connector"].capexUsd + shipBasis["pyxis-ocean"].capexUsd,
     );
+    expect(AMP_RAISE_USD).toBe(1_080_100);
+    expect(financedIds).not.toContain("busan-amp");
   });
 
   it("rounds the monthly lease the same way the chain does", () => {
