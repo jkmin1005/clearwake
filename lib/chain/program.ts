@@ -41,6 +41,38 @@ function disc(hex: string): Buffer {
   return Buffer.from(hex, "hex");
 }
 
+const U64_MASK = BigInt("0xffffffff");
+
+/** Writes a u64 without Buffer.writeBigUInt64LE, which the browser Buffer polyfill does not implement. */
+export function writeU64LE(target: Uint8Array, value: bigint, offset: number): void {
+  const lo = Number(value & U64_MASK);
+  target[offset] = lo & 0xff;
+  target[offset + 1] = (lo >> 8) & 0xff;
+  target[offset + 2] = (lo >> 16) & 0xff;
+  target[offset + 3] = (lo >> 24) & 0xff;
+  const hi = Number((value >> BigInt(32)) & U64_MASK);
+  target[offset + 4] = hi & 0xff;
+  target[offset + 5] = (hi >> 8) & 0xff;
+  target[offset + 6] = (hi >> 16) & 0xff;
+  target[offset + 7] = (hi >> 24) & 0xff;
+}
+
+type U64Buffer = Uint8Array & {
+  writeBigUInt64LE?: (value: bigint, offset?: number) => number;
+};
+
+/** Third-party instruction builders (the share-transfer hook) still call this method. */
+export function installBrowserBufferU64(ctor: { prototype: U64Buffer } = Buffer): void {
+  const proto = ctor.prototype;
+  if (typeof proto.writeBigUInt64LE === "function") return;
+  proto.writeBigUInt64LE = function writeBigUInt64LE(this: Uint8Array, value: bigint, offset = 0) {
+    writeU64LE(this, value, offset);
+    return offset + 8;
+  };
+}
+
+installBrowserBufferU64();
+
 function keys(rows: AccountMeta[]): AccountMeta[] {
   return rows;
 }
@@ -95,8 +127,8 @@ export function initStateIx(args: {
   disc(DISC.init_state).copy(data, 0);
   data.writeUInt8(args.id, 8);
   args.publishers.forEach((publisher, index) => publisher.toBuffer().copy(data, 9 + index * 32));
-  data.writeBigUInt64LE(PRICE_USDC_PER_SHARE, 9 + 128);
-  data.writeBigUInt64LE(args.raise, 9 + 136);
+  writeU64LE(data, PRICE_USDC_PER_SHARE, 9 + 128);
+  writeU64LE(data, args.raise, 9 + 136);
   return new TransactionInstruction({
     programId: PROGRAM_ID,
     keys: keys([
@@ -173,7 +205,7 @@ export function depositIx(args: {
   const data = Buffer.alloc(8 + 1 + 8);
   disc(DISC.deposit).copy(data, 0);
   data.writeUInt8(args.id, 8);
-  data.writeBigUInt64LE(args.amount, 9);
+  writeU64LE(data, args.amount, 9);
   return new TransactionInstruction({
     programId: PROGRAM_ID,
     keys: [
@@ -238,7 +270,7 @@ export function fundIx(args: {
   disc(DISC.fund).copy(data, 0);
   data.writeUInt8(args.id, 8);
   data.writeUInt32LE(args.period, 9);
-  data.writeBigUInt64LE(args.carbon, 13);
+  writeU64LE(data, args.carbon, 13);
   return new TransactionInstruction({
     programId: PROGRAM_ID,
     keys: [
