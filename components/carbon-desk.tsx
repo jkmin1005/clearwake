@@ -18,6 +18,7 @@ import {
 import { Connection, PublicKey } from "@solana/web3.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
+  TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
@@ -26,21 +27,11 @@ import { useWallet } from "@/lib/wallet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CarbonBorrowPanel, SHARE_POOL_ORDER } from "@/components/carbon-borrow-panel";
 import { explorerAddress, explorerTx } from "@/lib/chain/program";
 import { truncateAddress, usd } from "@/lib/format";
-import {
-  CREDIT_BORROW_APR,
-  CREDIT_BORROW_LIQ_LTV,
-  CREDIT_BORROW_MAX_LTV,
-  USDC_BORROW_APR,
-  USDC_BORROW_LIQ_LTV,
-  USDC_BORROW_MAX_LTV,
-  quoteBorrowCredit,
-  quoteBorrowUsdc,
-  quoteBuy,
-  round2,
-} from "@/lib/carbon/math";
-import type { CarbonAsset, CarbonOverview, LoanDirection } from "@/lib/carbon/types";
+import { quoteBuy, round2 } from "@/lib/carbon/math";
+import type { CarbonAsset, CarbonOverview, SharePoolId } from "@/lib/carbon/types";
 
 interface WalletBalances {
   owner: string;
@@ -48,16 +39,27 @@ interface WalletBalances {
   usdc: number;
   eua: number;
   kau: number;
+  shares: Record<SharePoolId, number>;
 }
 
-const EMPTY_BALANCES: WalletBalances = { owner: "", sol: 0, usdc: 0, eua: 0, kau: 0 };
+const EMPTY_SHARES: Record<SharePoolId, number> = {
+  "sc-connector": 0,
+  estraden: 0,
+  "pyxis-ocean": 0,
+  "busan-amp": 0,
+};
+
+const EMPTY_BALANCES: WalletBalances = {
+  owner: "",
+  sol: 0,
+  usdc: 0,
+  eua: 0,
+  kau: 0,
+  shares: EMPTY_SHARES,
+};
 
 function fmtT(n: number) {
   return n.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
-}
-
-function fmtPct(ratio: number) {
-  return `${(ratio * 100).toFixed(1)}%`;
 }
 
 export function CarbonDesk() {
@@ -69,30 +71,21 @@ export function CarbonDesk() {
   const [refreshTick, setRefreshTick] = useState(0);
   const [rawBalances, setRawBalances] = useState<WalletBalances>(EMPTY_BALANCES);
 
-  // Global feedback banner
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [notice, setNotice] = useState<string>("");
   const [txUrl, setTxUrl] = useState<string>("");
   const [error, setError] = useState<string>("");
 
-  // Tab 1: Issuance state
   const [selectedReportId, setSelectedReportId] = useState<string>("sc-2026");
   const [issueTonnes, setIssueTonnes] = useState<string>("25");
   const [issueDest, setIssueDest] = useState<"treasury" | "wallet">("treasury");
 
-  // Tab 2: Spot Buy & Retire state
   const [buyAsset, setBuyAsset] = useState<CarbonAsset>("EUA");
   const [buyTonnes, setBuyTonnes] = useState<string>("2");
   const [retireAsset, setRetireAsset] = useState<CarbonAsset>("EUA");
   const [retireTonnes, setRetireTonnes] = useState<string>("1");
   const [retireBeneficiary, setRetireBeneficiary] = useState<string>("");
   const [retirePurpose, setRetirePurpose] = useState<string>("2026년 EU ETS 해운 배출 상쇄");
-
-  // Tab 3: Borrow & Repay state
-  const [borrowDirection, setBorrowDirection] = useState<LoanDirection>("borrow-credit");
-  const [borrowAsset, setBorrowAsset] = useState<CarbonAsset>("EUA");
-  const [borrowAmount, setBorrowAmount] = useState<string>("5");
-  const [collateralAmount, setCollateralAmount] = useState<string>("765");
 
   const reload = useCallback(() => {
     setRefreshTick((t) => t + 1);
@@ -121,13 +114,13 @@ export function CarbonDesk() {
     let cancel = false;
     const ownerAddr = wallet.address;
     const owner = new PublicKey(ownerAddr);
-    const readSpl = async (mintStr: string) => {
+    const readSpl = async (mintStr: string, programId: PublicKey) => {
       try {
         const ata = getAssociatedTokenAddressSync(
           new PublicKey(mintStr),
           owner,
           false,
-          TOKEN_PROGRAM_ID,
+          programId,
           ASSOCIATED_TOKEN_PROGRAM_ID,
         );
         const bal = await connection.getTokenAccountBalance(ata);
@@ -138,11 +131,30 @@ export function CarbonDesk() {
     };
     Promise.all([
       connection.getBalance(owner).then((l) => l / 1_000_000_000).catch(() => 0),
-      readSpl(overview.config.usdcMint),
-      readSpl(overview.config.assets.EUA.mint),
-      readSpl(overview.config.assets.KAU.mint),
-    ]).then(([sol, usdc, eua, kau]) => {
-      if (!cancel) setRawBalances({ owner: ownerAddr, sol, usdc, eua, kau });
+      readSpl(overview.config.usdcMint, TOKEN_PROGRAM_ID),
+      readSpl(overview.config.assets.EUA.mint, TOKEN_PROGRAM_ID),
+      readSpl(overview.config.assets.KAU.mint, TOKEN_PROGRAM_ID),
+      ...SHARE_POOL_ORDER.map((pid) =>
+        overview.config.shareCollaterals?.[pid]?.shareMint
+          ? readSpl(overview.config.shareCollaterals[pid].shareMint, TOKEN_2022_PROGRAM_ID)
+          : Promise.resolve(0),
+      ),
+    ]).then(([sol, usdc, eua, kau, scc, est, pyx, bamp]) => {
+      if (!cancel) {
+        setRawBalances({
+          owner: ownerAddr,
+          sol,
+          usdc,
+          eua,
+          kau,
+          shares: {
+            "sc-connector": scc,
+            estraden: est,
+            "pyxis-ocean": pyx,
+            "busan-amp": bamp,
+          },
+        });
+      }
     });
     return () => {
       cancel = true;
@@ -153,6 +165,19 @@ export function CarbonDesk() {
     wallet.connected && wallet.address && rawBalances.owner === wallet.address
       ? rawBalances
       : EMPTY_BALANCES;
+
+  const totalSharesHeld =
+    balances.shares["sc-connector"] +
+    balances.shares.estraden +
+    balances.shares["pyxis-ocean"] +
+    balances.shares["busan-amp"];
+
+  const selectedQuota = overview
+    ? (overview.quotas.find((q) => q.reportId === selectedReportId) ??
+        overview.quotas.find((q) => q.eligible) ??
+        overview.quotas[0] ??
+        null)
+    : null;
 
   function clearFeedback() {
     setError("");
@@ -277,64 +302,9 @@ export function CarbonDesk() {
     }
   }
 
-  const selectedQuota = overview
-    ? (overview.quotas.find((q) => q.reportId === selectedReportId) ??
-        overview.quotas.find((q) => q.eligible) ??
-        overview.quotas[0] ??
-        null)
-    : null;
-
   const euaPrice = overview?.prices.EUA.priceUsd ?? 91.47;
   const kauPrice = overview?.prices.KAU.priceUsd ?? 7.29;
-  const buyUnitPrice = buyAsset === "EUA" ? euaPrice : kauPrice;
-  const buyQuote = quoteBuy(Number(buyTonnes), buyUnitPrice);
-
-  const borrowUnitPrice = borrowAsset === "EUA" ? euaPrice : kauPrice;
-  const borrowCreditQuote = quoteBorrowCredit(Number(borrowAmount), Number(collateralAmount), borrowUnitPrice);
-  const borrowUsdcQuote = quoteBorrowUsdc(Number(collateralAmount), Number(borrowAmount), borrowUnitPrice);
-  const activeBorrowQuote = borrowDirection === "borrow-credit" ? borrowCreditQuote : borrowUsdcQuote;
-
-  function applyBorrowPreset(targetLtv: number) {
-    if (borrowDirection === "borrow-credit") {
-      const qty = Number(borrowAmount) > 0 ? Number(borrowAmount) : 5;
-      if (!(Number(borrowAmount) > 0)) setBorrowAmount(String(qty));
-      const neededCollat = round2((qty * borrowUnitPrice) / targetLtv);
-      setCollateralAmount(String(neededCollat));
-    } else {
-      const collatT = Number(collateralAmount) > 0 ? Number(collateralAmount) : 5;
-      if (!(Number(collateralAmount) > 0)) setCollateralAmount(String(collatT));
-      const borrowUsd = round2(collatT * borrowUnitPrice * targetLtv);
-      setBorrowAmount(String(borrowUsd));
-    }
-  }
-
-  function switchBorrowDirection(next: LoanDirection) {
-    setBorrowDirection(next);
-    const price = borrowAsset === "EUA" ? euaPrice : kauPrice;
-    if (next === "borrow-credit") {
-      const qty = borrowAsset === "EUA" ? 5 : 20;
-      setBorrowAmount(String(qty));
-      setCollateralAmount(String(round2((qty * price) / 0.6)));
-    } else {
-      const collatT = borrowAsset === "EUA" ? 5 : 20;
-      setCollateralAmount(String(collatT));
-      setBorrowAmount(String(round2(collatT * price * 0.55)));
-    }
-  }
-
-  function switchBorrowAsset(next: CarbonAsset) {
-    setBorrowAsset(next);
-    const price = next === "EUA" ? euaPrice : kauPrice;
-    if (borrowDirection === "borrow-credit") {
-      const qty = next === "EUA" ? 5 : 20;
-      setBorrowAmount(String(qty));
-      setCollateralAmount(String(round2((qty * price) / 0.6)));
-    } else {
-      const collatT = next === "EUA" ? 5 : 20;
-      setCollateralAmount(String(collatT));
-      setBorrowAmount(String(round2(collatT * price * 0.55)));
-    }
-  }
+  const buyQuote = quoteBuy(Number(buyTonnes), buyAsset === "EUA" ? euaPrice : kauPrice);
 
   const myActiveLoans = useMemo(() => {
     if (!overview || !wallet.address) return [];
@@ -356,19 +326,19 @@ export function CarbonDesk() {
 
   return (
     <div className="shell pb-20 pt-8">
-      {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-wake/25 bg-wake-soft px-3 py-1 text-[11.5px] font-medium text-wake">
             <span className="size-1.5 rounded-full bg-wake animate-pulse" />
-            Solana Devnet 온체인 정산 · 4개 독립 공공 데이터 검증 연동
+            Solana Devnet 온체인 정산 · 설비 리스 증서(RWA) 담보 연동
           </div>
           <h1 className="mt-3 text-[30px] font-semibold tracking-tight sm:text-[36px]">
             탄소배출권 발행 · 매입 · 차입 데스크
           </h1>
           <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
             검증을 통과한 선박 감축량만 온체인 배출권(<span className="font-mono font-medium text-foreground">cwEUA</span> ·{" "}
-            <span className="font-mono font-medium text-foreground">cwKAU</span>)으로 발행되며, 실시간 경매가 기준 현물 매입·영구 상쇄 소각·양방향 담보 차입까지 단일 지갑에서 체결됩니다.
+            <span className="font-mono font-medium text-foreground">cwKAU</span>)으로 발행되며, 실시간 경매가 매입·영구 소각 및{" "}
+            <span className="font-medium text-foreground">설비 리스 증서($SCC·$EST·$PYX·$BAMP)·USDC·배출권 담보 차입</span>까지 단일 지갑에서 체결됩니다.
           </p>
         </div>
 
@@ -417,28 +387,34 @@ export function CarbonDesk() {
               </p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 sm:gap-7">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-5 sm:gap-6">
             <div>
               <p className="text-[11px] text-muted-foreground">보유 USDC</p>
-              <p className="font-mono text-[16px] font-semibold tabular-nums">
-                {wallet.connected ? `${fmtT(balances.usdc)} USDC` : "—"}
+              <p className="font-mono text-[15px] font-semibold tabular-nums">
+                {wallet.connected ? fmtT(balances.usdc) : "—"}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-muted-foreground">보유 cwEUA (EU ETS)</p>
-              <p className="font-mono text-[16px] font-semibold tabular-nums text-wake">
+              <p className="text-[11px] text-muted-foreground">보유 설비 증서</p>
+              <p className="font-mono text-[15px] font-semibold tabular-nums">
+                {wallet.connected ? `${fmtT(totalSharesHeld)}개` : "—"}
+              </p>
+            </div>
+            <div>
+              <p className="text-[11px] text-muted-foreground">보유 cwEUA</p>
+              <p className="font-mono text-[15px] font-semibold tabular-nums text-wake">
                 {wallet.connected ? `${fmtT(balances.eua)} t` : "—"}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-muted-foreground">보유 cwKAU (K-ETS)</p>
-              <p className="font-mono text-[16px] font-semibold tabular-nums text-ok">
+              <p className="text-[11px] text-muted-foreground">보유 cwKAU</p>
+              <p className="font-mono text-[15px] font-semibold tabular-nums text-ok">
                 {wallet.connected ? `${fmtT(balances.kau)} t` : "—"}
               </p>
             </div>
             <div>
-              <p className="text-[11px] text-muted-foreground">가스비 잔액</p>
-              <p className="font-mono text-[16px] font-semibold tabular-nums">
+              <p className="text-[11px] text-muted-foreground">가스비</p>
+              <p className="font-mono text-[15px] font-semibold tabular-nums">
                 {wallet.connected ? `${balances.sol.toFixed(3)} SOL` : "—"}
               </p>
             </div>
@@ -446,14 +422,11 @@ export function CarbonDesk() {
         </div>
       </div>
 
-      {/* Feedback Banner */}
       {notice || error ? (
         <div
           className={cn(
             "mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-3 text-[13.5px]",
-            error
-              ? "border-hold/30 bg-hold-soft text-hold"
-              : "border-ok/30 bg-ok-soft text-ok",
+            error ? "border-hold/30 bg-hold-soft text-hold" : "border-ok/30 bg-ok-soft text-ok",
           )}
         >
           <span>{error || notice}</span>
@@ -471,7 +444,7 @@ export function CarbonDesk() {
         </div>
       ) : null}
 
-      {/* 4 Institutional KPI Cards */}
+      {/* 4 KPI Cards */}
       <div className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         <div className="surface-card rounded-2xl p-4">
           <div className="flex items-center justify-between">
@@ -533,7 +506,7 @@ export function CarbonDesk() {
 
         <div className="surface-card rounded-2xl p-4">
           <div className="flex items-center justify-between">
-            <span className="text-[12px] font-medium text-muted-foreground">차입 유동성 · 예치 담보</span>
+            <span className="text-[12px] font-medium text-muted-foreground">차입 유동성 · RWA 증서 담보</span>
             <a
               href={explorerAddress(overview.config.usdcMarketVault)}
               target="_blank"
@@ -547,13 +520,13 @@ export function CarbonDesk() {
             {usd(overview.vaults.usdcMarketLiquidity, 0)}
           </p>
           <p className="mt-1 text-[11.5px] text-muted-foreground">
-            활성 차입 <span className="font-mono font-medium text-foreground">{overview.stats.activeLoansCount}건</span> · 담보 예치{" "}
-            <span className="font-mono font-medium text-foreground">{usd(overview.stats.activeCollateralUsd, 0)}</span>
+            활성 차입 <span className="font-mono font-medium text-foreground">{overview.stats.activeLoansCount}건</span> · 예치 설비 증서{" "}
+            <span className="font-mono font-medium text-foreground">{usd(overview.vaults.totalShareCollateralUsd, 0)}</span>
           </p>
         </div>
       </div>
 
-      {/* Main 4-Step Lifecycle Desk */}
+      {/* Main 4 Tabs */}
       <Tabs defaultValue="issue" className="mt-8">
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1.5 rounded-xl bg-muted/60 p-1.5">
           <TabsTrigger value="issue" className="gap-1.5 rounded-lg px-4 py-2 text-[13.5px]">
@@ -574,7 +547,6 @@ export function CarbonDesk() {
           </TabsTrigger>
         </TabsList>
 
-        {/* ================= TAB 1: ISSUANCE ================= */}
         <TabsContent value="issue" className="mt-6">
           <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
             <div className="surface-card overflow-hidden rounded-2xl">
@@ -633,9 +605,7 @@ export function CarbonDesk() {
                               </span>
                             )}
                           </td>
-                          <td className="px-3 py-3 text-right font-mono tabular-nums">
-                            {fmtT(q.verifiedTonnes)} t
-                          </td>
+                          <td className="px-3 py-3 text-right font-mono tabular-nums">{fmtT(q.verifiedTonnes)} t</td>
                           <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums">
                             {q.eligible ? `${fmtT(q.remainingTonnes)} t` : "0 t"}
                           </td>
@@ -647,7 +617,6 @@ export function CarbonDesk() {
               </div>
             </div>
 
-            {/* Right Issuance Execution Card */}
             <div className="surface-card rounded-2xl p-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -657,10 +626,7 @@ export function CarbonDesk() {
                   </p>
                 </div>
                 {selectedQuota ? (
-                  <Link
-                    href={`/oracle/${selectedQuota.reportId}`}
-                    className="inline-flex items-center gap-0.5 text-[12px] text-wake hover:underline"
-                  >
+                  <Link href={`/oracle/${selectedQuota.reportId}`} className="inline-flex items-center gap-0.5 text-[12px] text-wake hover:underline">
                     검증 보고 <ArrowUpRight className="size-3" />
                   </Link>
                 ) : null}
@@ -780,10 +746,8 @@ export function CarbonDesk() {
           </div>
         </TabsContent>
 
-        {/* ================= TAB 2: SPOT BUY & RETIRE ================= */}
         <TabsContent value="trade" className="mt-6">
           <div className="grid gap-6 lg:grid-cols-2">
-            {/* Spot Buy Card */}
             <div className="surface-card rounded-2xl p-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -805,18 +769,12 @@ export function CarbonDesk() {
                     onClick={() => setBuyAsset(asset)}
                     className={cn(
                       "rounded-xl border px-3.5 py-2.5 text-left transition-colors",
-                      buyAsset === asset
-                        ? "border-wake bg-wake-soft"
-                        : "border-border bg-card hover:border-wake/40",
+                      buyAsset === asset ? "border-wake bg-wake-soft" : "border-border bg-card hover:border-wake/40",
                     )}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-[13px] font-semibold">
-                        {asset === "EUA" ? "cwEUA" : "cwKAU"}
-                      </span>
-                      <span className="font-mono text-[12px] font-semibold">
-                        {usd(overview.prices[asset].priceUsd, 2)}
-                      </span>
+                      <span className="font-mono text-[13px] font-semibold">{asset === "EUA" ? "cwEUA" : "cwKAU"}</span>
+                      <span className="font-mono text-[12px] font-semibold">{usd(overview.prices[asset].priceUsd, 2)}</span>
                     </div>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">
                       {asset === "EUA"
@@ -830,9 +788,7 @@ export function CarbonDesk() {
               <label className="mt-4 block rounded-xl border border-border bg-muted/40 px-3.5 py-3">
                 <span className="flex items-center justify-between text-[12px] text-muted-foreground">
                   <span>매입 수량</span>
-                  <span className="font-mono font-medium text-foreground">
-                    {buyAsset === "EUA" ? "cwEUA" : "cwKAU"} (tCO₂e)
-                  </span>
+                  <span className="font-mono font-medium text-foreground">{buyAsset === "EUA" ? "cwEUA" : "cwKAU"} (tCO₂e)</span>
                 </span>
                 <Input
                   inputMode="decimal"
@@ -895,7 +851,6 @@ export function CarbonDesk() {
               </Button>
             </div>
 
-            {/* Retire / Burn Card */}
             <div className="surface-card rounded-2xl p-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -917,14 +872,10 @@ export function CarbonDesk() {
                       onClick={() => setRetireAsset(asset)}
                       className={cn(
                         "rounded-xl border px-3.5 py-2.5 text-left transition-colors",
-                        retireAsset === asset
-                          ? "border-wake bg-wake-soft"
-                          : "border-border bg-card hover:border-wake/40",
+                        retireAsset === asset ? "border-wake bg-wake-soft" : "border-border bg-card hover:border-wake/40",
                       )}
                     >
-                      <span className="font-mono text-[13px] font-semibold">
-                        {asset === "EUA" ? "cwEUA" : "cwKAU"}
-                      </span>
+                      <span className="font-mono text-[13px] font-semibold">{asset === "EUA" ? "cwEUA" : "cwKAU"}</span>
                       <p className="mt-0.5 font-mono text-[11.5px] text-muted-foreground">
                         내 보유: {wallet.connected ? `${fmtT(held)} t` : "—"}
                       </p>
@@ -944,7 +895,6 @@ export function CarbonDesk() {
                     className="mt-0.5 h-8 border-0 bg-transparent p-0 font-mono text-[20px] font-semibold shadow-none focus-visible:ring-0"
                   />
                 </label>
-
                 <div>
                   <label className="text-[11.5px] font-medium text-muted-foreground">상쇄 수혜자 (선사·법인명)</label>
                   <Input
@@ -954,7 +904,6 @@ export function CarbonDesk() {
                     className="mt-1 h-9 text-[13px]"
                   />
                 </div>
-
                 <div>
                   <label className="text-[11.5px] font-medium text-muted-foreground">상쇄 목적</label>
                   <Input
@@ -996,312 +945,21 @@ export function CarbonDesk() {
           </div>
         </TabsContent>
 
-        {/* ================= TAB 3: COLLATERALIZED BORROW & REPAY ================= */}
-        <TabsContent value="borrow" className="mt-6 space-y-6">
-          <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-            {/* Left Borrow Form */}
-            <div className="surface-card rounded-2xl p-5">
-              <h2 className="text-[16px] font-semibold">양방향 담보 차입</h2>
-              <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-                규제 납부용 배출권 현물 차입(USDC 담보)과 보유 배출권 담보 운전자금(USDC) 차입을 모두 지원합니다.
-              </p>
-
-              {/* Direction Switcher */}
-              <div className="mt-4 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => switchBorrowDirection("borrow-credit")}
-                  className={cn(
-                    "rounded-xl border px-3 py-2.5 text-left transition-colors",
-                    borrowDirection === "borrow-credit"
-                      ? "border-wake bg-wake-soft text-wake"
-                      : "border-border bg-card text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <p className="text-[12.5px] font-semibold">배출권 현물 차입</p>
-                  <p className="mt-0.5 text-[11px] opacity-85">
-                    USDC 담보 → 배출권 차입 · 연 {(CREDIT_BORROW_APR * 100).toFixed(1)}%
-                  </p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchBorrowDirection("borrow-usdc")}
-                  className={cn(
-                    "rounded-xl border px-3 py-2.5 text-left transition-colors",
-                    borrowDirection === "borrow-usdc"
-                      ? "border-wake bg-wake-soft text-wake"
-                      : "border-border bg-card text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <p className="text-[12.5px] font-semibold">배출권 담보 USDC 차입</p>
-                  <p className="mt-0.5 text-[11px] opacity-85">
-                    배출권 담보 → USDC 차입 · 연 {(USDC_BORROW_APR * 100).toFixed(1)}%
-                  </p>
-                </button>
-              </div>
-
-              {/* Asset Switcher */}
-              <div className="mt-3 flex gap-2">
-                {(["EUA", "KAU"] as const).map((asset) => (
-                  <button
-                    key={asset}
-                    type="button"
-                    onClick={() => switchBorrowAsset(asset)}
-                    className={cn(
-                      "flex-1 rounded-lg border px-3 py-1.5 font-mono text-[12px] font-medium transition-colors",
-                      borrowAsset === asset
-                        ? "border-foreground bg-foreground text-background"
-                        : "border-border bg-card text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {asset === "EUA" ? "cwEUA (EU ETS)" : "cwKAU (K-ETS)"} · {usd(overview.prices[asset].priceUsd, 2)}
-                  </button>
-                ))}
-              </div>
-
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <label className="block rounded-xl border border-border bg-muted/40 px-3.5 py-2.5">
-                  <span className="flex items-center justify-between text-[11.5px] text-muted-foreground">
-                    <span>{borrowDirection === "borrow-credit" ? "차입 배출권 수량" : "담보 배출권 수량"}</span>
-                    <span className="font-mono text-foreground">{borrowAsset === "EUA" ? "cwEUA" : "cwKAU"}</span>
-                  </span>
-                  <Input
-                    inputMode="decimal"
-                    value={borrowDirection === "borrow-credit" ? borrowAmount : collateralAmount}
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/[^0-9.]/g, "");
-                      if (borrowDirection === "borrow-credit") setBorrowAmount(val);
-                      else setCollateralAmount(val);
-                    }}
-                    className="mt-0.5 h-8 border-0 bg-transparent p-0 font-mono text-[20px] font-semibold shadow-none focus-visible:ring-0"
-                  />
-                </label>
-
-                <label className="block rounded-xl border border-border bg-muted/40 px-3.5 py-2.5">
-                  <span className="flex items-center justify-between text-[11.5px] text-muted-foreground">
-                    <span>{borrowDirection === "borrow-credit" ? "예치 담보 USDC" : "차입 USDC 금액"}</span>
-                    <span className="font-mono text-foreground">USDC</span>
-                  </span>
-                  <Input
-                    inputMode="decimal"
-                    value={borrowDirection === "borrow-credit" ? collateralAmount : borrowAmount}
-                    onChange={(e) => {
-                      const val = e.target.value.replace(/[^0-9.]/g, "");
-                      if (borrowDirection === "borrow-credit") setCollateralAmount(val);
-                      else setBorrowAmount(val);
-                    }}
-                    className="mt-0.5 h-8 border-0 bg-transparent p-0 font-mono text-[20px] font-semibold shadow-none focus-visible:ring-0"
-                  />
-                </label>
-              </div>
-
-              {/* Quick LTV Presets */}
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11.5px]">
-                <span className="text-muted-foreground">목표 LTV 자동 계산:</span>
-                {(borrowDirection === "borrow-credit" ? [0.5, 0.6, 0.68] : [0.4, 0.55, 0.63]).map((ltv) => (
-                  <button
-                    key={ltv}
-                    type="button"
-                    onClick={() => applyBorrowPreset(ltv)}
-                    className="rounded-lg border border-border bg-card px-2 py-0.5 font-mono hover:border-wake/50 hover:text-wake"
-                  >
-                    {Math.round(ltv * 100)}%
-                  </button>
-                ))}
-              </div>
-
-              {/* Risk Metrics Summary */}
-              <div className="mt-4 space-y-2 rounded-xl border border-border/80 bg-muted/30 p-3.5 text-[12.5px]">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">현재 LTV / 최대 LTV</span>
-                  <span
-                    className={cn(
-                      "font-mono font-semibold tabular-nums",
-                      activeBorrowQuote.valid ? "text-foreground" : "text-hold",
-                    )}
-                  >
-                    {fmtPct(activeBorrowQuote.ltv)} / {fmtPct(activeBorrowQuote.maxLtv)}
-                  </span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-                  <div
-                    className={cn(
-                      "h-full rounded-full transition-all",
-                      activeBorrowQuote.valid ? "bg-wake" : "bg-hold",
-                    )}
-                    style={{ width: `${Math.min(100, activeBorrowQuote.ltv * 100)}%` }}
-                  />
-                </div>
-                <div className="flex justify-between pt-1">
-                  <span className="text-muted-foreground">헬스팩터 (청산 기준 {fmtPct(activeBorrowQuote.liqLtv)})</span>
-                  <span
-                    className={cn(
-                      "font-mono font-semibold tabular-nums",
-                      activeBorrowQuote.healthFactor >= 1.25 ? "text-ok" : "text-hold",
-                    )}
-                  >
-                    {activeBorrowQuote.healthFactor > 0 ? activeBorrowQuote.healthFactor.toFixed(2) : "—"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">적용 금리 (APR)</span>
-                  <span className="font-mono tabular-nums">
-                    연 {(activeBorrowQuote.apr * 100).toFixed(1)}%
-                  </span>
-                </div>
-                {activeBorrowQuote.reason ? (
-                  <p className="pt-1 text-[12px] text-hold">{activeBorrowQuote.reason}</p>
-                ) : null}
-              </div>
-
-              <Button
-                className="mt-4 h-11 w-full rounded-xl bg-wake text-white hover:bg-wake/90"
-                disabled={busyAction !== null || !activeBorrowQuote.valid}
-                onClick={() =>
-                  void runPreparedFlow(
-                    "borrow",
-                    "/api/carbon/borrow",
-                    {
-                      wallet: wallet.address,
-                      direction: borrowDirection,
-                      asset: borrowAsset,
-                      borrowAmount: Number(borrowAmount),
-                      collateralAmount: Number(collateralAmount),
-                    },
-                    borrowDirection === "borrow-credit"
-                      ? `담보 ${Number(collateralAmount).toLocaleString("ko-KR")} USDC 예치 및 ${fmtT(Number(borrowAmount))} ${borrowAsset === "EUA" ? "cwEUA" : "cwKAU"} 차입이 온체인 실행되었습니다.`
-                      : `담보 ${fmtT(Number(collateralAmount))} ${borrowAsset === "EUA" ? "cwEUA" : "cwKAU"} 예치 및 ${Number(borrowAmount).toLocaleString("ko-KR")} USDC 차입이 온체인 실행되었습니다.`,
-                  )
-                }
-              >
-                {!wallet.connected
-                  ? "Privy 로그인 후 차입 실행"
-                  : busyAction === "borrow"
-                    ? "담보 에스크로 서명 및 실행 중…"
-                    : borrowDirection === "borrow-credit"
-                      ? `담보 예치 및 ${borrowAsset === "EUA" ? "cwEUA" : "cwKAU"} 차입 실행`
-                      : "배출권 담보 예치 및 USDC 차입 실행"}
-              </Button>
-            </div>
-
-            {/* Right Active Loans & Repay Panel */}
-            <div className="surface-card flex flex-col rounded-2xl p-5">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-[16px] font-semibold">내 활성 차입 포지션 ({myActiveLoans.length})</h2>
-                  <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-                    원리금을 상환하면 에스크로 금고에 예치된 담보가 동일 트랜잭션에서 즉시 반환됩니다.
-                  </p>
-                </div>
-              </div>
-
-              {!wallet.connected ? (
-                <div className="mt-6 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border p-8 text-center">
-                  <Wallet className="size-7 text-muted-foreground" />
-                  <p className="mt-2.5 text-[13.5px] font-medium">지갑을 연결하면 내 차입 포지션과 상환 버튼이 표시됩니다.</p>
-                  <Button size="sm" className="mt-3 bg-wake text-white hover:bg-wake/90" onClick={() => wallet.login()}>
-                    Privy 로그인 · 지갑 연결
-                  </Button>
-                </div>
-              ) : myActiveLoans.length === 0 ? (
-                <div className="mt-6 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-border p-8 text-center">
-                  <p className="text-[13.5px] text-muted-foreground">
-                    현재 진행 중인 차입 포지션이 없습니다. 좌측에서 USDC 또는 보유 배출권을 담보로 차입을 실행해 보세요.
-                  </p>
-                </div>
-              ) : (
-                <div className="mt-4 space-y-3">
-                  {myActiveLoans.map((loan) => {
-                    const sym = loan.asset === "EUA" ? "cwEUA" : "cwKAU";
-                    return (
-                      <div key={loan.id} className="rounded-xl border border-border bg-muted/25 p-4 text-[12.5px]">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[12px] font-semibold">
-                            {loan.id} · {loan.direction === "borrow-credit" ? `${sym} 현물 차입` : `${sym} 담보 USDC 차입`}
-                          </span>
-                          <span
-                            className={cn(
-                              "rounded-full px-2 py-0.5 font-mono text-[11px] font-medium",
-                              loan.healthFactor >= 1.25 ? "bg-ok-soft text-ok" : "bg-hold-soft text-hold",
-                            )}
-                          >
-                            HF {loan.healthFactor.toFixed(2)} · LTV {fmtPct(loan.currentLtv)}
-                          </span>
-                        </div>
-                        <div className="mt-2.5 grid grid-cols-2 gap-2 text-[12px]">
-                          <div>
-                            <p className="text-muted-foreground">차입 원금</p>
-                            <p className="font-mono font-semibold">
-                              {loan.direction === "borrow-credit"
-                                ? `${fmtT(loan.borrowedTonnes)} ${sym}`
-                                : `${loan.borrowedUsdc.toLocaleString("ko-KR")} USDC`}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-muted-foreground">예치 담보</p>
-                            <p className="font-mono font-semibold">
-                              {loan.direction === "borrow-credit"
-                                ? `${loan.collateralUsdc.toLocaleString("ko-KR")} USDC`
-                                : `${fmtT(loan.collateralTonnes)} ${sym}`}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-muted-foreground">누적 이자 (연 {(loan.apr * 100).toFixed(1)}%)</p>
-                            <p className="font-mono font-semibold">{loan.accruedInterestUsd.toFixed(2)} USDC</p>
-                          </div>
-                          <div>
-                            <p className="text-muted-foreground">현재 평가 부채</p>
-                            <p className="font-mono font-semibold">{usd(loan.debtValueUsd, 2)}</p>
-                          </div>
-                        </div>
-                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/70 pt-3">
-                          <a
-                            href={explorerTx(loan.openTxSignature)}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-0.5 font-mono text-[11.5px] text-muted-foreground hover:text-wake"
-                          >
-                            차입 거래 <ArrowUpRight className="size-3" />
-                          </a>
-                          <Button
-                            size="sm"
-                            className="h-8 rounded-lg bg-ok text-white hover:bg-ok/90"
-                            disabled={busyAction !== null}
-                            onClick={() =>
-                              void runPreparedFlow(
-                                `repay-${loan.id}`,
-                                "/api/carbon/repay",
-                                { wallet: wallet.address, loanId: loan.id },
-                                `${loan.id} 원리금 상환 및 담보 전액 회수가 온체인 완료되었습니다.`,
-                              )
-                            }
-                          >
-                            {busyAction === `repay-${loan.id}` ? "상환 처리 중…" : "전액 상환 및 담보 회수"}
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Protocol Risk Parameters Note */}
-              <div className="mt-4 rounded-xl border border-border/70 bg-muted/20 p-3 text-[11.5px] text-muted-foreground">
-                <p>
-                  • <strong className="text-foreground">배출권 현물 차입</strong>: 최대 LTV {fmtPct(CREDIT_BORROW_MAX_LTV)} · 청산 {fmtPct(CREDIT_BORROW_LIQ_LTV)} · 연 {(CREDIT_BORROW_APR * 100).toFixed(1)}%
-                </p>
-                <p className="mt-1">
-                  • <strong className="text-foreground">배출권 담보 USDC 차입</strong>: 최대 LTV {fmtPct(USDC_BORROW_MAX_LTV)} · 청산 {fmtPct(USDC_BORROW_LIQ_LTV)} · 연 {(USDC_BORROW_APR * 100).toFixed(1)}%
-                </p>
-              </div>
-            </div>
-          </div>
+        <TabsContent value="borrow" className="mt-6">
+          <CarbonBorrowPanel
+            overview={overview}
+            walletAddress={wallet.address}
+            walletConnected={wallet.connected}
+            shareBalances={balances.shares}
+            myActiveLoans={myActiveLoans}
+            busyAction={busyAction}
+            onLogin={() => wallet.login()}
+            onRunPreparedFlow={runPreparedFlow}
+          />
         </TabsContent>
 
-        {/* ================= TAB 4: ON-CHAIN AUDIT LEDGER ================= */}
-        <TabsContent value="ledger" className="mt-6 space-y-6">
+        <TabsContent value="ledger" className="mt-6">
           <div className="grid gap-6 lg:grid-cols-2">
-            {/* Issuances Ledger */}
             <div className="surface-card overflow-hidden rounded-2xl">
               <div className="border-b border-border px-5 py-3.5">
                 <h3 className="text-[14.5px] font-semibold">발행 기록 ({overview.issuances.length})</h3>
@@ -1320,12 +978,7 @@ export function CarbonDesk() {
                         {item.destination === "treasury" ? "시장 공급 금고" : `지갑 ${truncateAddress(item.recipient)}`} · {item.createdAt.slice(0, 16).replace("T", " ")}
                       </p>
                     </div>
-                    <a
-                      href={explorerTx(item.txSignature)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[11.5px] text-muted-foreground hover:text-wake"
-                    >
+                    <a href={explorerTx(item.txSignature)} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[11.5px] text-muted-foreground hover:text-wake">
                       Explorer <ArrowUpRight className="size-3" />
                     </a>
                   </div>
@@ -1333,7 +986,6 @@ export function CarbonDesk() {
               </div>
             </div>
 
-            {/* Spot Trades & Retirements Ledger */}
             <div className="surface-card overflow-hidden rounded-2xl">
               <div className="border-b border-border px-5 py-3.5">
                 <h3 className="text-[14.5px] font-semibold">
@@ -1357,12 +1009,7 @@ export function CarbonDesk() {
                             {truncateAddress(t.wallet)} · 단가 {usd(t.priceUsd, 2)}/t
                           </p>
                         </div>
-                        <a
-                          href={explorerTx(t.txSignature)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[11.5px] text-muted-foreground hover:text-wake"
-                        >
+                        <a href={explorerTx(t.txSignature)} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[11.5px] text-muted-foreground hover:text-wake">
                           Explorer <ArrowUpRight className="size-3" />
                         </a>
                       </div>
@@ -1375,43 +1022,39 @@ export function CarbonDesk() {
                           </p>
                           <p className="text-[11.5px] text-muted-foreground">{r.purpose}</p>
                         </div>
-                        <a
-                          href={explorerTx(r.txSignature)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[11.5px] text-muted-foreground hover:text-wake"
-                        >
+                        <a href={explorerTx(r.txSignature)} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[11.5px] text-muted-foreground hover:text-wake">
                           Explorer <ArrowUpRight className="size-3" />
                         </a>
                       </div>
                     ))}
-                    {overview.loans.slice(0, 6).map((l) => (
-                      <div key={l.id} className="flex items-center justify-between gap-3 px-5 py-3">
-                        <div>
-                          <p className="font-medium">
-                            {l.status === "repaid" ? "상환 완료" : "차입 진행"} · {l.id} (
-                            {l.direction === "borrow-credit"
-                              ? `${fmtT(l.borrowedTonnes)} ${l.asset === "EUA" ? "cwEUA" : "cwKAU"}`
-                              : `${l.borrowedUsdc.toLocaleString("ko-KR")} USDC`}
-                            )
-                          </p>
-                          <p className="text-[11.5px] text-muted-foreground">
-                            {truncateAddress(l.borrower)} · 담보{" "}
-                            {l.direction === "borrow-credit"
-                              ? `${l.collateralUsdc.toLocaleString("ko-KR")} USDC`
-                              : `${fmtT(l.collateralTonnes)} ${l.asset === "EUA" ? "cwEUA" : "cwKAU"}`}
-                          </p>
+                    {overview.loans.slice(0, 8).map((l) => {
+                      const bCredit = l.direction === "borrow-credit" || l.direction === "share-to-credit";
+                      const uShare = l.direction === "share-to-credit" || l.direction === "share-to-usdc";
+                      return (
+                        <div key={l.id} className="flex items-center justify-between gap-3 px-5 py-3">
+                          <div>
+                            <p className="font-medium">
+                              {l.status === "repaid" ? "상환 완료" : "차입 진행"} · {l.id} (
+                              {bCredit
+                                ? `${fmtT(l.borrowedTonnes)} ${l.asset === "EUA" ? "cwEUA" : "cwKAU"}`
+                                : `${l.borrowedUsdc.toLocaleString("ko-KR")} USDC`}
+                              )
+                            </p>
+                            <p className="text-[11.5px] text-muted-foreground">
+                              {truncateAddress(l.borrower)} · 담보{" "}
+                              {uShare
+                                ? `${fmtT(l.collateralShares ?? 0)} ${l.collateralShareSymbol ?? "SCC"}`
+                                : l.direction === "borrow-credit"
+                                  ? `${l.collateralUsdc.toLocaleString("ko-KR")} USDC`
+                                  : `${fmtT(l.collateralTonnes)} ${l.asset === "EUA" ? "cwEUA" : "cwKAU"}`}
+                            </p>
+                          </div>
+                          <a href={explorerTx(l.repayTxSignature ?? l.openTxSignature)} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[11.5px] text-muted-foreground hover:text-wake">
+                            Explorer <ArrowUpRight className="size-3" />
+                          </a>
                         </div>
-                        <a
-                          href={explorerTx(l.repayTxSignature ?? l.openTxSignature)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex shrink-0 items-center gap-0.5 font-mono text-[11.5px] text-muted-foreground hover:text-wake"
-                        >
-                          Explorer <ArrowUpRight className="size-3" />
-                        </a>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </>
                 )}
               </div>

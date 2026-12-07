@@ -29,5 +29,44 @@
       "initTx": "3amRxEPXcXeP2Urdg4eKg1DBWBoHWXrZJ4u7sNQPUnTqE6KPUkZ6AjEFx2jrUeiSjeyxmNyt6M4JVzUaTFGw49mt",
       "genesisIssuanceTx": "5ZduJXXCUUjHjQqJeN79kQvn8baDmAzm7xDQcHvQUxWMwrqHzRpynoGHrqXSCWqCYfXv3Ckii5GTvhGU4Gexum9N"
     }
-  }
+  },
+  "shareCollaterals": {
+    "sc-connector": {
+      "poolId": "sc-connector",
+      "symbol": "SCC",
+      "name": "SC CONNECTOR 로터세일 증서",
+      "shareMint": "9KszZ5UeCWXktdUgXiwDrySTbptSYgy2SfgBB2AUGAPn",
+      "collateralVault": "nPsZYPTppjwTdrxQrqhqur8zG3DK8EJUsWNpj4U8YKk",
+      "unitPriceUsd": 1,
+      "decimals": 6
+    },
+    "estraden": {
+      "poolId": "estraden",
+      "symbol": "EST",
+      "name": "ESTRADEN 로터세일 증서",
+      "shareMint": "2MBf3KhYu136QFWqFW9Rre42rzDHuFmsA2prHFxQAjED",
+      "collateralVault": "HkAyAHxhPXH6eQhDjGATpG6iUcxwAd2ofH5nsvi5Pdzp",
+      "unitPriceUsd": 1,
+      "decimals": 6
+    },
+    "pyxis-ocean": {
+      "poolId": "pyxis-ocean",
+      "symbol": "PYX",
+      "name": "PYXIS OCEAN 윈드윙 증서",
+      "shareMint": "DUA8mp5bY3JyPLsEYhqeuMqbXN71PJRfhXCm4hFwphpc",
+      "collateralVault": "Hynv6eSEYzQ5VsX3n1Qm4LM4Ynw3fgNJrKi8SGC79ebX",
+      "unitPriceUsd": 1,
+      "decimals": 6
+    },
+    "busan-amp": {
+      "poolId": "busan-amp",
+      "symbol": "BAMP",
+      "name": "HMM NURI · 부산항 AMP 증서",
+      "shareMint": "Edc5gBPbv9s7sAe3iZsPnQLejogvJQKvv6t6A1R58RFN",
+      "collateralVault": "2Tp48yf7bTu5FZzt5ptN1f5huuPAtMVH9NSGSsgLPrSC",
+      "unitPriceUsd": 1,
+      "decimals": 6
+    }
+  },
+  "shareCollateralInitTx": "2JAKwk8m1Z5GNbWJHP4EUwR4WhubzEutQfP9AmzMNkeT5mUVfA7DnDofonTArhgtCw5quPXnpj1JJByeQxn2WQkV"
 }

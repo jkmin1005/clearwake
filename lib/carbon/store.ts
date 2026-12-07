@@ -15,11 +15,13 @@ import type {
   CarbonPriceQuote,
   CarbonVaultBalances,
   MintableReportQuota,
+  SharePoolId,
 } from "@/lib/carbon/types";
 
 const STATE_DIR = process.env.CLEARWAKE_STATE_DIR || "/opt/clearwake/state";
 const KRX_KAU_KRW = 10_200;
 const KRW_PER_USD = 1_400;
+const SHARE_POOL_IDS: SharePoolId[] = ["sc-connector", "estraden", "pyxis-ocean", "busan-amp"];
 
 export function readCarbonConfig(): CarbonConfig {
   const filePath = path.join(process.cwd(), "data/carbon.json");
@@ -99,10 +101,9 @@ export function computeMintableQuotas(ledger: CarbonLedger): MintableReportQuota
 
   const quotas: MintableReportQuota[] = [];
   for (const report of reports) {
-    if (!report.synthesized) continue; // exclude devnet synthetic payout demo report est-202612
+    if (!report.synthesized) continue;
     const pool = pools.find((p) => p.id === report.poolId);
     if (!pool) continue;
-    // Exclude non-ETS route (Sea Zhoushan Brazil-China has 0 EU ETS allowance)
     if (pool.carbonMode === "allowance" && pool.allowanceSavingsT === 0) continue;
 
     const asset: CarbonAsset = pool.carbonMode === "credit" ? "KAU" : "EUA";
@@ -143,7 +144,6 @@ export function computeMintableQuotas(ledger: CarbonLedger): MintableReportQuota
     });
   }
 
-  // Sort eligible verified reports first, newest period first
   quotas.sort((a, b) => {
     if (a.eligible !== b.eligible) return a.eligible ? -1 : 1;
     return b.reportId.localeCompare(a.reportId);
@@ -179,6 +179,7 @@ export async function loadVaultBalances(config: CarbonConfig): Promise<CarbonVau
     kauTotalSupply,
     usdcMarketLiquidity,
     usdcCollateralLocked,
+    ...shareBals
   ] = await Promise.all([
     readTokenBalanceSafe(config.assets.EUA.treasuryVault),
     readTokenBalanceSafe(config.assets.EUA.collateralVault),
@@ -188,7 +189,26 @@ export async function loadVaultBalances(config: CarbonConfig): Promise<CarbonVau
     readMintSupplySafe(config.assets.KAU.mint),
     readTokenBalanceSafe(config.usdcMarketVault),
     readTokenBalanceSafe(config.usdcCollateralVault),
+    ...SHARE_POOL_IDS.map((pid) =>
+      config.shareCollaterals?.[pid]?.collateralVault
+        ? readTokenBalanceSafe(config.shareCollaterals[pid].collateralVault)
+        : Promise.resolve(0),
+    ),
   ]);
+
+  const shareCollateralLocked = {
+    "sc-connector": shareBals[0] ?? 0,
+    estraden: shareBals[1] ?? 0,
+    "pyxis-ocean": shareBals[2] ?? 0,
+    "busan-amp": shareBals[3] ?? 0,
+  } as Record<SharePoolId, number>;
+
+  const totalShareCollateralUsd = round2(
+    SHARE_POOL_IDS.reduce(
+      (sum, pid) => sum + shareCollateralLocked[pid] * (config.shareCollaterals?.[pid]?.unitPriceUsd ?? 1),
+      0,
+    ),
+  );
 
   return {
     euaTreasury,
@@ -199,6 +219,8 @@ export async function loadVaultBalances(config: CarbonConfig): Promise<CarbonVau
     kauTotalSupply,
     usdcMarketLiquidity,
     usdcCollateralLocked,
+    shareCollateralLocked,
+    totalShareCollateralUsd,
   };
 }
 

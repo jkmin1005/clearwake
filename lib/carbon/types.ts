@@ -1,5 +1,6 @@
 export type CarbonAsset = "EUA" | "KAU";
-export type LoanDirection = "borrow-credit" | "borrow-usdc";
+export type SharePoolId = "sc-connector" | "estraden" | "pyxis-ocean" | "busan-amp";
+export type LoanDirection = "borrow-credit" | "borrow-usdc" | "share-to-credit" | "share-to-usdc";
 export type LoanStatus = "active" | "repaid";
 
 export interface CarbonAssetConfig {
@@ -14,6 +15,16 @@ export interface CarbonAssetConfig {
   genesisIssuanceTx: string;
 }
 
+export interface ShareCollateralConfig {
+  poolId: SharePoolId;
+  symbol: string;
+  name: string;
+  shareMint: string;
+  collateralVault: string;
+  unitPriceUsd: number;
+  decimals: number;
+}
+
 export interface CarbonConfig {
   cluster: string;
   authority: string;
@@ -23,6 +34,8 @@ export interface CarbonConfig {
   usdcInitTx: string;
   createdAt: string;
   assets: Record<CarbonAsset, CarbonAssetConfig>;
+  shareCollaterals: Record<SharePoolId, ShareCollateralConfig>;
+  shareCollateralInitTx?: string;
 }
 
 export interface CarbonIssuance {
@@ -68,14 +81,18 @@ export interface CarbonLoan {
   asset: CarbonAsset;
   borrower: string;
   status: LoanStatus;
-  /** For borrow-credit: borrowed cwEUA/cwKAU tonnes. For borrow-usdc: 0 */
+  /** For borrow-credit / share-to-credit: borrowed cwEUA/cwKAU tonnes */
   borrowedTonnes: number;
-  /** For borrow-credit: locked USDC collateral. For borrow-usdc: 0 */
+  /** For borrow-credit: locked USDC collateral */
   collateralUsdc: number;
-  /** For borrow-usdc: borrowed USDC principal. For borrow-credit: 0 */
+  /** For borrow-usdc / share-to-usdc: borrowed USDC principal */
   borrowedUsdc: number;
-  /** For borrow-usdc: locked cwEUA/cwKAU collateral tonnes. For borrow-credit: 0 */
+  /** For borrow-usdc: locked cwEUA/cwKAU collateral tonnes */
   collateralTonnes: number;
+  /** For share-to-credit / share-to-usdc: locked Token-2022 equipment share info */
+  collateralSharePoolId?: SharePoolId;
+  collateralShareSymbol?: string;
+  collateralShares?: number;
   apr: number;
   entryPriceUsd: number;
   openTxSignature: string;
@@ -140,6 +157,8 @@ export interface CarbonVaultBalances {
   kauTotalSupply: number;
   usdcMarketLiquidity: number;
   usdcCollateralLocked: number;
+  shareCollateralLocked: Record<SharePoolId, number>;
+  totalShareCollateralUsd: number;
 }
 
 export interface CarbonOverview {

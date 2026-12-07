@@ -6,10 +6,12 @@ import {
 } from "@solana/web3.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
+  TOKEN_2022_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
   createAssociatedTokenAccountIdempotentInstruction,
   createBurnInstruction,
   createMintToInstruction,
+  createTransferCheckedWithTransferHookInstruction,
   createTransferInstruction,
   getAssociatedTokenAddressSync,
 } from "@solana/spl-token";
@@ -21,10 +23,14 @@ import {
   quoteBorrowCredit,
   quoteBorrowUsdc,
   quoteBuy,
+  quoteShareToCredit,
+  quoteShareToUsdc,
   round2,
   round4,
   toMicro,
   CREDIT_BORROW_APR,
+  SHARE_TO_CREDIT_APR,
+  SHARE_TO_USDC_APR,
   USDC_BORROW_APR,
 } from "@/lib/carbon/math";
 import {
@@ -34,7 +40,7 @@ import {
   readCarbonLedger,
   writeCarbonLedger,
 } from "@/lib/carbon/store";
-import type { CarbonAsset, CarbonLoan, LoanDirection } from "@/lib/carbon/types";
+import type { CarbonAsset, CarbonLoan, LoanDirection, SharePoolId } from "@/lib/carbon/types";
 
 const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 const INTENT_TTL_MS = 5 * 60 * 1000;
@@ -89,6 +95,9 @@ type IntentPayload =
       collateralUsdc: number;
       borrowedUsdc: number;
       collateralTonnes: number;
+      collateralSharePoolId?: SharePoolId;
+      collateralShareSymbol?: string;
+      collateralShares?: number;
       apr: number;
       entryPriceUsd: number;
     }
@@ -353,13 +362,14 @@ export async function prepareRetireCarbonTx(args: {
   return { txBase64, intentToken };
 }
 
-/** 4. Prepare atomic collateralized borrow transaction (both directions!) */
+/** 4. Prepare atomic collateralized borrow transaction (USDC, Carbon Credit, OR Equipment RWA Share collateral!) */
 export async function prepareBorrowTx(args: {
   wallet: string;
   direction: LoanDirection;
   asset: CarbonAsset;
   borrowAmount: number;
   collateralAmount: number;
+  sharePoolId?: SharePoolId;
 }) {
   const owner = new PublicKey(args.wallet);
   const config = readCarbonConfig();
@@ -367,6 +377,7 @@ export async function prepareBorrowTx(args: {
   const prices = await loadCarbonPrices();
   const priceUsd = prices[args.asset].priceUsd;
   const deployer = loadKey("clearwake-deployer.json");
+  const conn = connection();
 
   const creditMint = new PublicKey(assetCfg.mint);
   const usdcMint = new PublicKey(config.usdcMint);
@@ -379,7 +390,7 @@ export async function prepareBorrowTx(args: {
   const userCreditAta = getAssociatedTokenAddressSync(creditMint, owner, false, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID);
 
   const loanId = `LN-${Date.now().toString(36).toUpperCase()}`;
-  const latest = await connection().getLatestBlockhash("confirmed");
+  const latest = await conn.getLatestBlockhash("confirmed");
   const tx = new Transaction({ feePayer: owner, recentBlockhash: latest.blockhash });
 
   if (args.direction === "borrow-credit") {
@@ -430,31 +441,149 @@ export async function prepareBorrowTx(args: {
     return { txBase64, intentToken, loanId, quote };
   }
 
-  // Direction 2: borrow USDC against cwEUA / cwKAU collateral
-  const quote = quoteBorrowUsdc(args.collateralAmount, args.borrowAmount, priceUsd);
+  if (args.direction === "borrow-usdc") {
+    const quote = quoteBorrowUsdc(args.collateralAmount, args.borrowAmount, priceUsd);
+    if (!quote.valid) throw new Error(quote.reason ?? "차입 조건을 확인해 주세요.");
+
+    const collatTonnes = round4(args.collateralAmount);
+    const borrowUsdc = round2(args.borrowAmount);
+    const collatMicro = toMicro(collatTonnes);
+    const borrowMicro = toMicro(borrowUsdc);
+
+    const [usdcVaultBal, userCreditBal] = await Promise.all([
+      getTokenBalanceMicro(usdcMarketVault),
+      getTokenBalanceMicro(userCreditAta),
+    ]);
+    if (usdcVaultBal < borrowMicro) {
+      throw new Error(`유동성 금고 USDC 잔액(${fromMicro(usdcVaultBal).toLocaleString("ko-KR")} USDC)이 부족합니다.`);
+    }
+    if (userCreditBal < collatMicro) {
+      throw new Error(`담보용 ${assetCfg.symbol} 잔액(${fromMicro(userCreditBal).toLocaleString("ko-KR")} t)이 부족합니다.`);
+    }
+
+    tx.add(
+      createAssociatedTokenAccountIdempotentInstruction(owner, userUsdcAta, owner, usdcMint, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID),
+      createTransferInstruction(userCreditAta, creditCollateralVault, owner, collatMicro, [], TOKEN_PROGRAM_ID),
+      createTransferInstruction(usdcMarketVault, userUsdcAta, deployer.publicKey, borrowMicro, [], TOKEN_PROGRAM_ID),
+      memoIx(`CLEARWAKE:BORROW_USDC:${loanId}:${assetCfg.symbol}:${collatTonnes}t:DEBT=${borrowUsdc}USDC`, owner),
+    );
+
+    const messageB64 = tx.serializeMessage().toString("base64");
+    const txBase64 = tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64");
+    const intentToken = signIntent({
+      kind: "borrow",
+      exp: Date.now() + INTENT_TTL_MS,
+      expectedMessageB64: messageB64,
+      requiresDeployerCoSign: true,
+      loanId,
+      direction: "borrow-usdc",
+      wallet: owner.toBase58(),
+      asset: args.asset,
+      borrowedTonnes: 0,
+      collateralUsdc: 0,
+      borrowedUsdc: borrowUsdc,
+      collateralTonnes: collatTonnes,
+      apr: USDC_BORROW_APR,
+      entryPriceUsd: priceUsd,
+    });
+    return { txBase64, intentToken, loanId, quote };
+  }
+
+  // Equipment RWA Share Collateral (Token-2022 with KYC Transfer Hook): share-to-credit OR share-to-usdc
+  const sharePoolId: SharePoolId = args.sharePoolId ?? "sc-connector";
+  const shareCfg = config.shareCollaterals?.[sharePoolId];
+  if (!shareCfg) throw new Error("지원하지 않는 설비 리스 증서 담보입니다.");
+
+  const shareMint = new PublicKey(shareCfg.shareMint);
+  const shareEscrowVault = new PublicKey(shareCfg.collateralVault);
+  const userShareAta = getAssociatedTokenAddressSync(
+    shareMint,
+    owner,
+    false,
+    TOKEN_2022_PROGRAM_ID,
+    ASSOCIATED_TOKEN_PROGRAM_ID,
+  );
+
+  const collatShares = round2(args.collateralAmount);
+  const collatShareMicro = toMicro(collatShares);
+  const userShareBal = await getTokenBalanceMicro(userShareAta);
+  if (userShareBal < collatShareMicro) {
+    throw new Error(
+      `보유 중인 ${shareCfg.symbol} 증서(${fromMicro(userShareBal).toLocaleString("ko-KR")}개)가 부족합니다. 먼저 설비 풀에서 ${shareCfg.symbol} 증서를 매입해 주세요.`,
+    );
+  }
+
+  const shareDepositIx = await createTransferCheckedWithTransferHookInstruction(
+    conn,
+    userShareAta,
+    shareMint,
+    shareEscrowVault,
+    owner,
+    collatShareMicro,
+    6,
+    [],
+    "confirmed",
+    TOKEN_2022_PROGRAM_ID,
+  );
+
+  if (args.direction === "share-to-credit") {
+    const quote = quoteShareToCredit(args.borrowAmount, collatShares, priceUsd, shareCfg.unitPriceUsd);
+    if (!quote.valid) throw new Error(quote.reason ?? "차입 조건을 확인해 주세요.");
+
+    const borrowTonnes = round4(args.borrowAmount);
+    const borrowMicro = toMicro(borrowTonnes);
+    const treasuryBal = await getTokenBalanceMicro(treasuryVault);
+    if (treasuryBal < borrowMicro) {
+      throw new Error(`차입 가능한 ${assetCfg.symbol} 금고 재고(${fromMicro(treasuryBal).toLocaleString("ko-KR")} t)가 부족합니다.`);
+    }
+
+    tx.add(
+      createAssociatedTokenAccountIdempotentInstruction(owner, userCreditAta, owner, creditMint, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID),
+      shareDepositIx,
+      createTransferInstruction(treasuryVault, userCreditAta, deployer.publicKey, borrowMicro, [], TOKEN_PROGRAM_ID),
+      memoIx(`CLEARWAKE:BORROW_SHARE_CREDIT:${loanId}:${shareCfg.symbol}=${collatShares}->${assetCfg.symbol}=${borrowTonnes}t`, owner),
+    );
+
+    const messageB64 = tx.serializeMessage().toString("base64");
+    const txBase64 = tx.serialize({ requireAllSignatures: false, verifySignatures: false }).toString("base64");
+    const intentToken = signIntent({
+      kind: "borrow",
+      exp: Date.now() + INTENT_TTL_MS,
+      expectedMessageB64: messageB64,
+      requiresDeployerCoSign: true,
+      loanId,
+      direction: "share-to-credit",
+      wallet: owner.toBase58(),
+      asset: args.asset,
+      borrowedTonnes: borrowTonnes,
+      collateralUsdc: 0,
+      borrowedUsdc: 0,
+      collateralTonnes: 0,
+      collateralSharePoolId: sharePoolId,
+      collateralShareSymbol: shareCfg.symbol,
+      collateralShares: collatShares,
+      apr: SHARE_TO_CREDIT_APR,
+      entryPriceUsd: priceUsd,
+    });
+    return { txBase64, intentToken, loanId, quote };
+  }
+
+  // share-to-usdc
+  const quote = quoteShareToUsdc(collatShares, args.borrowAmount, shareCfg.unitPriceUsd);
   if (!quote.valid) throw new Error(quote.reason ?? "차입 조건을 확인해 주세요.");
 
-  const collatTonnes = round4(args.collateralAmount);
   const borrowUsdc = round2(args.borrowAmount);
-  const collatMicro = toMicro(collatTonnes);
   const borrowMicro = toMicro(borrowUsdc);
-
-  const [usdcVaultBal, userCreditBal] = await Promise.all([
-    getTokenBalanceMicro(usdcMarketVault),
-    getTokenBalanceMicro(userCreditAta),
-  ]);
+  const usdcVaultBal = await getTokenBalanceMicro(usdcMarketVault);
   if (usdcVaultBal < borrowMicro) {
     throw new Error(`유동성 금고 USDC 잔액(${fromMicro(usdcVaultBal).toLocaleString("ko-KR")} USDC)이 부족합니다.`);
-  }
-  if (userCreditBal < collatMicro) {
-    throw new Error(`담보용 ${assetCfg.symbol} 잔액(${fromMicro(userCreditBal).toLocaleString("ko-KR")} t)이 부족합니다.`);
   }
 
   tx.add(
     createAssociatedTokenAccountIdempotentInstruction(owner, userUsdcAta, owner, usdcMint, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID),
-    createTransferInstruction(userCreditAta, creditCollateralVault, owner, collatMicro, [], TOKEN_PROGRAM_ID),
+    shareDepositIx,
     createTransferInstruction(usdcMarketVault, userUsdcAta, deployer.publicKey, borrowMicro, [], TOKEN_PROGRAM_ID),
-    memoIx(`CLEARWAKE:BORROW_USDC:${loanId}:${assetCfg.symbol}:${collatTonnes}t:DEBT=${borrowUsdc}USDC`, owner),
+    memoIx(`CLEARWAKE:BORROW_SHARE_USDC:${loanId}:${shareCfg.symbol}=${collatShares}->${borrowUsdc}USDC`, owner),
   );
 
   const messageB64 = tx.serializeMessage().toString("base64");
@@ -465,20 +594,23 @@ export async function prepareBorrowTx(args: {
     expectedMessageB64: messageB64,
     requiresDeployerCoSign: true,
     loanId,
-    direction: "borrow-usdc",
+    direction: "share-to-usdc",
     wallet: owner.toBase58(),
     asset: args.asset,
     borrowedTonnes: 0,
     collateralUsdc: 0,
     borrowedUsdc: borrowUsdc,
-    collateralTonnes: collatTonnes,
-    apr: USDC_BORROW_APR,
+    collateralTonnes: 0,
+    collateralSharePoolId: sharePoolId,
+    collateralShareSymbol: shareCfg.symbol,
+    collateralShares: collatShares,
+    apr: SHARE_TO_USDC_APR,
     entryPriceUsd: priceUsd,
   });
   return { txBase64, intentToken, loanId, quote };
 }
 
-/** 5. Prepare atomic repay + full collateral release transaction */
+/** 5. Prepare atomic repay + full collateral release transaction (supports all 4 directions incl. Token-2022 Transfer Hook return) */
 export async function prepareRepayTx(args: { wallet: string; loanId: string }) {
   const owner = new PublicKey(args.wallet);
   const config = readCarbonConfig();
@@ -492,8 +624,10 @@ export async function prepareRepayTx(args: { wallet: string; loanId: string }) {
   const prices = await loadCarbonPrices();
   const priceUsd = prices[loan.asset].priceUsd;
   const deployer = loadKey("clearwake-deployer.json");
+  const conn = connection();
 
-  const principalUsd = loan.direction === "borrow-credit" ? loan.borrowedTonnes * priceUsd : loan.borrowedUsdc;
+  const borrowsCredit = loan.direction === "borrow-credit" || loan.direction === "share-to-credit";
+  const principalUsd = borrowsCredit ? loan.borrowedTonnes * priceUsd : loan.borrowedUsdc;
   const interestUsd = accruedInterestUsd(principalUsd, loan.apr, loan.openedAt);
 
   const creditMint = new PublicKey(assetCfg.mint);
@@ -506,7 +640,7 @@ export async function prepareRepayTx(args: { wallet: string; loanId: string }) {
   const userUsdcAta = getAssociatedTokenAddressSync(usdcMint, owner, false, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID);
   const userCreditAta = getAssociatedTokenAddressSync(creditMint, owner, false, TOKEN_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID);
 
-  const latest = await connection().getLatestBlockhash("confirmed");
+  const latest = await conn.getLatestBlockhash("confirmed");
   const tx = new Transaction({ feePayer: owner, recentBlockhash: latest.blockhash });
 
   if (loan.direction === "borrow-credit") {
@@ -532,7 +666,7 @@ export async function prepareRepayTx(args: { wallet: string; loanId: string }) {
       createTransferInstruction(usdcCollateralVault, userUsdcAta, deployer.publicKey, returnCollatMicro, [], TOKEN_PROGRAM_ID),
       memoIx(`CLEARWAKE:REPAY_CREDIT:${loan.id}:INT=${interestUsd}USDC`, owner),
     );
-  } else {
+  } else if (loan.direction === "borrow-usdc") {
     const repayUsdcTotal = round2(loan.borrowedUsdc + interestUsd);
     const repayUsdcMicro = toMicro(repayUsdcTotal);
     const returnCreditMicro = toMicro(loan.collateralTonnes);
@@ -548,6 +682,70 @@ export async function prepareRepayTx(args: { wallet: string; loanId: string }) {
       createTransferInstruction(creditCollateralVault, userCreditAta, deployer.publicKey, returnCreditMicro, [], TOKEN_PROGRAM_ID),
       memoIx(`CLEARWAKE:REPAY_USDC:${loan.id}:TOTAL=${repayUsdcTotal}USDC`, owner),
     );
+  } else {
+    // share-to-credit OR share-to-usdc: return Token-2022 equipment share through KYC Transfer Hook
+    const sharePoolId = loan.collateralSharePoolId ?? "sc-connector";
+    const shareCfg = config.shareCollaterals?.[sharePoolId];
+    if (!shareCfg) throw new Error("담보 설비 증서 정보를 찾을 수 없습니다.");
+
+    const shareMint = new PublicKey(shareCfg.shareMint);
+    const shareEscrowVault = new PublicKey(shareCfg.collateralVault);
+    const userShareAta = getAssociatedTokenAddressSync(
+      shareMint,
+      owner,
+      false,
+      TOKEN_2022_PROGRAM_ID,
+      ASSOCIATED_TOKEN_PROGRAM_ID,
+    );
+    const returnShareMicro = toMicro(loan.collateralShares ?? 0);
+
+    const shareReturnIx = await createTransferCheckedWithTransferHookInstruction(
+      conn,
+      shareEscrowVault,
+      shareMint,
+      userShareAta,
+      deployer.publicKey,
+      returnShareMicro,
+      6,
+      [],
+      "confirmed",
+      TOKEN_2022_PROGRAM_ID,
+    );
+
+    if (loan.direction === "share-to-credit") {
+      const repayCreditMicro = toMicro(loan.borrowedTonnes);
+      const interestMicro = toMicro(interestUsd);
+      const [userCreditBal, userUsdcBal] = await Promise.all([
+        getTokenBalanceMicro(userCreditAta),
+        getTokenBalanceMicro(userUsdcAta),
+      ]);
+      if (userCreditBal < repayCreditMicro) {
+        throw new Error(`상환할 ${assetCfg.symbol}(${loan.borrowedTonnes} t)이 부족합니다.`);
+      }
+      if (userUsdcBal < interestMicro) {
+        throw new Error(`이자 납부용 USDC(${interestUsd.toFixed(2)} USDC)가 부족합니다.`);
+      }
+      tx.add(
+        createAssociatedTokenAccountIdempotentInstruction(owner, userShareAta, owner, shareMint, TOKEN_2022_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID),
+        createTransferInstruction(userCreditAta, treasuryVault, owner, repayCreditMicro, [], TOKEN_PROGRAM_ID),
+        createTransferInstruction(userUsdcAta, usdcMarketVault, owner, interestMicro, [], TOKEN_PROGRAM_ID),
+        shareReturnIx,
+        memoIx(`CLEARWAKE:REPAY_SHARE_CREDIT:${loan.id}:INT=${interestUsd}USDC`, owner),
+      );
+    } else {
+      const repayUsdcTotal = round2(loan.borrowedUsdc + interestUsd);
+      const repayUsdcMicro = toMicro(repayUsdcTotal);
+      const userUsdcBal = await getTokenBalanceMicro(userUsdcAta);
+      if (userUsdcBal < repayUsdcMicro) {
+        throw new Error(`상환할 원리금(${repayUsdcTotal.toLocaleString("ko-KR")} USDC)이 부족합니다.`);
+      }
+      tx.add(
+        createAssociatedTokenAccountIdempotentInstruction(owner, userShareAta, owner, shareMint, TOKEN_2022_PROGRAM_ID, ASSOCIATED_TOKEN_PROGRAM_ID),
+        createTransferInstruction(userUsdcAta, usdcMarketVault, owner, repayUsdcMicro, [], TOKEN_PROGRAM_ID),
+        shareReturnIx,
+        memoIx(`CLEARWAKE:REPAY_SHARE_USDC:${loan.id}:TOTAL=${repayUsdcTotal}USDC`, owner),
+      );
+    }
   }
 
   const messageB64 = tx.serializeMessage().toString("base64");
@@ -643,6 +841,9 @@ export async function executeCarbonIntent(args: { signedTxBase64: string; intent
       collateralUsdc: intent.collateralUsdc,
       borrowedUsdc: intent.borrowedUsdc,
       collateralTonnes: intent.collateralTonnes,
+      collateralSharePoolId: intent.collateralSharePoolId,
+      collateralShareSymbol: intent.collateralShareSymbol,
+      collateralShares: intent.collateralShares,
       apr: intent.apr,
       entryPriceUsd: intent.entryPriceUsd,
       openTxSignature: signature,
@@ -653,7 +854,6 @@ export async function executeCarbonIntent(args: { signedTxBase64: string; intent
     return { signature, explorer: explorerTx(signature), kind: intent.kind, record: loan };
   }
 
-  // kind === "repay"
   const loan = ledger.loans.find((l) => l.id === intent.loanId);
   if (loan) {
     loan.status = "repaid";
