@@ -36,6 +36,7 @@ import { Input } from "@/components/ui/input";
 
 const links = [
   { href: "/pools", label: "설비 풀" },
+  { href: "/carbon", label: "배출권 마켓", badge: "NEW" },
   { href: "/oracle", label: "감축 검증", badge: "LIVE" },
   { href: "/portfolio", label: "포트폴리오" },
   { href: "/owners", label: "선사" },

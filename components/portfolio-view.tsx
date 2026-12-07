@@ -205,6 +205,23 @@ export function PortfolioView() {
         />
       </div>
 
+
+      <div className="mt-8 surface-card flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
+        <div>
+          <p className="text-[12px] font-mono uppercase tracking-wider text-wake">CARBON CREDIT DESK</p>
+          <h2 className="mt-1 text-[18px] font-semibold">탄소배출권 발행 · 현물 매입 · 담보 차입</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            검증된 감축량으로 cwEUA · cwKAU를 온체인 발행하고, 실시간 경매가 매입·영구 소각·양방향 담보 차입까지 한 번에 실행하세요.
+          </p>
+        </div>
+        <Link
+          href="/carbon"
+          className="inline-flex h-10 items-center rounded-xl bg-wake px-4 text-[13.5px] font-medium text-white hover:bg-wake/90"
+        >
+          배출권 마켓 열기 →
+        </Link>
+      </div>
+
       <h2 className="mt-10 text-[20px] font-medium">온체인 풀 보유 및 상태</h2>
       {loading ? (
         <div className="mt-4 space-y-2.5">{[0, 1, 2].map((i) => (<div key={i} className="h-16 animate-pulse rounded-xl bg-muted/60" />))}</div>
@@ -214,9 +231,9 @@ export function PortfolioView() {
             <thead className="text-[12px] text-muted-foreground">
               <tr>
                 <th className="py-2 font-medium">풀</th>
-                <th className="py-2 font-medium">{wallet.connected ? "내 보유 증서" : "풀에 모인 금액"}</th>
+                <th className="py-2 font-medium">{wallet.connected ? "내 보유 증서" : "누적 예치금"}</th>
                 <th className="py-2 font-medium">월 리스 기준</th>
-                <th className="py-2 font-medium">라벨</th>
+                <th className="py-2 font-medium">권리 구분</th>
                 <th className="py-2 font-medium">감축 검증 ({chains[0] ? "최근 회차" : ""})</th>
                 <th className="py-2 font-medium">온체인</th>
               </tr>
@@ -269,9 +286,9 @@ export function PortfolioView() {
         </div>
       )}
 
-      <h2 className="mt-10 text-[20px] font-medium">테스트망 나눔·전송 기록</h2>
+      <h2 className="mt-10 text-[20px] font-medium">온체인 배분·전송 기록</h2>
       <p className="mt-1 text-[13px] text-muted-foreground">
-        테스트망에서 실행된 나눔 입금, 받기, 증서 보내기 기록입니다.
+        Solana Devnet에서 체결된 분배금 예치, 배분금 수령, KYC 허용 지갑 간 증서 이전 기록입니다.
       </p>
       <ul className="mt-3 divide-y divide-border border-y border-border">
         {cycleEvents.map((ev) => (

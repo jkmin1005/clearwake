@@ -10,6 +10,7 @@ const columns = [
     title: "프로토콜",
     links: [
       { href: "/pools", label: "설비 풀 전체" },
+      { href: "/carbon", label: "탄소배출권 발행·매입·차입" },
       { href: "/pools/busan-amp", label: "부산항 AMP (HMM NURI)" },
       { href: "/oracle", label: "감축 검증" },
       { href: "/portfolio", label: "포트폴리오" },

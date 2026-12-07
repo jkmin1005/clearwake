@@ -69,6 +69,7 @@ export interface ClearwakeWalletState {
   createEmbeddedWallet: () => Promise<string | null>;
   disconnect: () => Promise<void>;
   signAndSend: (tx: Transaction, connection: Connection) => Promise<string>;
+  signPreparedTx: (txBase64: string) => Promise<string>;
 }
 
 export const WalletContext = createContext<ClearwakeWalletState | null>(null);
@@ -172,6 +173,38 @@ export function ClearwakeWalletProvider({ children }: { children: ReactNode }) {
     [activeWallet, signTransaction, signAndSendTransaction],
   );
 
+  const signPreparedTx = useCallback(
+    async (txBase64: string): Promise<string> => {
+      if (!activeWallet) {
+        throw new Error("먼저 Privy 로그인 또는 Solana 지갑을 연결해 주세요.");
+      }
+      const binary = atob(txBase64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      try {
+        const { signedTransaction } = await signTransaction({
+          transaction: bytes,
+          wallet: activeWallet,
+          chain: "solana:devnet",
+        });
+        let out = "";
+        for (let i = 0; i < signedTransaction.length; i += 1) {
+          out += String.fromCharCode(signedTransaction[i]);
+        }
+        return btoa(out);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : "";
+        if (/reject|cancel|denied|declined|user closed/i.test(msg)) {
+          throw new Error("지갑에서 트랜잭션 서명이 취소되었습니다.");
+        }
+        throw err;
+      }
+    },
+    [activeWallet, signTransaction],
+  );
+
   const isEmbedded = activeWallet?.standardWallet.name === "Privy";
   const walletLabel = !activeWallet
     ? ""
@@ -209,6 +242,7 @@ export function ClearwakeWalletProvider({ children }: { children: ReactNode }) {
       createEmbeddedWallet,
       disconnect,
       signAndSend,
+      signPreparedTx,
     }),
     [
       privyReady,
@@ -226,6 +260,7 @@ export function ClearwakeWalletProvider({ children }: { children: ReactNode }) {
       createEmbeddedWallet,
       disconnect,
       signAndSend,
+      signPreparedTx,
     ],
   );
 

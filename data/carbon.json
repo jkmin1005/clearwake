@@ -1,0 +1,33 @@
+{
+  "cluster": "devnet",
+  "authority": "6cC4a5hiaL2w2iWNkC95x59TaZsFowAUqFvNUvQCge4t",
+  "usdcMint": "FRMm23oyrVJVD8P4XLwMP9vwBGxH6xyJSbLG3ZCNkD1p",
+  "usdcMarketVault": "HD1dkHtai22ZfFpVgAMrsFa6vtyybC41ZyMRuxLqje4c",
+  "usdcCollateralVault": "AiuLeHjBH4g4sbSoRTYYDE438Kw374yhv7Ck8Q379oZY",
+  "usdcInitTx": "5Mz1kspAw5n6g7YghLGXEN3oRftnipi65kP9yPJd1QvieMJ41o1iS5VsrCygYwm1XSKt5NFZWC5oMYMV12y93rzc",
+  "createdAt": "2026-12-07T16:02:45.543Z",
+  "assets": {
+    "EUA": {
+      "symbol": "cwEUA",
+      "name": "EU ETS 해양 감축 배출권",
+      "regime": "EU ETS",
+      "decimals": 6,
+      "mint": "C2iBzcUUYDY1uBajmWYXdJJ1co53S4TNrcUK389hBLLD",
+      "treasuryVault": "2NE976ZwhtepGnmVAfNs4XwYgZLeW825Ak3BmyaEXSQC",
+      "collateralVault": "67NqMRu9gUD7PoGb1FbeXC18LTCgS85533Uwrg6d3Ubo",
+      "initTx": "5UQagsmPZbFBmALpyksGYsq1Yrqjzr7W2D259ymksXpdVaCfTzBdt4xVrVK4PgwLSN6ERCJ67Ed8NdjYfegUWYbX",
+      "genesisIssuanceTx": "4G4SQFwuLqFzXyLiN5zUBJyZxyHGC11Q8dzDTfE9ej6xGje9wZ8o25Xdvy9ofDmh2DaksuvVQT8JKVistrPCX1KF"
+    },
+    "KAU": {
+      "symbol": "cwKAU",
+      "name": "K-ETS 부산항 AMP 배출권",
+      "regime": "K-ETS",
+      "decimals": 6,
+      "mint": "Au4DKQrFYTHbkJtDB5WtdS5k5urBh3TPoa4yW4MEB3eh",
+      "treasuryVault": "B17pWs6wXvkyhh8JnfoV4ATLP4WDYA3fdP6e2sRt1ZwH",
+      "collateralVault": "3pM3XiyvnnVK6W466AQSfoLrd2Bhj5gZ7cFES7QBCDgK",
+      "initTx": "3amRxEPXcXeP2Urdg4eKg1DBWBoHWXrZJ4u7sNQPUnTqE6KPUkZ6AjEFx2jrUeiSjeyxmNyt6M4JVzUaTFGw49mt",
+      "genesisIssuanceTx": "5ZduJXXCUUjHjQqJeN79kQvn8baDmAzm7xDQcHvQUxWMwrqHzRpynoGHrqXSCWqCYfXv3Ckii5GTvhGU4Gexum9N"
+    }
+  }
+}

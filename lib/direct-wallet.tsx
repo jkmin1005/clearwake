@@ -80,6 +80,22 @@ export function DirectWalletProvider({ children }: { children: ReactNode }) {
     [address, provider],
   );
 
+  const signPreparedTx = useCallback(
+    async (txBase64: string) => {
+      if (!provider || !address) throw new Error("먼저 지갑을 연결해 주세요.");
+      const binary = atob(txBase64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+      const tx = Transaction.from(bytes);
+      const signed = await provider.signTransaction(tx);
+      const outBytes = signed.serialize({ requireAllSignatures: false, verifySignatures: false });
+      let out = "";
+      for (let i = 0; i < outBytes.length; i += 1) out += String.fromCharCode(outBytes[i]);
+      return btoa(out);
+    },
+    [address, provider],
+  );
+
   const value = useMemo<ClearwakeWalletState>(
     () => ({
       ready: true,
@@ -103,8 +119,9 @@ export function DirectWalletProvider({ children }: { children: ReactNode }) {
       createEmbeddedWallet: async () => null,
       disconnect,
       signAndSend,
+      signPreparedTx,
     }),
-    [address, label, wallets, connectNamed, disconnect, signAndSend],
+    [address, label, wallets, connectNamed, disconnect, signAndSend, signPreparedTx],
   );
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
