@@ -57,3 +57,23 @@ clearwake-program.json
 devnet-deploy.json
 cycle-a.json
 cycle-b.json
+
+# --- 제출용 추가: 키·지갑·서버 상태는 절대 올리지 않습니다 ---
+wallet/
+wallets/
+secrets/
+state/
+carbon-ledger.json
+*-keypair.json
+*.keypair
+id.json
+*.pem
+*.p12
+.env
+.env.*
+!.env.example
+.vercel
+*.bundle
+*.log
+.idea/
+.vscode/

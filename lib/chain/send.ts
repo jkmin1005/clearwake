@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { Connection, Keypair, Transaction, type TransactionInstruction } from "@solana/web3.js";
 
 export const RPC = process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com";
-export const SECRETS = process.env.CLEARWAKE_SECRETS_DIR ?? "/cursor/stores/bot/clearwake/secrets";
+export const SECRETS = process.env.CLEARWAKE_SECRETS_DIR ?? "./secrets";
 
 const KEY_ENV: Record<string, string> = {
   "clearwake-deployer.json": "CLEARWAKE_DEPLOYER",

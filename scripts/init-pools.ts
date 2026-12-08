@@ -33,7 +33,7 @@ import {
 import type { ChainFile, ChainPool } from "../lib/chain/types";
 
 const RPC = process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com";
-const SECRETS = process.env.CLEARWAKE_SECRETS_DIR ?? "/cursor/stores/bot/clearwake/secrets";
+const SECRETS = process.env.CLEARWAKE_SECRETS_DIR ?? "./secrets";
 const USDC = new PublicKey("FRMm23oyrVJVD8P4XLwMP9vwBGxH6xyJSbLG3ZCNkD1p");
 
 type Plan = {

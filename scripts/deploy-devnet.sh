@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 export PATH="${HOME}/.local/share/solana/install/active_release/bin:${HOME}/.local/bin:${PATH}"
-SECRETS="${CLEARWAKE_SECRETS_DIR:-/cursor/stores/bot/clearwake/secrets}"
+SECRETS="${CLEARWAKE_SECRETS_DIR:-./secrets}"
 KEY="${SECRETS}/clearwake-deployer.json"
 PROG="${SECRETS}/clearwake-program.json"
 URL="${SOLANA_RPC_URL:-https://api.devnet.solana.com}"

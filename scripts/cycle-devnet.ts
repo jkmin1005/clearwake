@@ -28,7 +28,7 @@ import {
 import { median } from "../lib/oracle";
 
 const RPC = process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com";
-const SECRETS = process.env.CLEARWAKE_SECRETS_DIR ?? "/cursor/stores/bot/clearwake/secrets";
+const SECRETS = process.env.CLEARWAKE_SECRETS_DIR ?? "./secrets";
 const EUA = 83.01;
 
 function loadKey(name: string) {
