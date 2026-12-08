@@ -1,72 +1,155 @@
-# Clearwake
+# Clearwake (클리어웨이크)
 
-부산 선사에 리스한 CO2 감축 설비의 리스료를 풀 토큰으로 나눕니다. 검증된 감축은 배출권 절감 배분 또는 조건부 탄소크레딧 중 하나만 엽니다. 투자자는 배출권을 보유하지 않습니다.
+**배의 탄소 감축 설비 리스료를, 누구나 작은 단위로 나눠 받을 수 있게 만든 증권형 토큰 서비스입니다.**
 
-부산 블록체인 해커톤 2026, Busan RWA.
+부산 블록체인 해커톤 2026 · RWA(실물자산) 트랙 출품작입니다.
 
-## 지금 살아있는 것
+- 데모 사이트: https://clearwake-omega.vercel.app
+- 네트워크: 솔라나 **devnet**(시험용 네트워크). 결제에 쓰는 USDC도 시험용 코인이며 실제 돈이 아닙니다.
 
-- EU ETS 경매가. 서버가 [CarbonPrice.co.uk `/api/v1/latest`](https://carbonprice.co.uk/api/v1/latest)와 [월별 CSV](https://carbonprice.co.uk/data/eu-carbon-price-monthly.csv)를 읽습니다. 화면 출처는 `CarbonPrice.co.uk (EEX 경매 결과)`이고, 받은 시각을 같이 보여 줍니다. 2025년 상쇄분 추정 톤수에 이 단가를 곱합니다.
-- Pyth devnet USDC/USD. 계좌 [`Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX`](https://explorer.solana.com/address/Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX?cluster=devnet)를 devnet RPC로 읽습니다. 가격, conf, 게시 시각을 매수 칸의 USDC 달러 가치에 씁니다.
-- EMSA THETIS-MRV 2025 공개 보고서 v101(2026-11-30). 12MB xlsx는 저장소에 넣지 않습니다. `scripts/build-thetis.ts`가 필요한 열만 `data/thetis/2025-v101-derived.json`으로 만듭니다. SEA ZHOUSHAN(IMO 9844112)은 전체·부분 시트 모두에 없으므로 `EU MRV 대상 아님 (EU 기항 없음)`입니다. 로터세일 문구도 파일에 없습니다. 비교 표는 총 CO₂가 0보다 큰 벌크선·유조선 가운데 선종 중앙값에 가까운 배이고, 같은 크기라는 뜻이 아닙니다.
+---
 
-## 키가 있어야 사는 것
+## 1. Clearwake가 하는 일
 
-`.env.example`을 `.env.local`로 복사합니다.
+선박에 로터세일·윈드윙 같은 연료 절감 설비를 달고, 선사가 그 설비를 **리스**(빌려 쓰기)로 쓰면 매달 리스료가 나옵니다. Clearwake는 이 **리스료를 받을 권리**를 증서(토큰)로 쪼개 투자자에게 나눕니다.
 
-- `GFW_API_TOKEN`: [Global Fishing Watch](https://globalfishingwatch.org/our-apis/) 토큰. 있으면 IMO 9844112의 신원과 최근 항만 기항을 이벤트 API로 읽습니다. 화면 출처는 `Global Fishing Watch (CC BY-NC 4.0)`입니다. 토큰은 서버 환경 변수에만 두고 저장소에 넣지 않습니다. 없으면 `샘플 데이터`입니다.
+1. 설비마다 풀(모집 단위)을 하나씩 엽니다. 투자자는 USDC를 내고 증서를 받습니다.
+2. 배의 연료·배출량 보고(MRV)를 여러 곳에서 받아 **검증**합니다. 검증이 끝나야 그 달 나눔이 열립니다. 보고가 보류되거나 값이 이상하면 나눔이 열리지 않습니다.
+3. 검증이 끝나면 매달 리스료에 그달 배출권 절감분을 더해, 증서 보유 비율대로 나눕니다.
+4. 증서는 **본인 확인을 마친 지갑끼리만** 옮길 수 있습니다. 모든 배분·전송은 블록체인에 기록됩니다.
 
-## 아직 샘플인 것
+투자자는 배출권 자체를 갖는 것이 아니라, 리스료와 절감분을 나눠 받을 권리를 갖습니다.
 
-배 이름, IMO, 2025년 연료·총 CO₂·지침 보고분은 EMSA THETIS-MRV입니다. 절감 톤수는 그 배출량에 공개된 감축률을 되돌리고, 2025년 상쇄 의무 70%를 곱한 추정치입니다. 연 리스료는 2026-12-01 3개월 유리보 2.783%에 공개된 상위 선사 가산금리 구간(1.00–1.50%포인트)의 한가운데 1.25%포인트를 더한 4.03%입니다. 모집액은 설치비가 공개된 배만 채웁니다. 증서 1개는 장부 단위로 1달러이며 시장 가격이 아닙니다. 매수 수수료 0.30%는 공개된 운용보수·거래 수수료 구간 안의 설계값입니다. 서명된 리스 계약은 없습니다. SEA ZHOUSHAN의 공개 범위는 2,550–3,400 tCO2이고 EU 절감액은 0입니다.
+현재 풀은 네 개입니다.
 
-K-ETS 시세는 붙이지 않습니다. 부산 연안 풀은 절감 배분 틀로만 남아 있고, KAU 가격이나 샘플 가격은 보여 주지 않습니다. 신원 확인 없이 서버에서 다시 실을 수 있는 일별 KAU 시세는 찾지 못했습니다.
+| 풀 | 설비 | 증서 기호 |
+|---|---|---|
+| SC CONNECTOR (로로선) | 로터세일 | SCC |
+| ESTRADEN (로로선) | 로터세일 | EST |
+| PYXIS OCEAN (벌크선) | 윈드윙 | PYX |
+| HMM NURI · 부산항 AMP | 육상전원공급(AMP) | BAMP |
 
-## 프로그램
+---
 
-같은 프로그램 안에 세 척의 풀이 있습니다. 시험용 달러 코인은 하나이고, 배마다 증서가 따로 있습니다. 증서는 데모 본인 확인을 마친 지갑끼리만 옮길 수 있습니다. 연 리스료 4.03%를 12로 나눈 금액에 그달 배출권 절감분을 더해 나눕니다. 감축 확인이 보류면 나눔은 열리지 않습니다.
+## 2. devnet 주소
 
-- 프로그램 [`HfRKCQY9caGewSijtktQtxYUefDWXUMkYx9ExAnGCE9w`](https://explorer.solana.com/address/HfRKCQY9caGewSijtktQtxYUefDWXUMkYx9ExAnGCE9w?cluster=devnet)
-- 시험용 달러 코인 [`FRMm23oyrVJVD8P4XLwMP9vwBGxH6xyJSbLG3ZCNkD1p`](https://explorer.solana.com/address/FRMm23oyrVJVD8P4XLwMP9vwBGxH6xyJSbLG3ZCNkD1p?cluster=devnet)
-- SC CONNECTOR 풀 [`6tD1q53aicHUeGAyFJcMZYA7NPcFnAgLDomGNw6MtFEp`](https://explorer.solana.com/address/6tD1q53aicHUeGAyFJcMZYA7NPcFnAgLDomGNw6MtFEp?cluster=devnet), 증서 [`9KszZ5UeCWXktdUgXiwDrySTbptSYgy2SfgBB2AUGAPn`](https://explorer.solana.com/address/9KszZ5UeCWXktdUgXiwDrySTbptSYgy2SfgBB2AUGAPn?cluster=devnet)
-- ESTRADEN 풀 [`etGDicHR54Kwx8mHPHe7N3M8rMYMxKNK3Rj18qTjdNs`](https://explorer.solana.com/address/etGDicHR54Kwx8mHPHe7N3M8rMYMxKNK3Rj18qTjdNs?cluster=devnet), 증서 [`2MBf3KhYu136QFWqFW9Rre42rzDHuFmsA2prHFxQAjED`](https://explorer.solana.com/address/2MBf3KhYu136QFWqFW9Rre42rzDHuFmsA2prHFxQAjED?cluster=devnet)
-- PYXIS OCEAN 풀 [`77Nkjc92gd4guv3PAL9wqxqnJ5j6nTc3aWnf7NV6m1Y5`](https://explorer.solana.com/address/77Nkjc92gd4guv3PAL9wqxqnJ5j6nTc3aWnf7NV6m1Y5?cluster=devnet), 증서 [`DUA8mp5bY3JyPLsEYhqeuMqbXN71PJRfhXCm4hFwphpc`](https://explorer.solana.com/address/DUA8mp5bY3JyPLsEYhqeuMqbXN71PJRfhXCm4hFwphpc?cluster=devnet)
+| 이름 | 주소 |
+|---|---|
+| Clearwake 프로그램 | `HfRKCQY9caGewSijtktQtxYUefDWXUMkYx9ExAnGCE9w` |
+| 시험용 USDC | `FRMm23oyrVJVD8P4XLwMP9vwBGxH6xyJSbLG3ZCNkD1p` |
 
-집계 규칙은 `programs/clearwake-math`에 있고 `cargo test`로 검사합니다. 배포 키와 계산에 쓰는 키는 저장소 밖입니다. `scripts/deploy-devnet.sh`가 프로그램을 올리고, `npx tsx scripts/init-pools.ts`가 세 풀을 엽니다.
+탐색기에서 바로 볼 수 있습니다.
+- [프로그램](https://explorer.solana.com/address/HfRKCQY9caGewSijtktQtxYUefDWXUMkYx9ExAnGCE9w?cluster=devnet)
+- [시험용 USDC](https://explorer.solana.com/address/FRMm23oyrVJVD8P4XLwMP9vwBGxH6xyJSbLG3ZCNkD1p?cluster=devnet)
 
-투자 버튼은 팬텀 또는 솔플레어로 테스트용 네트워크에 서명합니다. `데모 본인 확인 후 시험용 달러 코인 받기`가 지갑을 허용하고 시험용 코인을 넣습니다. `틀린 값 넣어 보기`와 `원래 값으로`는 그 배의 보고를 바꿉니다. 에스트라덴의 12월 보고는 공개된 1,014톤으로 맞춰 확인이 끝나고, 그 배에서 나눔을 받아 볼 수 있습니다.
+풀별 주소와 증서 주소는 `data/chain.json`, 배출권 마켓 주소는 `data/carbon.json`에 있습니다.
 
-원본 xlsx를 다시 요약하려면:
+---
 
-```bash
-npx tsx scripts/build-thetis.ts "/path/to/EU MRV Publication of information.xlsx"
+## 3. 저장소 구성
+
+```
+app/            화면(페이지)과 서버 API
+  api/chain/      풀 투자·시험용 코인 받기·보고값 바꿔 보기
+  api/carbon/     배출권 마켓(확장 기능) API
+components/     화면 부품
+lib/            계산, 데이터 읽기, 블록체인 연결
+  carbon/         배출권 마켓 계산·장부·거래 만들기
+  chain/          프로그램 호출, 서명, 전송
+  mrv/ market/    배출량 검증 데이터와 시장 가격 읽기
+programs/       솔라나 프로그램(Rust)
+  clearwake/        풀·투자·배분 본체
+  clearwake-math/   배분 계산 규칙(테스트 포함)
+  kyc-hook/         본인 확인한 지갑끼리만 전송되게 하는 장치
+  mrv-oracle/ equipment-pool/
+scripts/        devnet 초기 설정·배포·점검 스크립트
+data/           풀 주소, 배출량 데이터, 배출권 마켓 설정
+docs/           데이터 출처와 가정 메모
 ```
 
-파서는 `data/thetis`의 csv와 xlsx도 읽습니다. 헤더는 EMSA 공개 파일의 `IMO Number`, `Total CO₂ emissions`, `Directive 2003/87/EC` 열을 찾습니다.
+---
 
-## 실행
+## 4. 실행 방법
+
+필요한 것: Node.js 20 이상. (Rust 프로그램을 직접 시험하려면 Rust도 필요합니다.)
 
 ```bash
 npm install
-npm test
-npm run dev -- --port 4317
+npm run build        # 비밀 값 없이 빌드됩니다
+npm run dev          # http://localhost:3000
+npm test             # 계산 규칙 테스트
 ```
 
-Vercel 빌드는 `next build`만 실행합니다. Rust나 Anchor는 돌리지 않습니다.
+- 환경 변수는 모두 선택입니다. `.env.example`을 `.env.local`로 복사해 필요한 것만 채우세요.
+- `GFW_API_TOKEN`이 없으면 선박 항만 기항 칸만 "샘플 데이터"로 표시됩니다.
+- **투자·시험용 코인 받기·배출권 마켓 거래**는 서버가 devnet 키로 서명해 주어야 해서, 키 파일이 있어야 동작합니다. 키는 저장소에 없습니다. 직접 devnet에 새로 올리려면 `scripts/deploy-devnet.sh`, `scripts/init-pools.ts` 순서로 실행하고, 키는 `./secrets/`(저장소에서 제외됨)에 둡니다.
+- 지갑은 팬텀 같은 솔라나 지갑, 또는 Privy 로그인(내장 지갑)을 쓸 수 있습니다.
 
-서버 환경 변수는 이름만 적습니다. 값은 저장소에 넣지 않습니다.
+---
 
-- `GFW_API_TOKEN`
-- `SOLANA_RPC_URL`
-- `CLEARWAKE_SECRETS_DIR`
-- `CLEARWAKE_DEPLOYER`
-- `CLEARWAKE_PUBLISHER_0`
-- `CLEARWAKE_PUBLISHER_1`
-- `CLEARWAKE_PUBLISHER_2`
-- `CLEARWAKE_PUBLISHER_3`
+## 5. 최근 수정·추가 (2026-12-07 ~ 12-08)
 
-`CLEARWAKE_DEPLOYER`는 모의 USDC 민트 권한 키이고, Solana JSON 배열입니다. `CLEARWAKE_PUBLISHER_0`부터 `CLEARWAKE_PUBLISHER_3`도 같은 형식입니다. 변수가 있으면 그 값을 쓰고, 없으면 `CLEARWAKE_SECRETS_DIR` 안의 키 파일을 읽습니다. 테스트 USDC, 이상값, 초기화 경로가 이 키를 씁니다. `GFW_API_TOKEN`이 없어도 빌드되고, 선박 칸만 샘플로 남습니다.
+### 추가: 배출권 마켓 — 확장 기능(시제품)
 
-## 테스트
+> **핵심 투자 흐름(풀 투자·배분)과 별개로 붙인 확장 기능입니다.** 아직 시제품이고, 아래 "알려진 한계"를 꼭 함께 읽어 주세요. 화면 메뉴는 "배출권 마켓"(`/carbon`)입니다.
 
-`npm test`는 Vitest와 `programs/clearwake-math`의 `cargo test`를 같이 돌립니다.
+- **배출권 발행**: 검증이 끝난 감축량만큼 `cwEUA`(EU 배출권형), `cwKAU`(K-ETS 배출권형) 토큰을 발행합니다. 검증된 양을 넘겨 발행할 수 없게 한도를 계산합니다.
+- **현물 매입**: USDC로 배출권 토큰을 삽니다. 수수료는 0.25%입니다(가정).
+- **영구 소각(상쇄)**: 가진 배출권 토큰을 되돌릴 수 없게 소각하고, 수혜자와 목적을 기록으로 남깁니다.
+- **담보 차입**: 아래 세 가지 방식으로 빌리고 갚을 수 있습니다.
+  - USDC를 맡기고 배출권 토큰을 빌리기
+  - 배출권 토큰을 맡기고 USDC를 빌리기
+  - 설비 증서를 맡기고 배출권 토큰 또는 USDC를 빌리기 (아래 항목)
+- **가격**: `cwEUA`는 EU 배출권 경매가(공개 데이터)에 ECB 환율을 곱해 구합니다. `cwKAU`는 원화 단가를 가정해 두고 ECB 원/달러 환율로 바꿉니다. 환율을 못 받으면 고정 기준값 1,312.32원을 씁니다.
+
+### 추가: 설비 증서를 담보로 쓰기 (Token-2022)
+
+SCC · EST · PYX · BAMP 증서를 담보로 맡기고 빌릴 수 있습니다. 증서는 전송 제한(본인 확인한 지갑만)이 걸린 Token-2022 토큰이어서, 담보 금고로 옮길 때도 같은 확인을 거칩니다. 담보 가치는 증서 1개당 1달러로 계산합니다.
+
+### 수정
+
+- **부산항 AMP(BAMP) 담보 금고 분리**: BAMP 담보를 다른 배출권 담보와 섞이지 않는 별도 금고로 옮겼습니다(`scripts/isolate-bamp-vault.ts`).
+- **환율 실시간 연결**: 원/달러 환율을 ECB 공개 환율에서 받아 `cwKAU` 달러 환산에 씁니다.
+- **가정값·보관 방식 안내 추가**: 배출권 마켓 화면 하단에 "어떤 값이 실제 데이터이고 어떤 값이 가정인지", "담보를 누가 보관하는지"를 적어 두었습니다.
+- **문구 정리**: 화면 문구를 쉬운 말로 다듬었습니다. 포트폴리오 화면의 "온체인 배분·전송 기록", "누적 예치금", "권리 구분" 같은 표현이 대표적입니다.
+- **배출량 검증 데이터 갱신**: `data/mrv/synthesized.json`을 12월 7일에 다시 만들었습니다. (이 파일은 **데모용** 합성 데이터입니다.)
+
+---
+
+## 6. 가정한 값과 데모용 데이터
+
+근거가 되는 공개 자료나 확정 계약이 없어 **가정**으로 둔 값입니다. 실제 시장 조건이 아닙니다.
+
+| 항목 | 값 | 표시 |
+|---|---|---|
+| `cwKAU` 원화 단가 | 10,200원 (KRX 무료 실시간 시세를 구하지 못해 고정) | 가정 |
+| 환율 폴백 | 1,312.32원/달러 (환율 응답이 없을 때만) | 가정 |
+| 배출권 현물 매입 수수료 | 0.25% | 가정 |
+| 설비 증서 담보 가치 | 1개당 1달러 (발행 액면가이며 시장가 아님) | 가정 |
+| 차입 금리 | 연 4.5% · 4.8% · 5.8% · 6.2% (방식별로 다름) | 가정 |
+| 최대 담보인정비율(LTV) | 60% · 65% · 70% (방식별로 다름) | 가정 |
+| 청산 기준 | 80% · 82% · 85% (방식별로 다름) | 가정 |
+
+방식별 정확한 값은 `lib/carbon/math.ts`에 있습니다.
+
+그 밖에 `docs/data-and-assumptions.md`에 풀 쪽 가정(연 리스료 4.03%, 모집액, 매수 수수료 0.30% 등)과 근거가 정리되어 있습니다. 서명된 실제 리스 계약은 없습니다.
+
+**데모용 데이터**: 배출량 검증(MRV) 데이터 중 `data/mrv/synthesized.json`은 공개 보고서·항만 기항·기상 자료를 바탕으로 **합성한 데모용 데이터**입니다. 실제 선사가 보낸 측정값이 아닙니다.
+
+---
+
+## 7. 알려진 한계 (솔직하게)
+
+- 배출권 마켓의 **대출 장부는 서버 파일**(`carbon-ledger.json`)입니다. 블록체인에는 거래·담보 이동만 남고, 대출 잔액과 이자는 서버가 계산합니다. 이 파일은 저장소에 포함하지 않습니다.
+- **자동 청산 기능이 없습니다.** 담보인정비율과 건전성 지표는 화면에 보여 주기만 하고, 기준을 넘어도 담보를 팔아 정리하는 코드는 없습니다.
+- 담보 금고(에스크로)는 **프로그램이 아니라 운영자 지갑이 소유**합니다. 운영자가 공동 서명해야 담보가 움직입니다. 프로그램이 직접 보관하는 구조로 바꾸는 것은 앞으로의 일입니다.
+- 본인 확인은 **데모용**입니다. 실제 본인 확인 기관과 연결되어 있지 않습니다.
+- 결제에 쓰는 USDC는 시험용 코인이며, 실제 돈이 오가지 않습니다.
+- 서명된 리스 계약, 법률 검토, 투자자 보호 장치는 아직 없습니다. 해커톤 시연용 시제품입니다.
+
+---
+
+## 8. 보안
+
+- 개인 키, 지갑 비밀 파일, `.env` 파일은 저장소에 없고 `.gitignore`로 막혀 있습니다.
+- 서명이 필요한 서버 API는 서버 쪽 키가 있어야 동작합니다. 키 값은 환경 변수나 `./secrets/`에만 둡니다.
