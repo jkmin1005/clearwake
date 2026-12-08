@@ -17,7 +17,7 @@ import {
 
 const EU_LATEST = "https://carbonprice.co.uk/api/v1/latest";
 const EU_MONTHLY = "https://carbonprice.co.uk/data/eu-carbon-price-monthly.csv";
-const FX_LATEST = "https://api.frankfurter.dev/v1/latest?from=EUR&to=USD";
+const FX_LATEST = "https://api.frankfurter.dev/v1/latest?from=EUR&to=USD,KRW";
 const PYTH_RPC = process.env.SOLANA_RPC_URL ?? "https://api.devnet.solana.com";
 
 const memory = new Map<string, { at: number; value: unknown }>();
@@ -84,18 +84,26 @@ async function loadFx(fetchedAt: string): Promise<FxQuote> {
   try {
     const res = await fetch(FX_LATEST, { cache: "no-store" });
     if (!res.ok) return fallbackFx(fetchedAt, `ECB 환율 응답 ${res.status}, 기준값 사용`);
-    const body = (await res.json()) as { date?: string; rates?: { USD?: number } };
+    const body = (await res.json()) as { date?: string; rates?: { USD?: number; KRW?: number } };
     const rate = body.rates?.USD;
+    const krw = body.rates?.KRW;
     if (typeof rate !== "number" || !Number.isFinite(rate) || rate <= 0) {
       return fallbackFx(fetchedAt, "응답에 USD 환율이 없어 기준값 사용");
     }
+    const eurKrw = typeof krw === "number" && Number.isFinite(krw) && krw > 0 ? round2(krw) : null;
+    const usdKrw = eurKrw !== null ? round2(eurKrw / rate) : null;
     return {
       status: "live",
       sourceLabel: FX_SOURCE_LABEL,
       fetchedAt,
       date: body.date ?? EUR_USD_AS_OF,
       eurUsd: rate,
-      detail: `${body.date ?? EUR_USD_AS_OF} ECB 고시 EUR/USD`,
+      eurKrw,
+      usdKrw,
+      detail:
+        usdKrw !== null
+          ? `${body.date ?? EUR_USD_AS_OF} ECB 고시 EUR/USD ${rate.toFixed(4)} · USD/KRW ₩${usdKrw.toLocaleString("ko-KR")}`
+          : `${body.date ?? EUR_USD_AS_OF} ECB 고시 EUR/USD`,
     };
   } catch {
     return fallbackFx(fetchedAt, `${EUR_USD_AS_OF} ECB 기준환율 폴백`);
@@ -109,6 +117,8 @@ function fallbackFx(fetchedAt: string, detail: string): FxQuote {
     fetchedAt,
     date: EUR_USD_AS_OF,
     eurUsd: EUR_USD,
+    eurKrw: null,
+    usdKrw: null,
     detail,
   };
 }

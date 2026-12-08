@@ -120,6 +120,8 @@ export interface CarbonPriceQuote {
   nativePrice: string;
   sourceLabel: string;
   asOf: string;
+  isAssumption: boolean;
+  fxDetail?: string;
 }
 
 export interface MintableReportQuota {

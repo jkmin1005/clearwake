@@ -1,6 +1,6 @@
 {
   "version": "mrv-synth-v2",
-  "generatedAt": "2026-12-03T10:30:03.887Z",
+  "generatedAt": "2026-12-07T04:16:15.122Z",
   "sources": {
     "thetis": "EMSA THETIS-MRV 2025 공개 보고서 (v101, 2026-11-30)",
     "gfw": "Global Fishing Watch v3 Port Visits Events (CC BY-NC 4.0)",
@@ -1787,21 +1787,21 @@
       "mode": "wind",
       "phaseIn": 1,
       "targetUnitLabel": "EU ETS 상쇄분 감축 (100% 의무)",
-      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(249회, 64,018 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 5.7 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(250회, 64,088 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 5.7 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
       "telemetry": {
-        "visitCount": 249,
-        "seaDaysObserved": 178.1,
-        "seaDaysNormalized": 178.1,
+        "visitCount": 250,
+        "seaDaysObserved": 178.3,
+        "seaDaysNormalized": 178.3,
         "aisCoverageMonths": 11,
-        "totalNmObserved": 64018,
-        "etsWeightedNmObserved": 63396,
+        "totalNmObserved": 64088,
+        "etsWeightedNmObserved": 63431,
         "aisEtsShare": 0.99,
         "thetisEtsShare": 1,
         "avgSpeedKn": 15,
         "meanWindMs": 5.7,
         "observedCf": 3.186,
         "intraEeaLegs": 237,
-        "extraEeaLegs": 10,
+        "extraEeaLegs": 11,
         "nonEeaLegs": 0,
         "primaryBasins": [
           "티레니아해 (41.2°N, 10.6°E)",
@@ -1842,7 +1842,7 @@
           "lon": 1,
           "port": "GBR 항만",
           "flag": "GBR",
-          "calls": 4
+          "calls": 5
         },
         {
           "lat": 40.93,
@@ -2118,6 +2118,13 @@
           "toLat": 51.34,
           "toLon": 2.61,
           "etsWeight": 1
+        },
+        {
+          "fromLat": 51.34,
+          "fromLon": 2.61,
+          "toLat": 51.51,
+          "toLon": 1,
+          "etsWeight": 0.5
         }
       ],
       "publishers": [
@@ -2127,31 +2134,31 @@
           "sourceLabel": "EMSA THETIS-MRV 2025 + IMO MEPC.364",
           "formula": "THETIS 2025 연료 × 2026 GFW 항차배율(1.11×) × 0.061/(1-0.061) × C_F(3.186) × EU비중(100.0%) × 100%",
           "inputsSummary": "THETIS 2025 연료 6,999.86 t · C_F=3.186 · NAPA 항로 확인 6.1%",
-          "value": 1607.1
+          "value": 1608
         },
         {
           "publisher": "ais",
           "methodTitle": "GFW AIS 항차·Admiralty 역산",
           "sourceLabel": "Global Fishing Watch v3 Port Visits",
           "formula": "Σ[MCR(11,880kW)·0.85·(v/16.8)^2.75·SFOC] × 0.061/(1-0.061) × AIS EU비중(99.0%) × 100%",
-          "inputsSummary": "GFW 기항 249회 · 항차 247건 · 64,018 nm · 178.1d",
-          "value": 1341.1
+          "inputsSummary": "GFW 기항 250회 · 항차 248건 · 64,088 nm · 178.3d",
+          "value": 1341.7
         },
         {
           "publisher": "verifier",
           "methodTitle": "ERA5 해양 풍력 공력 역산",
           "sourceLabel": "Open-Meteo ERA5 Reanalysis + IMO MEPC.1/Circ.896",
           "formula": "Σ[ERA5 일별 풍속·풍향 → MEPC.1/Circ.896(560kW @ 7.45m/s) / η_D(0.62) × 0.185kg/kWh] × C_F(3.186) × 100%",
-          "inputsSummary": "Norsepower 18m×3m 로터세일 2기 · ERA5 항로 평균풍속 5.69 m/s · 4,274h 일별 적분",
-          "value": 1381.3
+          "inputsSummary": "Norsepower 18m×3m 로터세일 2기 · ERA5 항로 평균풍속 5.69 m/s · 4,279h 일별 적분",
+          "value": 1383.3
         },
         {
           "publisher": "shipdata",
           "methodTitle": "동종 선대 벤치마크·CII 잔차",
           "sourceLabel": "EMSA THETIS-MRV 2025 Peer Distribution",
-          "formula": "GFW 적용거리(63,396 nm) × 동종선 원단위(0.42 t/nm) × 0.061 × 100%",
+          "formula": "GFW 적용거리(63,431 nm) × 동종선 원단위(0.42 t/nm) × 0.061 × 100%",
           "inputsSummary": "THETIS Ro-ro 18k GT 동종선 0.420 t/nm · EU/EEA 비중 99.0%",
-          "value": 1624.2
+          "value": 1625.1
         }
       ],
       "monthlySeries": [
@@ -2187,10 +2194,10 @@
             "shipdata": 86.5
           },
           "cumulative": {
-            "onboard": 225.5,
+            "onboard": 225.4,
             "ais": 177.5,
             "verifier": 278.3,
-            "shipdata": 227.9
+            "shipdata": 227.8
           }
         },
         {
@@ -2200,16 +2207,16 @@
           "distanceNm": 7453,
           "meanWindMs": 6.8,
           "monthly": {
-            "onboard": 187.1,
+            "onboard": 187,
             "ais": 170.3,
             "verifier": 132.8,
-            "shipdata": 189.1
+            "shipdata": 189
           },
           "cumulative": {
-            "onboard": 412.6,
+            "onboard": 412.3,
             "ais": 347.9,
             "verifier": 411.2,
-            "shipdata": 417
+            "shipdata": 416.7
           }
         },
         {
@@ -2219,16 +2226,16 @@
           "distanceNm": 5516,
           "meanWindMs": 5,
           "monthly": {
-            "onboard": 138.5,
+            "onboard": 138.4,
             "ais": 108,
             "verifier": 106.1,
             "shipdata": 139.9
           },
           "cumulative": {
-            "onboard": 551,
+            "onboard": 550.7,
             "ais": 455.8,
             "verifier": 517.3,
-            "shipdata": 556.9
+            "shipdata": 556.6
           }
         },
         {
@@ -2238,16 +2245,16 @@
           "distanceNm": 6988,
           "meanWindMs": 6,
           "monthly": {
-            "onboard": 175.4,
+            "onboard": 175.3,
             "ais": 162.4,
             "verifier": 172.6,
-            "shipdata": 177.3
+            "shipdata": 177.2
           },
           "cumulative": {
-            "onboard": 726.5,
+            "onboard": 726.1,
             "ais": 618.2,
             "verifier": 689.9,
-            "shipdata": 734.2
+            "shipdata": 733.8
           }
         },
         {
@@ -2257,16 +2264,16 @@
           "distanceNm": 7632,
           "meanWindMs": 3.6,
           "monthly": {
-            "onboard": 191.6,
+            "onboard": 191.5,
             "ais": 172.8,
             "verifier": 100.8,
-            "shipdata": 193.6
+            "shipdata": 193.5
           },
           "cumulative": {
-            "onboard": 918.1,
+            "onboard": 917.6,
             "ais": 791,
             "verifier": 790.7,
-            "shipdata": 927.8
+            "shipdata": 927.3
           }
         },
         {
@@ -2276,16 +2283,16 @@
           "distanceNm": 7289,
           "meanWindMs": 4.7,
           "monthly": {
-            "onboard": 183,
+            "onboard": 182.9,
             "ais": 170.8,
             "verifier": 114.5,
-            "shipdata": 184.9
+            "shipdata": 184.8
           },
           "cumulative": {
-            "onboard": 1101,
+            "onboard": 1100.4,
             "ais": 961.8,
             "verifier": 905.3,
-            "shipdata": 1112.7
+            "shipdata": 1112.1
           }
         },
         {
@@ -2295,16 +2302,16 @@
           "distanceNm": 5922,
           "meanWindMs": 4.6,
           "monthly": {
-            "onboard": 148.7,
+            "onboard": 148.6,
             "ais": 121.4,
             "verifier": 139.6,
-            "shipdata": 150.3
+            "shipdata": 150.2
           },
           "cumulative": {
-            "onboard": 1249.7,
+            "onboard": 1249,
             "ais": 1083.2,
             "verifier": 1044.8,
-            "shipdata": 1263
+            "shipdata": 1262.3
           }
         },
         {
@@ -2314,16 +2321,16 @@
           "distanceNm": 5858,
           "meanWindMs": 4.6,
           "monthly": {
-            "onboard": 147.1,
+            "onboard": 147,
             "ais": 114.1,
             "verifier": 106.8,
-            "shipdata": 148.6
+            "shipdata": 148.5
           },
           "cumulative": {
-            "onboard": 1396.8,
+            "onboard": 1396,
             "ais": 1197.3,
             "verifier": 1151.7,
-            "shipdata": 1411.6
+            "shipdata": 1410.9
           }
         },
         {
@@ -2333,35 +2340,35 @@
           "distanceNm": 6219,
           "meanWindMs": 6,
           "monthly": {
-            "onboard": 156.1,
+            "onboard": 156,
             "ais": 119.8,
             "verifier": 154.6,
-            "shipdata": 157.8
+            "shipdata": 157.7
           },
           "cumulative": {
-            "onboard": 1552.9,
+            "onboard": 1552.1,
             "ais": 1317.1,
             "verifier": 1306.2,
-            "shipdata": 1569.4
+            "shipdata": 1568.6
           }
         },
         {
           "month": "2026-11",
           "label": "26.11",
-          "seaDays": 8.3,
-          "distanceNm": 2160,
-          "meanWindMs": 9.2,
+          "seaDays": 8.5,
+          "distanceNm": 2230,
+          "meanWindMs": 9.1,
           "monthly": {
-            "onboard": 54.2,
-            "ais": 24,
-            "verifier": 75.1,
-            "shipdata": 54.8
+            "onboard": 55.9,
+            "ais": 24.6,
+            "verifier": 77.1,
+            "shipdata": 56.5
           },
           "cumulative": {
-            "onboard": 1607.1,
-            "ais": 1341.1,
-            "verifier": 1381.3,
-            "shipdata": 1624.2
+            "onboard": 1608,
+            "ais": 1341.7,
+            "verifier": 1383.3,
+            "shipdata": 1625.1
           }
         }
       ]
@@ -2966,9 +2973,9 @@
       "mode": "wind",
       "phaseIn": 1,
       "targetUnitLabel": "EU ETS 상쇄분 감축 (100% 의무)",
-      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(26회, 54,001 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 4.8 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
+      "note": "EMSA THETIS-MRV, Global Fishing Watch 실제 항만 기항(27회, 54,001 nm), Open-Meteo ERA5 일별 풍향·풍속(평균 4.8 m/s), 동종 선대 원단위 등 4개 공개 데이터에서 동일 단위(EU ETS 100% 상쇄분)로 독립 역산했습니다.",
       "telemetry": {
-        "visitCount": 26,
+        "visitCount": 27,
         "seaDaysObserved": 211.2,
         "seaDaysNormalized": 211.2,
         "aisCoverageMonths": 11,
@@ -3332,6 +3339,13 @@
           "toLat": 2.78,
           "toLon": 101.2,
           "etsWeight": 0
+        },
+        {
+          "fromLat": 2.78,
+          "fromLon": 101.2,
+          "toLat": 2.91,
+          "toLon": 101.28,
+          "etsWeight": 0
         }
       ],
       "publishers": [
@@ -3348,7 +3362,7 @@
           "methodTitle": "GFW AIS 항차·Admiralty 역산",
           "sourceLabel": "Global Fishing Watch v3 Port Visits",
           "formula": "Σ[MCR(9,660kW)·0.65·(v/13.5)^2.75·SFOC] × 0.14/(1-0.14) × AIS EU비중(9.3%) × 100%",
-          "inputsSummary": "GFW 기항 26회 · 항차 22건 · 54,001 nm · 211.2d",
+          "inputsSummary": "GFW 기항 27회 · 항차 22건 · 54,001 nm · 211.2d",
           "value": 179.4
         },
         {

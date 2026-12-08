@@ -188,7 +188,7 @@ export function CarbonBorrowPanel({
               </span>
             </div>
             <p className="mt-0.5 text-[11px] opacity-85">
-              $SCC·$EST 등 담보 → 배출권 · 연 {(SHARE_TO_CREDIT_APR * 100).toFixed(1)}%
+              $SCC·$EST 등 담보 → 배출권 · 연 {(SHARE_TO_CREDIT_APR * 100).toFixed(1)}% (가정)
             </p>
           </button>
 
@@ -209,7 +209,7 @@ export function CarbonBorrowPanel({
               </span>
             </div>
             <p className="mt-0.5 text-[11px] opacity-85">
-              $SCC·$EST 등 담보 → USDC · 연 {(SHARE_TO_USDC_APR * 100).toFixed(1)}%
+              $SCC·$EST 등 담보 → USDC · 연 {(SHARE_TO_USDC_APR * 100).toFixed(1)}% (가정)
             </p>
           </button>
 
@@ -225,7 +225,7 @@ export function CarbonBorrowPanel({
           >
             <p className="text-[12.5px] font-semibold">USDC → 배출권 현물 차입</p>
             <p className="mt-0.5 text-[11px] opacity-85">
-              현금 담보 → 배출권 대차 · 연 {(CREDIT_BORROW_APR * 100).toFixed(1)}%
+              현금 담보 → 배출권 대차 · 연 {(CREDIT_BORROW_APR * 100).toFixed(1)}% (가정)
             </p>
           </button>
 
@@ -241,7 +241,7 @@ export function CarbonBorrowPanel({
           >
             <p className="text-[12.5px] font-semibold">배출권 → USDC 차입</p>
             <p className="mt-0.5 text-[11px] opacity-85">
-              cwEUA·cwKAU 담보 → USDC · 연 {(USDC_BORROW_APR * 100).toFixed(1)}%
+              cwEUA·cwKAU 담보 → USDC · 연 {(USDC_BORROW_APR * 100).toFixed(1)}% (가정)
             </p>
           </button>
         </div>
@@ -249,7 +249,7 @@ export function CarbonBorrowPanel({
         {isShareCollat ? (
           <div className="mt-3.5 space-y-1.5">
             <div className="flex items-center justify-between text-[11.5px]">
-              <span className="font-medium text-muted-foreground">담보 설비 증서 선택 (액면 $1.00 · KYC 검증 에스크로)</span>
+              <span className="font-medium text-muted-foreground">담보 설비 증서 선택 (발행 액면가 $1.00 기준 · 시장가 아님)</span>
               <Link href={`/pools/${sharePoolId}`} className="text-wake hover:underline">
                 {activeShareSymbol} 매입하기 →
               </Link>
@@ -384,13 +384,13 @@ export function CarbonBorrowPanel({
             />
           </div>
           <div className="flex justify-between pt-1">
-            <span className="text-muted-foreground">헬스팩터 (청산 기준 {fmtPct(quote.liqLtv)})</span>
+            <span className="text-muted-foreground">헬스팩터 (청산 기준 {fmtPct(quote.liqLtv)} · 가정/자동청산 미구동)</span>
             <span className={cn("font-mono font-semibold tabular-nums", quote.healthFactor >= 1.25 ? "text-ok" : "text-hold")}>
               {quote.healthFactor > 0 ? quote.healthFactor.toFixed(2) : "—"}
             </span>
           </div>
           <div className="flex justify-between">
-            <span className="text-muted-foreground">적용 금리 (APR)</span>
+            <span className="text-muted-foreground">적용 금리 (시뮬레이션 가정)</span>
             <span className="font-mono tabular-nums">연 {(quote.apr * 100).toFixed(1)}%</span>
           </div>
           {quote.reason ? <p className="pt-1 text-[12px] text-hold">{quote.reason}</p> : null}
@@ -427,7 +427,7 @@ export function CarbonBorrowPanel({
         <div>
           <h2 className="text-[16px] font-semibold">내 활성 차입 포지션 ({myActiveLoans.length})</h2>
           <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-            원리금을 상환하면 에스크로 금고에 예치된 담보(설비 증서·USDC·배출권)가 동일 트랜잭션에서 즉시 반환됩니다.
+            담보는 운영자 공동서명 에스크로 금고에 보관되며, 원리금 상환 시 동일 트랜잭션에서 즉시 반환됩니다. (자동 청산 미구동)
           </p>
         </div>
 
@@ -525,13 +525,13 @@ export function CarbonBorrowPanel({
 
         <div className="mt-4 space-y-1 rounded-xl border border-border/70 bg-muted/20 p-3 text-[11.5px] text-muted-foreground">
           <p>
-            • <strong className="text-foreground">설비 리스 증서 RWA 담보</strong>: 최대 LTV {fmtPct(SHARE_MAX_LTV)} · 청산 {fmtPct(SHARE_LIQ_LTV)} · 배출권 연 {(SHARE_TO_CREDIT_APR * 100).toFixed(1)}% / USDC 연 {(SHARE_TO_USDC_APR * 100).toFixed(1)}%
+            • <strong className="text-foreground">설비 리스 증서 RWA 담보</strong>: 최대 LTV {fmtPct(SHARE_MAX_LTV)} · 청산 {fmtPct(SHARE_LIQ_LTV)} · 배출권 연 {(SHARE_TO_CREDIT_APR * 100).toFixed(1)}% (가정) / USDC 연 {(SHARE_TO_USDC_APR * 100).toFixed(1)}% (가정)
           </p>
           <p>
-            • <strong className="text-foreground">USDC 담보 배출권 차입</strong>: 최대 LTV {fmtPct(CREDIT_BORROW_MAX_LTV)} · 청산 {fmtPct(CREDIT_BORROW_LIQ_LTV)} · 연 {(CREDIT_BORROW_APR * 100).toFixed(1)}%
+            • <strong className="text-foreground">USDC 담보 배출권 차입</strong>: 최대 LTV {fmtPct(CREDIT_BORROW_MAX_LTV)} · 청산 {fmtPct(CREDIT_BORROW_LIQ_LTV)} · 연 {(CREDIT_BORROW_APR * 100).toFixed(1)}% (가정)
           </p>
           <p>
-            • <strong className="text-foreground">배출권 담보 USDC 차입</strong>: 최대 LTV {fmtPct(USDC_BORROW_MAX_LTV)} · 청산 {fmtPct(USDC_BORROW_LIQ_LTV)} · 연 {(USDC_BORROW_APR * 100).toFixed(1)}%
+            • <strong className="text-foreground">배출권 담보 USDC 차입</strong>: 최대 LTV {fmtPct(USDC_BORROW_MAX_LTV)} · 청산 {fmtPct(USDC_BORROW_LIQ_LTV)} · 연 {(USDC_BORROW_APR * 100).toFixed(1)}% (가정)
           </p>
         </div>
       </div>

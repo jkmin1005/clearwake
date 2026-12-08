@@ -63,10 +63,11 @@
       "symbol": "BAMP",
       "name": "HMM NURI · 부산항 AMP 증서",
       "shareMint": "Edc5gBPbv9s7sAe3iZsPnQLejogvJQKvv6t6A1R58RFN",
-      "collateralVault": "2Tp48yf7bTu5FZzt5ptN1f5huuPAtMVH9NSGSsgLPrSC",
+      "collateralVault": "3tAGn4eurkzdpYMgEoiQJ2nPFdkhB1iy1HyofvrGZfAr",
       "unitPriceUsd": 1,
       "decimals": 6
     }
   },
-  "shareCollateralInitTx": "2JAKwk8m1Z5GNbWJHP4EUwR4WhubzEutQfP9AmzMNkeT5mUVfA7DnDofonTArhgtCw5quPXnpj1JJByeQxn2WQkV"
+  "shareCollateralInitTx": "2JAKwk8m1Z5GNbWJHP4EUwR4WhubzEutQfP9AmzMNkeT5mUVfA7DnDofonTArhgtCw5quPXnpj1JJByeQxn2WQkV",
+  "bampVaultIsolateTx": "3bx1XvPY6jSWrRfSb2zygYaFji27k8zaHdsXhR7xngWwSCz3iYcAF7FzeDA98xG9YmPZK5WXmzGFkVwDcCkoMWfr"
 }

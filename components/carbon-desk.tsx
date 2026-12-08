@@ -469,8 +469,13 @@ export function CarbonDesk() {
         </div>
 
         <div className="surface-card rounded-2xl p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-[12px] font-medium text-muted-foreground">cwKAU · K-ETS 부산항 배출권</span>
+          <div className="flex items-center justify-between gap-1">
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-muted-foreground">
+              cwKAU · K-ETS
+              <span className="rounded bg-warn-soft px-1.5 py-0.5 text-[10px] font-semibold text-warn">
+                가정가
+              </span>
+            </span>
             <a
               href={explorerAddress(overview.config.assets.KAU.mint)}
               target="_blank"
@@ -485,7 +490,7 @@ export function CarbonDesk() {
             <span className="ml-1 text-[12px] font-normal text-muted-foreground">/ t</span>
           </p>
           <p className="mt-1 text-[11.5px] text-muted-foreground">
-            기준가 {overview.prices.KAU.nativePrice} · 금고 재고{" "}
+            {overview.prices.KAU.nativePrice} · {overview.prices.KAU.fxDetail ?? "ECB 환율"} · 재고{" "}
             <span className="font-mono font-medium text-foreground">{fmtT(overview.vaults.kauTreasury)} t</span>
           </p>
         </div>
@@ -1062,6 +1067,27 @@ export function CarbonDesk() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Transparent Devnet Custody, Liquidation & Assumption Disclosure */}
+      <section className="mt-10 rounded-2xl border border-border/80 bg-muted/25 p-5 text-[12.5px] leading-relaxed text-muted-foreground">
+        <p className="font-semibold text-foreground">Devnet 구조 및 시뮬레이션 가정값 안내</p>
+        <ul className="mt-2 space-y-1.5 list-disc pl-4">
+          <li>
+            <strong className="text-foreground">보관·원장·청산 구조</strong>: 설비 풀 투자와 달리 현재 Devnet 배출권 차입 데스크는{" "}
+            <strong className="text-foreground">운영자 공동서명 에스크로 금고 + 서버 원장</strong> 방식으로 동작합니다. LTV·헬스팩터·청산 기준(80~85%)은 위험 모니터링용 지표로 표시되며, 자동 청산 실행 및 프로그램 PDA 금고 이관은 메인넷 업그레이드 범위입니다.
+          </li>
+          <li>
+            <strong className="text-foreground">실시간 데이터 vs 가정값</strong>:{" "}
+            <span className="font-mono text-foreground">cwEUA</span> 단가({overview.prices.EUA.nativePrice} × {overview.prices.EUA.fxDetail})와{" "}
+            <span className="font-mono text-foreground">USD/KRW</span> 환율({overview.prices.KAU.fxDetail})은 EEX·ECB 실시간 공개 데이터입니다. 반면{" "}
+            <span className="font-mono text-foreground">cwKAU</span> 원화 단가(₩10,200), 차입 금리(연 4.5~6.2%), LTV·청산 한도(60~85%)는 외부 공시 API 또는 확정 계약이 없는{" "}
+            <strong className="text-foreground">프로토콜 시뮬레이션 가정값</strong>입니다.
+          </li>
+          <li>
+            <strong className="text-foreground">설비 증서 담보 가치($1.00)</strong>: $SCC·$EST·$PYX·$BAMP의 담보 평가액($1.00/개)은 유통 시장가가 아니라 온체인 발행 액면가(<span className="font-mono">PRICE_USDC_PER_SHARE = 1 USDC</span>) 기준입니다.
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }

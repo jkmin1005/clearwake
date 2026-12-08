@@ -15,6 +15,8 @@ export interface FxQuote {
   fetchedAt: string;
   date: string;
   eurUsd: number;
+  eurKrw: number | null;
+  usdKrw: number | null;
   detail: string;
 }
 

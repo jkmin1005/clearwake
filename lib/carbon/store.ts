@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { PublicKey } from "@solana/web3.js";
 import { getMint } from "@solana/spl-token";
@@ -18,10 +19,22 @@ import type {
   SharePoolId,
 } from "@/lib/carbon/types";
 
-const STATE_DIR = process.env.CLEARWAKE_STATE_DIR || "/opt/clearwake/state";
-const KRX_KAU_KRW = 10_200;
-const KRW_PER_USD = 1_400;
+const PREFERRED_STATE_DIR = process.env.CLEARWAKE_STATE_DIR || "/opt/clearwake/state";
+const KETS_ASSUMED_KRW = 10_200; // 시뮬레이션 참고 가정가 (KRX 무료 실시간 API 미제공)
+const FALLBACK_USD_KRW = 1_312.32; // ECB 환율 응답 실패 시에만 사용하는 폴백
 const SHARE_POOL_IDS: SharePoolId[] = ["sc-connector", "estraden", "pyxis-ocean", "busan-amp"];
+
+function resolveStateDir(): string {
+  try {
+    fs.mkdirSync(PREFERRED_STATE_DIR, { recursive: true });
+    fs.accessSync(PREFERRED_STATE_DIR, fs.constants.W_OK);
+    return PREFERRED_STATE_DIR;
+  } catch {
+    const tmpDir = path.join(os.tmpdir(), "clearwake-state");
+    fs.mkdirSync(tmpDir, { recursive: true });
+    return tmpDir;
+  }
+}
 
 export function readCarbonConfig(): CarbonConfig {
   const filePath = path.join(process.cwd(), "data/carbon.json");
@@ -29,14 +42,42 @@ export function readCarbonConfig(): CarbonConfig {
 }
 
 function ledgerPath(): string {
-  return path.join(STATE_DIR, "carbon-ledger.json");
+  return path.join(resolveStateDir(), "carbon-ledger.json");
 }
 
 function defaultLedger(): CarbonLedger {
+  const cfg = readCarbonConfig();
   return {
     version: 1,
-    updatedAt: new Date().toISOString(),
-    issuances: [],
+    updatedAt: cfg.createdAt,
+    issuances: [
+      {
+        id: "iss-genesis-eua",
+        reportId: "sc-2026",
+        poolId: "sc-connector",
+        poolName: "SC CONNECTOR",
+        asset: "EUA",
+        tonnes: 500,
+        recipient: cfg.assets.EUA.treasuryVault,
+        destination: "treasury",
+        issuer: cfg.authority,
+        txSignature: cfg.assets.EUA.genesisIssuanceTx,
+        createdAt: cfg.createdAt,
+      },
+      {
+        id: "iss-genesis-kau",
+        reportId: "busan-2026",
+        poolId: "busan-amp",
+        poolName: "HMM NURI · 부산항 AMP",
+        asset: "KAU",
+        tonnes: 100,
+        recipient: cfg.assets.KAU.treasuryVault,
+        destination: "treasury",
+        issuer: cfg.authority,
+        txSignature: cfg.assets.KAU.genesisIssuanceTx,
+        createdAt: cfg.createdAt,
+      },
+    ],
     trades: [],
     retirements: [],
     loans: [],
@@ -54,7 +95,6 @@ export function readCarbonLedger(): CarbonLedger {
 }
 
 export function writeCarbonLedger(next: CarbonLedger): void {
-  fs.mkdirSync(STATE_DIR, { recursive: true });
   const file = ledgerPath();
   const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
   next.updatedAt = new Date().toISOString();
@@ -66,8 +106,12 @@ export async function loadCarbonPrices(): Promise<Record<CarbonAsset, CarbonPric
   const market = await loadMarket();
   const euaEur = market.eu.eurPerTonne ?? 84.19;
   const eurUsd = market.fx.eurUsd ?? 1.0865;
+  const liveUsdKrw = market.fx.usdKrw;
+  const usdKrw = liveUsdKrw ?? FALLBACK_USD_KRW;
+  const fxLive = liveUsdKrw !== null;
+
   const euaUsd = round2(euaEur * eurUsd);
-  const kauUsd = round2(KRX_KAU_KRW / KRW_PER_USD);
+  const kauUsd = round2(KETS_ASSUMED_KRW / usdKrw);
 
   return {
     EUA: {
@@ -79,6 +123,8 @@ export async function loadCarbonPrices(): Promise<Record<CarbonAsset, CarbonPric
       nativePrice: `€${euaEur.toFixed(2)}`,
       sourceLabel: `${market.eu.sourceLabel} × ECB EUR/USD ${eurUsd.toFixed(4)}`,
       asOf: market.eu.auctionDate ?? market.fetchedAt.slice(0, 10),
+      isAssumption: market.eu.status !== "live",
+      fxDetail: `ECB ${market.fx.date} EUR/USD ${eurUsd.toFixed(4)}`,
     },
     KAU: {
       asset: "KAU",
@@ -86,9 +132,15 @@ export async function loadCarbonPrices(): Promise<Record<CarbonAsset, CarbonPric
       name: "K-ETS 부산항 AMP 배출권",
       regime: "K-ETS",
       priceUsd: kauUsd,
-      nativePrice: `₩${KRX_KAU_KRW.toLocaleString("ko-KR")}`,
-      sourceLabel: "KRX 배출권시장 KAU25 기준가 (환산 ₩1,400/USD)",
-      asOf: market.fetchedAt.slice(0, 10),
+      nativePrice: `₩${KETS_ASSUMED_KRW.toLocaleString("ko-KR")} (가정)`,
+      sourceLabel: fxLive
+        ? `K-ETS 시뮬레이션 참고 가정가(₩${KETS_ASSUMED_KRW.toLocaleString("ko-KR")}) ÷ ECB 실시간 USD/KRW ₩${usdKrw.toLocaleString("ko-KR")}`
+        : `K-ETS 시뮬레이션 참고 가정가(₩${KETS_ASSUMED_KRW.toLocaleString("ko-KR")}) ÷ 폴백 환율 ₩${usdKrw.toLocaleString("ko-KR")}`,
+      asOf: market.fx.date,
+      isAssumption: true,
+      fxDetail: fxLive
+        ? `ECB ${market.fx.date} 실시간 USD/KRW ₩${usdKrw.toLocaleString("ko-KR")}`
+        : `환율 폴백 ₩${usdKrw.toLocaleString("ko-KR")}`,
     },
   };
 }
