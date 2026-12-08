@@ -5,7 +5,7 @@ import { findThetisHeader } from "../lib/market/parse";
 
 const SOURCE_LABEL = "EMSA THETIS-MRV 2025 공개 보고서 (v101, 2026-11-30)";
 const ZHOU = "9844112";
-const DEFAULT_XLSX = "/cursor/stores/bot/clearwake/thetis/2025-v101-30112026-EU MRV Publication of information.xlsx";
+const DEFAULT_XLSX = "./data/thetis/2025-v101-30112026-EU MRV Publication of information.xlsx";
 
 interface Ship {
   imo: string;
